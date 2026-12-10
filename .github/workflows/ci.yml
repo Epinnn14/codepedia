@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Build (checks the lessons, type-checks, bundles)
+        run: npm run build
+      - name: Unit tests
+        run: npm test
+      - name: Every lesson example prints what the lesson says
+        run: npm run check
+      - name: Browser checks
+        run: |
+          npx playwright install --with-deps chromium
+          npm run e2e

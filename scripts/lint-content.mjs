@@ -1,0 +1,114 @@
+// Checks every lesson, reference sheet and project, then writes src/generated/content-index.json
+// (titles, headings and search text, so the site can list and search lessons without loading them).
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { headings, parseLesson, parseReference } from '../src/lib/lesson.ts';
+
+const root = new URL('..', import.meta.url).pathname;
+const content = join(root, 'content');
+const topics = JSON.parse(readFileSync(join(content, 'topics.json'), 'utf8'));
+const concepts = JSON.parse(readFileSync(join(content, 'concepts.json'), 'utf8'));
+const diagrams = new Set(JSON.parse(readFileSync(join(root, 'src/diagrams/names.json'), 'utf8')));
+const LANGS = ['python', 'javascript', 'typescript', 'go', 'java', 'rust', 'c', 'cpp', 'csharp', 'kotlin', 'php', 'ruby'];
+const FENCE = { python: 'python', javascript: 'javascript', typescript: 'typescript', go: 'go', java: 'java', rust: 'rust', c: 'c', cpp: 'cpp', csharp: 'csharp', kotlin: 'kotlin', php: 'php', ruby: 'ruby' };
+const LOCALES = ['en', 'id'];
+const errors = [];
+const err = (file, msg) => errors.push(`${file}: ${msg}`);
+
+const plain = (md) =>
+  md
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/[#*_>|-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+const index = { lessons: {}, reference: {}, projects: {} };
+const slugs = topics.map((t) => t.slug);
+
+for (const lang of LANGS) {
+  const dir = join(content, lang);
+  if (!existsSync(dir)) continue;
+  const files = readdirSync(dir);
+  for (const f of files) {
+    const m = f.match(/^(\d\d)-([\w-]+)\.(en|id)\.md$/);
+    if (!m) {
+      if (f.endsWith('.md') && !/^(reference|project\.(en|id))\.md$/.test(f)) err(`${lang}/${f}`, 'file name should be NN-slug.en.md or NN-slug.id.md');
+      continue;
+    }
+    const [, num, slug, locale] = m;
+    const file = `${lang}/${f}`;
+    const ti = slugs.indexOf(slug);
+    if (ti < 0) err(file, `unknown topic "${slug}" (see content/topics.json)`);
+    else if (Number(num) !== ti + 1) err(file, `number should be ${String(ti + 1).padStart(2, '0')}`);
+    const src = readFileSync(join(dir, f), 'utf8');
+    const lesson = parseLesson(src);
+    for (const k of ['title', 'summary']) if (!lesson.meta[k]) err(file, `front matter needs "${k}"`);
+    if (!['beginner', 'intermediate', 'advanced'].includes(lesson.meta.level)) err(file, 'level must be beginner, intermediate or advanced');
+    if (ti >= 0 && lesson.meta.level !== topics[ti].level) err(file, `level should be ${topics[ti].level}, like the topic`);
+    let runnable = 0;
+    let quizzes = 0;
+    for (const s of lesson.segments) {
+      if (s.kind === 'code') {
+        if (s.run) {
+          runnable++;
+          if (s.lang !== FENCE[lang]) err(file, `runnable block in "${s.lang}", expected "${FENCE[lang]}"`);
+          if (s.output === undefined) err(file, `runnable block "${s.code.split('\n')[0]}" needs an \`\`\`output block after it`);
+        }
+        if (!s.lang) err(file, 'code block without a language');
+      }
+      if (s.kind === 'diagram' && !diagrams.has(s.name)) err(file, `unknown diagram "${s.name}"`);
+      if (s.kind === 'quiz') {
+        quizzes++;
+        if (s.questions.length < 3) err(file, 'a quiz needs at least 3 questions');
+        s.questions.forEach((q, i) => {
+          if (q.options.filter((o) => o.correct).length !== 1) err(file, `quiz question ${i + 1} needs exactly one [x]`);
+          if (q.options.length < 3) err(file, `quiz question ${i + 1} needs at least 3 options`);
+          if (!q.explain) err(file, `quiz question ${i + 1} needs an explanation (> line)`);
+        });
+      }
+      if (s.kind === 'md' && /—/.test(s.text)) err(file, 'no em dashes in the text, use a comma, colon or parentheses');
+    }
+    if (!runnable) err(file, 'a lesson needs at least one runnable example');
+    if (quizzes !== 1) err(file, 'a lesson needs exactly one quiz');
+    index.lessons[lang] ??= {};
+    index.lessons[lang][slug] ??= {};
+    index.lessons[lang][slug][locale] = {
+      title: lesson.meta.title,
+      summary: lesson.meta.summary,
+      minutes: lesson.meta.minutes,
+      level: lesson.meta.level,
+      headings: headings(lesson),
+      runnable,
+      text: plain(lesson.segments.filter((s) => s.kind === 'md').map((s) => s.text).join(' ')).slice(0, 4000),
+    };
+  }
+  for (const [slug, byLocale] of Object.entries(index.lessons[lang] ?? {})) {
+    for (const l of LOCALES) if (!byLocale[l]) err(`${lang}/${slug}`, `missing the ${l === 'en' ? 'English' : 'Indonesian'} version`);
+  }
+  const ref = join(dir, 'reference.md');
+  if (existsSync(ref)) {
+    const r = parseReference(readFileSync(ref, 'utf8'));
+    for (const k of Object.keys(r)) if (!concepts.some((c) => c.id === k)) err(`${lang}/reference.md`, `unknown concept "${k}"`);
+    index.reference[lang] = r;
+  }
+  const proj = join(dir, 'project');
+  if (existsSync(proj)) {
+    const main = readdirSync(proj).find((f) => !f.endsWith('.md') && !f.endsWith('.txt'));
+    if (!main) err(`${lang}/project`, 'no program file');
+    const locales = LOCALES.filter((l) => existsSync(join(dir, `project.${l}.md`)));
+    if (locales.length !== LOCALES.length) err(`${lang}/project`, 'needs project.en.md and project.id.md');
+    index.projects[lang] = { file: main, stdin: existsSync(join(proj, 'input.txt')) ? readFileSync(join(proj, 'input.txt'), 'utf8') : '' };
+  }
+}
+
+if (errors.length) {
+  console.error(errors.map((e) => `✗ ${e}`).join('\n'));
+  console.error(`\n${errors.length} problem(s) in content/`);
+  process.exit(1);
+}
+mkdirSync(join(root, 'src/generated'), { recursive: true });
+writeFileSync(join(root, 'src/generated/content-index.json'), JSON.stringify(index));
+const n = Object.values(index.lessons).reduce((a, l) => a + Object.keys(l).length, 0);
+console.log(`content: ${n} lessons in ${Object.keys(index.lessons).length} language(s), all good`);

@@ -1,0 +1,25 @@
+export interface RunResult {
+  /** what the program printed */
+  stdout: string;
+  stderr: string;
+  /** the program finished normally (exit code 0, no compile error, no uncaught error) */
+  ok: boolean;
+  /** compile errors, when the program never ran */
+  compileError?: string;
+  /** stopped by the time limit or the Stop button */
+  stopped?: 'timeout' | 'user';
+  ms: number;
+}
+
+export type Status = (message: string) => void;
+
+export interface Runtime {
+  run(code: string, stdin: string, status: Status): Promise<RunResult>;
+  /** abandon the current run (its worker is replaced) */
+  stop(): void;
+}
+
+export const TIME_LIMIT_MS = 30_000;
+
+/** Where the copied runtimes live (public/rt), relative to the page. */
+export const rtUrl = (path: string) => new URL(`rt/${path}`, document.baseURI).href;

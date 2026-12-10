@@ -1,0 +1,17 @@
+help
+add Buy rice and eggs #home !high
+add Finish the report #work
+add Call grandma #family
+add Read chapter 4 #study !low
+add Fix the bike #home
+list
+done 1
+done 3
+find home
+list #home
+remove 4
+done 9
+stats
+export
+add
+dance

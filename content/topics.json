@@ -1,0 +1,22 @@
+[
+  { "slug": "intro", "level": "beginner", "title": { "en": "Introduction and your first program", "id": "Pengenalan dan program pertama" } },
+  { "slug": "variables", "level": "beginner", "title": { "en": "Variables, values and types", "id": "Variabel, nilai, dan tipe" } },
+  { "slug": "operators", "level": "beginner", "title": { "en": "Operators and expressions", "id": "Operator dan ekspresi" } },
+  { "slug": "strings", "level": "beginner", "title": { "en": "Strings and text", "id": "String dan teks" } },
+  { "slug": "input-output", "level": "beginner", "title": { "en": "Input and output", "id": "Input dan output" } },
+  { "slug": "conditionals", "level": "beginner", "title": { "en": "Making decisions", "id": "Percabangan" } },
+  { "slug": "loops", "level": "beginner", "title": { "en": "Loops", "id": "Perulangan" } },
+  { "slug": "functions", "level": "beginner", "title": { "en": "Functions", "id": "Fungsi" } },
+  { "slug": "collections", "level": "intermediate", "title": { "en": "Lists, arrays and tuples", "id": "List, array, dan tuple" } },
+  { "slug": "maps-sets", "level": "intermediate", "title": { "en": "Maps, dictionaries and sets", "id": "Map, dictionary, dan set" } },
+  { "slug": "oop", "level": "intermediate", "title": { "en": "Classes, structs and objects", "id": "Class, struct, dan objek" } },
+  { "slug": "interfaces", "level": "intermediate", "title": { "en": "Interfaces and generics", "id": "Interface dan generic" } },
+  { "slug": "errors", "level": "intermediate", "title": { "en": "Errors and exceptions", "id": "Error dan exception" } },
+  { "slug": "modules", "level": "intermediate", "title": { "en": "Modules and the standard library", "id": "Modul dan pustaka standar" } },
+  { "slug": "files", "level": "intermediate", "title": { "en": "Files and data formats", "id": "File dan format data" } },
+  { "slug": "functional", "level": "advanced", "title": { "en": "Functional style and iterators", "id": "Gaya fungsional dan iterator" } },
+  { "slug": "memory", "level": "advanced", "title": { "en": "Memory, references and mutability", "id": "Memori, referensi, dan mutabilitas" } },
+  { "slug": "concurrency", "level": "advanced", "title": { "en": "Concurrency", "id": "Konkurensi" } },
+  { "slug": "testing", "level": "advanced", "title": { "en": "Testing and debugging", "id": "Testing dan debugging" } },
+  { "slug": "idioms", "level": "advanced", "title": { "en": "Idioms and good style", "id": "Idiom dan gaya penulisan yang baik" } }
+]

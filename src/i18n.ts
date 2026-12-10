@@ -1,0 +1,170 @@
+import { useSyncExternalStore } from 'react';
+
+/** Interface text in English and Indonesian. Lessons have their own .en.md / .id.md files. */
+export type Locale = 'en' | 'id';
+
+export const STRINGS = {
+  tagline: { en: 'An encyclopedia of programming languages, with code you run right on the page.', id: 'Ensiklopedia bahasa pemrograman, dengan kode yang bisa langsung dijalankan di halaman.' },
+  intro: {
+    en: 'Twelve languages, the same twenty topics in each, from your first line of code to concurrency, memory and testing. Every example runs in your browser with the real compiler or interpreter, nothing is sent to a server.',
+    id: 'Dua belas bahasa, dua puluh topik yang sama di tiap bahasa, dari baris kode pertama sampai konkurensi, memori, dan testing. Semua contoh berjalan di browser dengan compiler atau interpreter aslinya, tidak ada yang dikirim ke server.',
+  },
+  languages: { en: 'Languages', id: 'Bahasa' },
+  compare: { en: 'Compare', id: 'Bandingkan' },
+  reference: { en: 'Reference', id: 'Referensi' },
+  project: { en: 'Project', id: 'Proyek' },
+  ide: { en: 'IDE', id: 'IDE' },
+  search: { en: 'Search', id: 'Cari' },
+  searchPlaceholder: { en: 'Search lessons and concepts…', id: 'Cari pelajaran dan konsep…' },
+  noResults: { en: 'Nothing found. Try another word, or a language name.', id: 'Tidak ditemukan. Coba kata lain, atau nama bahasa.' },
+  theme: { en: 'Theme', id: 'Tema' },
+  light: { en: 'Light', id: 'Terang' },
+  dark: { en: 'Dark', id: 'Gelap' },
+  language: { en: 'Language', id: 'Bahasa' },
+  beginner: { en: 'Beginner', id: 'Pemula' },
+  intermediate: { en: 'Intermediate', id: 'Menengah' },
+  advanced: { en: 'Advanced', id: 'Mahir' },
+  minutes: { en: 'min', id: 'mnt' },
+  topics: { en: 'topics', id: 'topik' },
+  examples: { en: 'examples', id: 'contoh' },
+  example: { en: 'Example', id: 'Contoh' },
+  comingSoon: { en: 'Lessons coming soon', id: 'Pelajaran segera hadir' },
+  comingSoonText: {
+    en: 'The lessons for {lang} are being written. You can already write and run {lang} in the IDE.',
+    id: 'Pelajaran {lang} sedang ditulis. Kamu sudah bisa menulis dan menjalankan {lang} di IDE.',
+  },
+  openIde: { en: 'Open the IDE', id: 'Buka IDE' },
+  tryInIde: { en: 'Try {lang} in the IDE', id: 'Coba {lang} di IDE' },
+  run: { en: 'Run', id: 'Jalankan' },
+  stop: { en: 'Stop', id: 'Hentikan' },
+  running: { en: 'Running…', id: 'Berjalan…' },
+  output: { en: 'Output', id: 'Output' },
+  expectedOutput: { en: 'Output', id: 'Output' },
+  input: { en: 'Input (stdin)', id: 'Input (stdin)' },
+  inputHint: { en: 'Lines your program reads, one per line', id: 'Baris yang dibaca programmu, satu per baris' },
+  compileError: { en: 'Compile error', id: 'Error kompilasi' },
+  errorsTitle: { en: 'Errors', id: 'Error' },
+  finished: { en: 'Finished in {ms}', id: 'Selesai dalam {ms}' },
+  failed: { en: 'Stopped with an error after {ms}', id: 'Berhenti karena error setelah {ms}' },
+  timeout: { en: 'Stopped: the program ran longer than 30 seconds.', id: 'Dihentikan: program berjalan lebih dari 30 detik.' },
+  stoppedByYou: { en: 'Stopped.', id: 'Dihentikan.' },
+  noOutput: { en: '(no output)', id: '(tidak ada output)' },
+  reset: { en: 'Reset', id: 'Kembalikan' },
+  resetCode: { en: 'Back to the original code', id: 'Kembali ke kode awal' },
+  openInIde: { en: 'Open in IDE', id: 'Buka di IDE' },
+  copy: { en: 'Copy', id: 'Salin' },
+  copied: { en: 'Copied', id: 'Tersalin' },
+  share: { en: 'Share', id: 'Bagikan' },
+  shareCopied: { en: 'Link copied: it opens this code in the IDE.', id: 'Tautan tersalin: membuka kode ini di IDE.' },
+  download: { en: 'Download', id: 'Unduh' },
+  settings: { en: 'Settings', id: 'Pengaturan' },
+  fontSize: { en: 'Font size', id: 'Ukuran huruf' },
+  tabSize: { en: 'Tab width', id: 'Lebar tab' },
+  wrap: { en: 'Wrap long lines', id: 'Bungkus baris panjang' },
+  lineNumbers: { en: 'Line numbers', id: 'Nomor baris' },
+  editorTheme: { en: 'Editor colours', id: 'Warna editor' },
+  followSite: { en: 'Same as the site', id: 'Sama dengan situs' },
+  layout: { en: 'Output panel', id: 'Panel output' },
+  layoutSide: { en: 'Beside the code', id: 'Di samping kode' },
+  layoutBelow: { en: 'Below the code', id: 'Di bawah kode' },
+  runShortcut: { en: 'Ctrl/⌘ + Enter runs the code', id: 'Ctrl/⌘ + Enter menjalankan kode' },
+  savedLocally: { en: 'Your code is saved in this browser, one file per language.', id: 'Kodemu tersimpan di browser ini, satu file per bahasa.' },
+  newTemplate: { en: 'Start again from the template', id: 'Mulai lagi dari template' },
+  onlineOnly: { en: 'needs internet', id: 'perlu internet' },
+  firstDownload: { en: '{mb} MB the first time', id: '{mb} MB saat pertama' },
+  inBrowser: { en: 'built into your browser', id: 'bawaan browser' },
+  runsWith: { en: 'Runs with', id: 'Dijalankan oleh' },
+  onThisPage: { en: 'On this page', id: 'Di halaman ini' },
+  previous: { en: 'Previous', id: 'Sebelumnya' },
+  next: { en: 'Next', id: 'Berikutnya' },
+  sameTopic: { en: 'This topic in other languages', id: 'Topik ini di bahasa lain' },
+  quiz: { en: 'Check your understanding', id: 'Uji pemahamanmu' },
+  correct: { en: 'Right.', id: 'Benar.' },
+  notQuite: { en: 'Not quite.', id: 'Belum tepat.' },
+  score: { en: '{n} of {total} right', id: '{n} dari {total} benar' },
+  tryAgain: { en: 'Try again', id: 'Coba lagi' },
+  markDone: { en: 'Mark as read', id: 'Tandai sudah dibaca' },
+  done: { en: 'Read', id: 'Sudah dibaca' },
+  progress: { en: '{n} of {total} read', id: '{n} dari {total} sudah dibaca' },
+  startHere: { en: 'Start with {lang}', id: 'Mulai dengan {lang}' },
+  shelfTitle: { en: 'The volumes', id: 'Jilid-jilidnya' },
+  howTitle: { en: 'How a topic works', id: 'Cara membaca satu topik' },
+  how1: { en: 'Read the idea, with a diagram where a picture helps.', id: 'Baca konsepnya, dengan diagram bila gambar membantu.' },
+  how2: { en: 'Run every example, change it, run it again. Open it in the IDE to keep playing.', id: 'Jalankan tiap contoh, ubah, jalankan lagi. Buka di IDE untuk bereksperimen lebih jauh.' },
+  how3: { en: 'Answer the questions at the end: each answer explains why.', id: 'Jawab soal di akhir: tiap jawaban ada penjelasannya.' },
+  how4: { en: 'Compare the same topic across languages, then build the project.', id: 'Bandingkan topik yang sama di bahasa lain, lalu bangun proyeknya.' },
+  indexTitle: { en: 'The twenty topics', id: 'Dua puluh topik' },
+  indexText: { en: 'Every language covers the same topics in the same order, so you can switch languages at any point.', id: 'Setiap bahasa membahas topik yang sama dengan urutan yang sama, jadi kamu bisa pindah bahasa kapan saja.' },
+  compareTitle: { en: 'One idea, every language', id: 'Satu konsep, semua bahasa' },
+  compareText: { en: 'Pick a concept to see how each language writes it.', id: 'Pilih konsep untuk melihat cara tiap bahasa menuliskannya.' },
+  referenceTitle: { en: 'Side-by-side reference', id: 'Referensi berdampingan' },
+  referenceText: { en: 'The syntax from every topic, next to each other. Choose up to three languages.', id: 'Sintaks dari semua topik, berdampingan. Pilih sampai tiga bahasa.' },
+  notWrittenYet: { en: 'not written yet', id: 'belum ditulis' },
+  projectTitle: { en: 'The project: Task Notes', id: 'Proyek: Catatan Tugas' },
+  projectText: {
+    en: 'A small command-line app that uses everything from the twenty topics: it adds, lists, finds, completes and removes tasks, shows statistics and exports them as JSON. The same app, written in each language.',
+    id: 'Aplikasi baris perintah kecil yang memakai semua materi dari dua puluh topik: menambah, menampilkan, mencari, menyelesaikan, dan menghapus tugas, menampilkan statistik, dan mengekspornya sebagai JSON. Aplikasi yang sama, ditulis di setiap bahasa.',
+  },
+  fullProgram: { en: 'The whole program', id: 'Program lengkapnya' },
+  ideTitle: { en: 'IDE', id: 'IDE' },
+  tryIt: { en: 'Try it: change the text and press Run', id: 'Coba: ubah teksnya lalu tekan Jalankan' },
+  notFound: { en: 'This page does not exist.', id: 'Halaman ini tidak ada.' },
+  home: { en: 'Home', id: 'Beranda' },
+  skip: { en: 'Skip to content', id: 'Lompat ke isi' },
+  offlineNote: {
+    en: 'Each compiler downloads once, the first time you run that language, then codepedia works offline.',
+    id: 'Setiap compiler diunduh sekali, saat pertama kamu menjalankan bahasa itu, lalu codepedia bisa dipakai offline.',
+  },
+  footer: { en: 'codepedia · MIT licence · lessons written for this project', id: 'codepedia · lisensi MIT · pelajaran ditulis untuk proyek ini' },
+  levelOf: { en: 'Level', id: 'Tingkat' },
+  allLanguages: { en: 'All languages', id: 'Semua bahasa' },
+  lessons: { en: 'lessons', id: 'pelajaran' },
+  noLessonInLang: { en: 'No lesson in {lang} yet', id: 'Belum ada pelajaran {lang}' },
+  showExpected: { en: 'This is what it prints. Press Run to run it yourself.', id: 'Ini hasil cetaknya. Tekan Jalankan untuk mencoba sendiri.' },
+  editHint: { en: 'You can edit the code.', id: 'Kode ini bisa kamu ubah.' },
+} as const;
+
+export type Key = keyof typeof STRINGS;
+
+let locale: Locale = initial();
+const listeners = new Set<() => void>();
+
+function initial(): Locale {
+  try {
+    const saved = localStorage.getItem('codepedia:locale');
+    if (saved === 'en' || saved === 'id') return saved;
+  } catch {
+    /* private mode */
+  }
+  return typeof navigator !== 'undefined' && /^id\b|^in\b/i.test(navigator.language) ? 'id' : 'en';
+}
+
+export function setLocale(l: Locale) {
+  locale = l;
+  try {
+    localStorage.setItem('codepedia:locale', l);
+  } catch {
+    /* fine */
+  }
+  document.documentElement.lang = l;
+  listeners.forEach((f) => f());
+}
+
+export const getLocale = () => locale;
+
+export function useLocale(): Locale {
+  return useSyncExternalStore(
+    (f) => (listeners.add(f), () => listeners.delete(f)),
+    () => locale,
+    () => locale,
+  );
+}
+
+export function t(key: Key, vars: Record<string, string | number> = {}, l: Locale = locale): string {
+  let s: string = STRINGS[key][l];
+  for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, String(v));
+  return s;
+}
+
+/** "1.2 s" / "340 ms" */
+export const duration = (ms: number) => (ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${ms} ms`);
