@@ -1,4 +1,5 @@
 import type { LangId } from '../langs';
+import { javaSource, tidyJavaStderr } from './java-shim';
 import { type RunResult, type Runtime, type Status, TIME_LIMIT_MS, rtUrl } from './types';
 
 /**
@@ -46,7 +47,7 @@ export function wasmOjRuntime(lang: LangId, downloadMb: number): Runtime {
         const engine = await (engineP ??= makeEngine());
         const entry = entryFor(lang, code);
         const build = await Promise.race([
-          engine.compile({ language, target: 'wasip1', optimization: 'debug', entry, files: { [entry]: code } }),
+          engine.compile({ language, target: 'wasip1', optimization: 'debug', entry, files: { [entry]: lang === 'java' ? javaSource(code) : code } }),
           stop.then((why) => ({ stopped: why }) as const),
         ]);
         warm.add(language);
@@ -74,7 +75,7 @@ export function wasmOjRuntime(lang: LangId, downloadMb: number): Runtime {
           'output-limit': 'The program printed too much and was stopped.',
         };
         const note = limit[res.termination] ? `\n${limit[res.termination]}` : '';
-        return { stdout: res.stdout, stderr: res.stderr + note, ok: res.code === 0 && res.termination === 'exited', ms: Math.round(performance.now() - t0) };
+        return { stdout: res.stdout, stderr: (lang === 'java' ? tidyJavaStderr(res.stderr) : res.stderr) + note, ok: res.code === 0 && res.termination === 'exited', ms: Math.round(performance.now() - t0) };
       } catch (x) {
         return { stdout: '', stderr: `The ${name} toolchain failed: ${String((x as Error)?.message ?? x)}`, ok: false, ms: Math.round(performance.now() - t0) };
       } finally {
