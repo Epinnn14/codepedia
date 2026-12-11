@@ -188,12 +188,38 @@ namespace System.Linq
 `;
 
 /**
+ * `dotnet new console` projects import these namespaces implicitly (ImplicitUsings). They go on
+ * the first line, in front of the program, so line numbers in compiler messages stay the same.
+ */
+export const USINGS =
+  'global using System; global using System.Collections.Generic; global using System.IO; global using System.Linq; global using System.Text; global using System.Threading; global using System.Threading.Tasks; ';
+
+/**
+ * Some .NET messages arrive as resource keys in the browser build; these are the texts
+ * `dotnet run` prints for the common ones.
+ */
+const MESSAGES: [RegExp, string][] = [
+  [/Arg_IndexOutOfRangeException/, 'Index was outside the bounds of the array.'],
+  [/Arg_DivideByZero/, 'Attempted to divide by zero.'],
+  [/Arg_NullReferenceException/, 'Object reference not set to an instance of an object.'],
+  [/Arg_OverflowException/, 'Arithmetic operation resulted in an overflow.'],
+  [/Arg_InvalidCastException/, 'Specified cast is not valid.'],
+  [/Format_InvalidStringWithValue, (.*)/, "The input string '$1' was not in a correct format."],
+  [/Format_InvalidString/, 'The input string was not in a correct format.'],
+  [/Arg_KeyNotFoundWithKey, (.*)/, "The given key '$1' was not present in the dictionary."],
+  [/ArgumentOutOfRange_IndexMustBeLess/, 'Index was out of range. Must be non-negative and less than the size of the collection.'],
+  [/InvalidOperation_EmptyQueue/, 'Queue empty.'],
+  [/InvalidOperation_EmptyStack/, 'Stack empty.'],
+  [/InvalidOperation_NoElements/, 'Sequence contains no elements.'],
+];
+
+/**
  * The runner calls Main with the command-line arguments, so `static void Main()` (no parameters,
  * which C# allows) would fail with a parameter-count error. Give it the usual string[] parameter.
  * The rewrite keeps the line so compiler messages point at the right place.
  */
 export function csharpSource(code: string): string {
-  return code.replace(/\b(static\s+(?:async\s+)?(?:void|int|Task|Task<int>)\s+Main\s*)\(\s*\)/, '$1(string[] __args)');
+  return USINGS + code.replace(/\b(static\s+(?:async\s+)?(?:void|int|Task|Task<int>)\s+Main\s*)\(\s*\)/, '$1(string[] __args)');
 }
 
 /**
@@ -207,7 +233,8 @@ export function tidyCsharpError(err: string): string {
     .split('\n')
     .map((l) => l.trimEnd())
     .filter((l) => l && !/Exception_EndOfInnerExceptionStack|at System\.Reflection\.|at WasmSharp\./.test(l));
-  return `Unhandled exception. ${lines.join('\n')}\n`;
+  const first = MESSAGES.reduce((l, [re, text]) => l.replace(re, text), lines[0] ?? '');
+  return `Unhandled exception. ${[first, ...lines.slice(1)].join('\n')}\n`;
 }
 
 export function csharpRuntime(): Runtime {
@@ -236,12 +263,13 @@ export function csharpRuntime(): Runtime {
         clearTimeout(timer);
         if ('stopped' in r) return reset(r.stopped);
         if (!r.success) {
-          const own = r.diagnostics.filter((d) => d.severity === 'Error' && d.location.start < src.length);
+          const inCode = (d: Diag) => d.location.start >= USINGS.length && d.location.start < src.length;
+          const own = r.diagnostics.filter((d) => d.severity === 'Error' && inCode(d));
           const lines = own.map((d) => {
-            const before = src.slice(0, d.location.start).split('\n');
+            const before = src.slice(USINGS.length, d.location.start).split('\n');
             return `Program.cs(${before.length},${before.at(-1)!.length + 1}): error ${d.id}: ${d.message}`;
           });
-          const other = r.diagnostics.filter((d) => d.severity === 'Error' && d.location.start >= src.length).map((d) => `${d.id}: ${d.message}`);
+          const other = r.diagnostics.filter((d) => d.severity === 'Error' && !inCode(d)).map((d) => `${d.id}: ${d.message}`);
           if (lines.length || other.length) return { stdout: r.stdOut ?? '', stderr: '', ok: false, compileError: [...lines, ...other].join('\n'), ms: ms() };
         }
         return { stdout: r.stdOut ?? '', stderr: tidyCsharpError(r.stdErr ?? ''), ok: r.success, ms: ms() };
