@@ -20,7 +20,7 @@ function load(base: string) {
 }
 
 onmessage = async (e: MessageEvent<RunRequest>) => {
-  const { code, stdin, base } = e.data;
+  const { code, stdin, base, echo = true } = e.data;
   try {
     const p = await (py ??= load(base));
     let out = '';
@@ -42,6 +42,7 @@ onmessage = async (e: MessageEvent<RunRequest>) => {
       p.FS.writeFile('/home/pyodide/main.py', code);
       p.runPython('import linecache; linecache.checkcache()', { globals });
       p.runPython(PYTHON_PRELUDE, { filename: '<codepedia>' });
+      p.runPython(`import builtins; builtins.input.echo = ${echo ? 'True' : 'False'}`);
       p.runPython(code, { globals, filename: '/home/pyodide/main.py' });
       p.runPython('import sys; sys.stdout.flush(); sys.stderr.flush()');
       done({ stdout: out, stderr: err, ok: true });

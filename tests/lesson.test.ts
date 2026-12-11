@@ -81,3 +81,78 @@ describe('lesson format', () => {
     expect(slugify('try … except')).not.toMatch(/[^a-z0-9-]/);
   });
 });
+
+import { normalizeOutput, parseExam } from '../src/lib/lesson';
+
+const EXAM = `---
+title: Exam: Loops
+---
+Pass with 100%.
+
+<!-- quiz -->
+1. Q?
+   - [ ] a
+   - [x] b
+   - [ ] c
+   > because
+<!-- /quiz -->
+
+<!-- task -->
+## Sum from 1 to n
+
+Read **n**, print the sum.
+
+\`\`\`text
+example
+\`\`\`
+
+\`\`\`python starter
+n = int(input())
+\`\`\`
+
+\`\`\`python solution
+n = int(input())
+print(sum(range(1, n + 1)))
+\`\`\`
+
+\`\`\`tests
+in:
+5
+out:
+15
+---
+in:
+out:
+nothing read
+\`\`\`
+
+<!-- explain -->
+Use a loop or the formula.
+<!-- /task -->
+`;
+
+describe('exam format', () => {
+  it('reads theory, tasks and tests', () => {
+    const e = parseExam(EXAM);
+    expect(e.title).toBe('Exam: Loops');
+    expect(e.intro).toBe('Pass with 100%.');
+    expect(e.questions).toHaveLength(1);
+    expect(e.tasks).toHaveLength(1);
+    const t = e.tasks[0];
+    expect(t.title).toBe('Sum from 1 to n');
+    expect(t.statement).toBe('Read **n**, print the sum.\n\n```text\nexample\n```');
+    expect(t.lang).toBe('python');
+    expect(t.starter).toBe('n = int(input())\n');
+    expect(t.solution).toContain('sum(range');
+    expect(t.tests).toEqual([
+      { input: '5\n', output: '15\n' },
+      { input: '', output: 'nothing read\n' },
+    ]);
+    expect(t.explain).toBe('Use a loop or the formula.');
+  });
+
+  it('ignores trailing spaces and blank lines when comparing output', () => {
+    expect(normalizeOutput('1 2 \r\n3\n\n')).toBe(normalizeOutput('1 2\n3'));
+    expect(normalizeOutput('1\n\n2')).not.toBe(normalizeOutput('1\n2'));
+  });
+});

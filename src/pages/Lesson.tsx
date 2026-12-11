@@ -1,16 +1,18 @@
 import { useEffect, useState } from 'react';
 import LessonBody from '../components/LessonBody';
 import LangDot from '../components/LangDot';
-import { lessonInfo, loadLesson, TOPICS, topicNumber } from '../content';
+import { examInfo, lessonInfo, loadLesson, TOPICS, topicNumber } from '../content';
 import { t, useLocale } from '../i18n';
 import { LANG, LANGS, type LangId } from '../langs';
 import type { Lesson as L } from '../lib/lesson';
-import { toggleRead, useRead } from '../store';
+import { toggleRead, usePassed, useRead } from '../store';
 
 export default function Lesson({ lang, slug }: { lang: LangId; slug: string }) {
   const locale = useLocale();
   const [lesson, setLesson] = useState<L | null | 'loading'>('loading');
   const read = useRead();
+  const passedSet = usePassed();
+  const ex = examInfo(lang, slug, locale);
   const id = `${lang}/${slug}`;
   const info = lessonInfo(lang, slug, locale);
   useEffect(() => {
@@ -62,6 +64,18 @@ export default function Lesson({ lang, slug }: { lang: LangId; slug: string }) {
             {isRead ? `✓ ${t('done')}` : t('markDone')}
           </button>
         </p>
+        {ex && (
+          <section className={`exam-card ${passedSet.has(id) ? 'is-passed' : ''}`} aria-labelledby="exam-card-h">
+            <h2 id="exam-card-h">{t('exam')}</h2>
+            <p>{t('examCard', { q: ex.questions, k: ex.tasks })}</p>
+            <p className="exam-card-row">
+              <a className={`btn ${passedSet.has(id) ? 'ghost' : ''}`} href={`#/${lang}/${slug}/exam`}>
+                {passedSet.has(id) ? t('retakeExam') : t('takeExam')}
+              </a>
+              {passedSet.has(id) && <strong className="tick">✓ {t('examPassed')}</strong>}
+            </p>
+          </section>
+        )}
         <nav className="pager" aria-label={`${t('previous')} / ${t('next')}`}>
           {prev ? (
             <a href={`#/${lang}/${prev.slug}`} className="prev">

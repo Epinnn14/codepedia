@@ -402,3 +402,49 @@ kbd { font: 0.8rem var(--mono); border: 1px solid var(--rule); border-radius: 4p
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* ---------- chapter exams */
+.exam-card { margin: 2.4em 0 1em; padding: 18px 20px; border: 2px solid var(--ink); border-radius: 8px; background: var(--card); }
+.exam-card h2 { margin: 0 0 6px; font-size: 1.25rem; }
+.exam-card p { margin: 6px 0; }
+.exam-card.is-passed { border-color: var(--ok); }
+.exam-card-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.exam-card .tick, .task .tick { color: var(--ok); }
+.exam-status { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; padding: 12px 16px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--card); margin: 1.4em 0; }
+.exam-status.is-passed { border-color: var(--ok); background: var(--ok-bg); }
+.exam-status.is-passed strong { color: var(--ok); }
+.exam-status span { color: var(--muted); }
+.exam-part { margin-top: 2.6em; border-top: 2px solid var(--ink); }
+.exam-questions { padding-left: 0; list-style: none; }
+.exam-questions > li { margin: 1.4em 0; }
+.exam-questions fieldset { border: 0; padding: 0; margin: 0; }
+.exam-questions legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
+.option.is-chosen { border-color: var(--ink); box-shadow: inset 3px 0 0 var(--ink); }
+.exam-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 12px 0; }
+.exam-actions .muted { display: inline-flex; align-items: center; gap: 8px; }
+.task { margin: 2em 0; padding: 18px 20px 20px; border: 1px solid var(--rule); border-radius: 8px; background: var(--card); }
+.task.is-passed { border-color: var(--ok); }
+.task h3 { margin: 0 0 8px; font-size: 1.15rem; }
+.task-no { font-family: var(--mono); font-size: 0.85rem; color: var(--muted); margin-right: 6px; }
+.task .cm-editor { border: 1px solid var(--rule); border-radius: var(--radius); }
+.test-results { margin: 10px 0; padding: 12px 14px; border-radius: var(--radius); border: 1px solid var(--rule); background: var(--paper); }
+.test-results.is-ok { border-color: var(--ok); }
+.test-results.is-error { border-color: var(--bad); }
+.tr-sum { margin: 0 0 6px; }
+.test-results.is-ok .tr-sum strong { color: var(--ok); }
+.test-results.is-error .tr-sum strong { color: var(--bad); }
+.tests { list-style: none; padding: 0; margin: 0; }
+.tests li { border-top: 1px solid var(--rule); padding: 6px 0; }
+.tests summary { cursor: pointer; font-weight: 600; font-family: var(--mono); font-size: 0.9rem; }
+.tests .pass summary { color: var(--ok); }
+.tests .fail summary { color: var(--bad); }
+.test-io { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
+.test-io .wide { grid-column: 1 / -1; }
+.test-io span { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 2px; }
+.test-io pre { margin: 0; padding: 8px 10px; background: var(--code-bg); border: 1px solid var(--rule); border-radius: 4px; font: 0.85rem/1.45 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 220px; overflow: auto; }
+.task-explain { margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--rule); }
+.task-explain h4 { margin: 0 0 4px; font-size: 1rem; }
+@media (max-width: 860px) {
+  .test-io { grid-template-columns: 1fr; }
+}
+.exam-wrap { grid-template-columns: minmax(0, 860px); justify-content: center; }

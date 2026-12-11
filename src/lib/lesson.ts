@@ -187,3 +187,101 @@ export function parseReference(src: string): Record<string, string> {
   while ((m = re.exec(src))) out[m[1]] = m[2] + '\n';
   return out;
 }
+
+/**
+ * A chapter exam: content/<lang>/exams/NN-topic.<locale>.md
+ *
+ *   ---
+ *   title: Exam: Loops
+ *   ---
+ *   Intro text.
+ *   <!-- quiz --> … <!-- /quiz -->          theory questions, each with an explanation
+ *   <!-- task -->                             one coding task (repeat for more)
+ *   ## Sum from 1 to n
+ *   What to write, the input and the output.
+ *   ```python starter                       what the editor starts with
+ *   ```python solution                      a model answer, checked by `npm run check`
+ *   ```tests                                in: / out: pairs, separated by a line "---"
+ *   <!-- explain -->                          theory + practice, shown after every check
+ *   <!-- /task -->
+ */
+export interface ExamTest {
+  input: string;
+  output: string;
+}
+export interface ExamTask {
+  title: string;
+  statement: string;
+  lang: string;
+  starter: string;
+  solution: string;
+  tests: ExamTest[];
+  explain: string;
+}
+export interface Exam {
+  title: string;
+  intro: string;
+  questions: QuizQuestion[];
+  tasks: ExamTask[];
+}
+
+const lines2text = (ls: string[]) => (ls.length ? ls.join('\n') + '\n' : '');
+
+export function parseTests(src: string): ExamTest[] {
+  const tests: ExamTest[] = [];
+  for (const part of src.split(/^---[ \t]*$/m)) {
+    const ls = part.replace(/^\n+/, '').replace(/\n+$/, '').split('\n');
+    const i = ls.findIndex((l) => /^in:\s*$/.test(l));
+    const o = ls.findIndex((l) => /^out:\s*$/.test(l));
+    if (i < 0 || o < i) continue;
+    tests.push({ input: lines2text(ls.slice(i + 1, o)), output: lines2text(ls.slice(o + 1)) });
+  }
+  return tests;
+}
+
+function fenceBlock(src: string, kind: string): { lang: string; code: string } | null {
+  const m = new RegExp('^(```+)([\\w+#-]*)[ \\t]+' + kind + '[ \\t]*\\n([\\s\\S]*?)\\n?\\1[ \\t]*$', 'm').exec(src);
+  return m ? { lang: m[2], code: m[3] + '\n' } : null;
+}
+
+export function parseExam(src: string): Exam {
+  const { meta, body } = parseFrontMatter(src);
+  const quiz = /<!--\s*quiz\s*-->([\s\S]*?)<!--\s*\/quiz\s*-->/.exec(body);
+  const firstMark = body.search(/<!--\s*(quiz|task)\s*-->/);
+  const tasks: ExamTask[] = [];
+  for (const m of body.matchAll(/<!--\s*task\s*-->([\s\S]*?)<!--\s*\/task\s*-->/g)) {
+    const t = m[1];
+    const title = /^##\s+(.+)$/m.exec(t);
+    const starter = fenceBlock(t, 'starter');
+    const solution = fenceBlock(t, 'solution');
+    const tests = /^```tests[ \t]*\n([\s\S]*?)\n?```[ \t]*$/m.exec(t);
+    const explainAt = t.search(/<!--\s*explain\s*-->/);
+    const afterTitle = title ? t.slice(t.indexOf(title[0]) + title[0].length) : t;
+    // the statement may hold its own example blocks; it ends where the starter code begins
+    const firstFence = afterTitle.search(/^```+[\w+#-]*[ \t]+starter[ \t]*$/m);
+    tasks.push({
+      title: title?.[1].trim() ?? '',
+      statement: (firstFence >= 0 ? afterTitle.slice(0, firstFence) : afterTitle).trim(),
+      lang: starter?.lang ?? solution?.lang ?? '',
+      starter: starter?.code ?? '',
+      solution: solution?.code ?? '',
+      tests: tests ? parseTests(tests[1]) : [],
+      explain: explainAt >= 0 ? t.slice(explainAt).replace(/<!--\s*explain\s*-->/, '').trim() : '',
+    });
+  }
+  return {
+    title: meta.title ?? '',
+    intro: (firstMark >= 0 ? body.slice(0, firstMark) : body).trim(),
+    questions: quiz ? parseQuiz(quiz[1]) : [],
+    tasks,
+  };
+}
+
+/** Output comparison for exam tests: trailing spaces on each line and trailing blank lines do not count. */
+export const normalizeOutput = (s: string) =>
+  s
+    .replace(/\r/g, '')
+    .split('\n')
+    .map((l) => l.trimEnd())
+    .join('\n')
+    .replace(/\n+$/, '');

@@ -6,6 +6,7 @@
 import { spawn } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { parseExam } from '../src/lib/lesson.ts';
 import lz from 'lz-string';
 import { chromium } from 'playwright';
 
@@ -112,6 +113,40 @@ try {
     const expected = readFileSync(join(root, 'content/python/project/output.txt'), 'utf8');
     ok((await outputOf(page, await full.elementHandle())).trimEnd() === expected.trimEnd(), 'project: Task Notes prints its expected output');
     ok(page.errors.length === 0, `lessons: no console errors ${page.errors.join(' | ')}`);
+  }
+
+  // ---------- a chapter exam: wrong answers are explained, 100% passes and is remembered
+  {
+    const page = await newPage();
+    const exam = parseExam(readFileSync(join(root, 'content/python/exams/07-loops.en.md'), 'utf8'));
+    await open(page, '#/python/loops');
+    await page.locator('.exam-card a').click();
+    await page.waitForSelector('.exam-questions');
+    const qs = page.locator('.exam-questions > li');
+    // first a wrong answer everywhere: every question still shows its explanation
+    for (const [i, q] of exam.questions.entries()) await qs.nth(i).locator('label').nth(q.options.findIndex((o) => !o.correct)).click();
+    await page.locator('.exam-part .btn', { hasText: 'Check answers' }).click();
+    ok((await page.locator('.exam-questions .explain.no').count()) === exam.questions.length, 'exam: every wrong answer gets an explanation');
+    await page.locator('.exam-part .btn', { hasText: 'Answer again' }).click();
+    for (const [i, q] of exam.questions.entries()) await qs.nth(i).locator('label').nth(q.options.findIndex((o) => o.correct)).click();
+    await page.locator('.exam-part .btn', { hasText: 'Check answers' }).click();
+    ok((await page.locator('.exam-questions .explain.ok').count()) === exam.questions.length, 'exam: right answers are explained too');
+    for (const [i, task] of exam.tasks.entries()) {
+      const box = page.locator('section.task').nth(i);
+      await box.locator('.btn.run').click(); // the starter fails, with explanation
+      await box.locator('.test-results').waitFor({ timeout: 60_000 });
+      if (i === 0) ok((await box.locator('.task-explain').count()) === 1, 'exam: a failed task shows the explanation');
+      await box.locator('.cm-content').click();
+      await page.keyboard.press('Control+A');
+      await page.keyboard.press('Delete');
+      await page.keyboard.insertText(task.solution);
+      await box.locator('.btn.run').click();
+      await box.locator('.test-results.is-ok').waitFor({ timeout: 60_000 });
+    }
+    ok((await page.locator('.exam-status.is-passed').count()) > 0, 'exam: all right gives "Passed with 100%"');
+    await open(page, '#/python');
+    ok((await page.locator('.toc-levels').innerText()).includes('exam passed'), 'exam: the language page shows the chapter as passed');
+    ok(page.errors.length === 0, `exam: no console errors ${page.errors.join(' | ')}`);
   }
 
   // ---------- the IDE runs the template in every language

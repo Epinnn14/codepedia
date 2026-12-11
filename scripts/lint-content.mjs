@@ -2,7 +2,7 @@
 // (titles, headings and search text, so the site can list and search lessons without loading them).
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { headings, parseLesson, parseReference } from '../src/lib/lesson.ts';
+import { headings, parseExam, parseLesson, parseReference } from '../src/lib/lesson.ts';
 
 const root = new URL('..', import.meta.url).pathname;
 const content = join(root, 'content');
@@ -24,7 +24,7 @@ const plain = (md) =>
     .replace(/\s+/g, ' ')
     .trim();
 
-const index = { lessons: {}, reference: {}, projects: {} };
+const index = { lessons: {}, exams: {}, reference: {}, projects: {} };
 const slugs = topics.map((t) => t.slug);
 
 for (const lang of LANGS) {
@@ -87,6 +87,46 @@ for (const lang of LANGS) {
   for (const [slug, byLocale] of Object.entries(index.lessons[lang] ?? {})) {
     for (const l of LOCALES) if (!byLocale[l]) err(`${lang}/${slug}`, `missing the ${l === 'en' ? 'English' : 'Indonesian'} version`);
   }
+  // chapter exams: one per lesson, in both locales
+  const exams = join(dir, 'exams');
+  const examFiles = existsSync(exams) ? readdirSync(exams).filter((f) => f.endsWith('.md')) : [];
+  for (const f of examFiles) {
+    const file = `${lang}/exams/${f}`;
+    const m = f.match(/^(\d\d)-([\w-]+)\.(en|id)\.md$/);
+    if (!m) {
+      err(file, 'file name should be NN-slug.en.md or NN-slug.id.md');
+      continue;
+    }
+    const [, num, slug, locale] = m;
+    if (!index.lessons[lang]?.[slug]?.[locale]) err(file, 'an exam needs its lesson');
+    if (Number(num) !== slugs.indexOf(slug) + 1) err(file, 'wrong topic number');
+    const src = readFileSync(join(exams, f), 'utf8');
+    if (/—/.test(src)) err(file, 'no em dashes, use a comma, colon or parentheses');
+    const exam = parseExam(src);
+    if (!exam.title) err(file, 'front matter needs "title"');
+    if (exam.questions.length < 3) err(file, 'an exam needs at least 3 theory questions');
+    exam.questions.forEach((q, i) => {
+      if (q.options.filter((o) => o.correct).length !== 1) err(file, `question ${i + 1} needs exactly one [x]`);
+      if (q.options.length < 3) err(file, `question ${i + 1} needs at least 3 options`);
+      if (!q.explain) err(file, `question ${i + 1} needs an explanation (> line)`);
+    });
+    if (exam.tasks.length < 2) err(file, 'an exam needs at least 2 coding tasks');
+    exam.tasks.forEach((t, i) => {
+      const what = `task ${i + 1}${t.title ? ` "${t.title}"` : ''}`;
+      if (!t.title) err(file, `${what} needs a "## " title`);
+      if (!t.statement) err(file, `${what} needs a statement`);
+      if (t.lang !== FENCE[lang]) err(file, `${what}: starter and solution must be \`\`\`${FENCE[lang]} blocks`);
+      if (!t.starter.trim() || !t.solution.trim()) err(file, `${what} needs a starter and a solution`);
+      if (t.tests.length < 3) err(file, `${what} needs at least 3 tests`);
+      if (t.explain.length < 80) err(file, `${what} needs an explanation (<!-- explain -->) of theory and practice`);
+    });
+    index.exams[lang] ??= {};
+    index.exams[lang][slug] ??= {};
+    index.exams[lang][slug][locale] = { questions: exam.questions.length, tasks: exam.tasks.length };
+  }
+  for (const slug of Object.keys(index.lessons[lang] ?? {})) {
+    for (const l of LOCALES) if (!index.exams[lang]?.[slug]?.[l]) err(`${lang}/${slug}`, `missing the ${l === 'en' ? 'English' : 'Indonesian'} chapter exam (content/${lang}/exams/)`);
+  }
   const ref = join(dir, 'reference.md');
   if (existsSync(ref)) {
     const r = parseReference(readFileSync(ref, 'utf8'));
@@ -111,4 +151,5 @@ if (errors.length) {
 mkdirSync(join(root, 'src/generated'), { recursive: true });
 writeFileSync(join(root, 'src/generated/content-index.json'), JSON.stringify(index));
 const n = Object.values(index.lessons).reduce((a, l) => a + Object.keys(l).length, 0);
-console.log(`content: ${n} lessons in ${Object.keys(index.lessons).length} language(s), all good`);
+const e = Object.values(index.exams).reduce((a, l) => a + Object.keys(l).length, 0);
+console.log(`content: ${n} lessons and ${e} chapter exams in ${Object.keys(index.lessons).length} language(s), all good`);

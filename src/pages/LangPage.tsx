@@ -1,12 +1,13 @@
 import { lessonInfo, projectOf, TOPICS } from '../content';
 import { t, useLocale } from '../i18n';
 import { LANG, type LangId } from '../langs';
-import { useRead } from '../store';
+import { usePassed, useRead } from '../store';
 
 export default function LangPage({ lang }: { lang: LangId }) {
   const locale = useLocale();
   const l = LANG[lang];
   const read = useRead();
+  const passed = usePassed();
   const available = TOPICS.filter((x) => lessonInfo(lang, x.slug, locale));
   const done = available.filter((x) => read.has(`${lang}/${x.slug}`)).length;
   return (
@@ -69,6 +70,7 @@ export default function LangPage({ lang }: { lang: LangId }) {
                           <span className="tl-meta">
                             {info.minutes} {t('minutes')} · {info.runnable} {t('examples')}
                             {isRead && <span className="tick"> · {t('done')}</span>}
+                            {passed.has(`${lang}/${x.slug}`) && <span className="tick"> · ✓ {t('examPassedShort')}</span>}
                           </span>
                         </a>
                       ) : (

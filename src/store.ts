@@ -34,6 +34,22 @@ export function useRead(): Set<string> {
   );
 }
 
+// chapter exams passed with 100%: "python/loops"
+let passed = new Set<string>(load<string[]>('passed', []));
+const examListeners = new Set<() => void>();
+export function markPassed(id: string) {
+  if (passed.has(id)) return;
+  passed = new Set(passed).add(id);
+  save('passed', [...passed]);
+  examListeners.forEach((f) => f());
+}
+export function usePassed(): Set<string> {
+  return useSyncExternalStore(
+    (f) => (examListeners.add(f), () => examListeners.delete(f)),
+    () => passed,
+  );
+}
+
 export type Theme = 'light' | 'dark';
 export function setTheme(theme: Theme) {
   document.documentElement.dataset.theme = theme;

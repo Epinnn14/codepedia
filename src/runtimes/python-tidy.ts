@@ -28,9 +28,11 @@ if not getattr(_b.input, "_codepedia", False):
     _raw_input = _b.input
     def _echo_input(prompt=""):
         line = _raw_input(prompt)
-        print(line)
+        if _echo_input.echo:
+            print(line)
         return line
     _echo_input._codepedia = True
+    _echo_input.echo = True
     _b.input = _echo_input
 del _b
 # each run starts fresh: forget modules the previous run imported from the home folder

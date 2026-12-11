@@ -16,3 +16,11 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 );
+
+// ?harness: scripts/check-examples.mjs runs lesson examples through the site's own runtimes
+if (new URLSearchParams(location.search).has('harness')) {
+  void import('./runtimes').then(({ runtime }) => {
+    (window as unknown as Record<string, unknown>).__codepediaRun = (lang: Parameters<typeof runtime>[0], code: string, stdin: string, opts?: { echoInput?: boolean }) =>
+      runtime(lang).run(code, stdin, () => {}, opts);
+  });
+}

@@ -13,8 +13,16 @@ export interface RunResult {
 
 export type Status = (message: string) => void;
 
+export interface RunOptions {
+  /**
+   * Python's input() shows the line it read, as a terminal would (lessons read better that way).
+   * Exams turn it off so a program's output is only what it printed.
+   */
+  echoInput?: boolean;
+}
+
 export interface Runtime {
-  run(code: string, stdin: string, status: Status): Promise<RunResult>;
+  run(code: string, stdin: string, status: Status, opts?: RunOptions): Promise<RunResult>;
   /** abandon the current run (its worker is replaced) */
   stop(): void;
 }

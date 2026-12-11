@@ -3,6 +3,7 @@ import Header from './components/Header';
 import { t, useLocale } from './i18n';
 import { isLang } from './langs';
 import Compare from './pages/Compare';
+import Exam from './pages/Exam';
 import Home from './pages/Home';
 import Ide from './pages/Ide';
 import LangPage from './pages/LangPage';
@@ -14,7 +15,7 @@ import { useRoute } from './router';
 export default function App() {
   const { parts } = useRoute();
   const locale = useLocale();
-  const [a, b] = parts;
+  const [a, b, c] = parts;
   const path = parts.join('/');
   useEffect(() => {
     if (a !== 'ide') window.scrollTo(0, 0);
@@ -30,6 +31,7 @@ export default function App() {
   else if (a === 'compare') page = <Compare concept={b} />;
   else if (a === 'reference') page = <Reference />;
   else if (a === 'project') page = <Project lang={b && isLang(b) ? b : undefined} />;
+  else if (isLang(a) && b && c === 'exam') page = <Exam key={`${a}/${b}/exam`} lang={a} slug={b} />;
   else if (isLang(a) && b) page = <Lesson key={`${a}/${b}`} lang={a} slug={b} />;
   else if (isLang(a)) page = <LangPage lang={a} />;
   else

@@ -4,6 +4,8 @@ export interface RunRequest {
   stdin: string;
   /** the page's base URL, to find public/rt */
   base: string;
+  /** Python: show what input() read (see RunOptions) */
+  echo?: boolean;
 }
 
 export const say = (message: string, running = false) => postMessage({ type: 'status', message, running });

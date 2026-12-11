@@ -1,20 +1,31 @@
-// Runs every runnable example (and each project) with the same runtime the site uses, and
-// compares what it prints with the lesson's ```output block. Python runs in Pyodide under Node.
-//   npm run check                 all languages that have a checker
-//   npm run check -- python       one language
-//   npm run check -- python loops one lesson
+// Runs every runnable lesson example, every exam's model solution against its tests, and each
+// project, with the same runtimes the site uses, and reports anything that does not match.
+//   npm run check                         every language
+//   npm run check -- python               one language
+//   npm run check -- go loops             one topic (lesson + exam) in one language
+//   npm run check -- go --update          write real lesson outputs into the files (review the diff!)
+//   npm run check -- --skip kotlin,rust   leave languages out
+// Python runs in Pyodide under Node. Every other language runs in a headless browser on the dev
+// server, through the site's own runtimes (window.__codepediaRun, enabled by ?harness).
+// Kotlin needs JetBrains' compiler service and is skipped when it cannot be reached.
+import { spawn } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadPyodide } from 'pyodide';
-import { parseLesson } from '../src/lib/lesson.ts';
+import { normalizeOutput, parseExam, parseLesson } from '../src/lib/lesson.ts';
 import { PYTHON_PRELUDE, tidyTraceback } from '../src/runtimes/python-tidy.ts';
 
 const root = new URL('..', import.meta.url).pathname;
-const update = process.argv.includes('--update');
-const [onlyLang, onlySlug] = process.argv.slice(2).filter((a) => a !== '--update');
+const args = process.argv.slice(2);
+const update = args.includes('--update');
+const skipAt = args.indexOf('--skip');
+const skip = new Set(skipAt >= 0 ? args[skipAt + 1].split(',') : []);
+const [onlyLang, onlySlug] = args.filter((a, i) => !a.startsWith('--') && (skipAt < 0 || i !== skipAt + 1));
+const LANGS = ['python', 'javascript', 'typescript', 'go', 'java', 'rust', 'c', 'cpp', 'csharp', 'kotlin', 'php', 'ruby'];
 
+// ---------- Python in Node
 let py;
-async function runPython(code, stdin) {
+async function runPython(code, stdin, echo = true) {
   py ??= await loadPyodide({ stdout: () => {}, stderr: () => {} });
   let out = '';
   let err = '';
@@ -33,37 +44,102 @@ async function runPython(code, stdin) {
   globals.set('__file__', '/home/pyodide/main.py');
   py.runPython('import linecache, os; linecache.checkcache(); os.chdir("/home/pyodide")', { globals });
   py.runPython(PYTHON_PRELUDE, { filename: '<codepedia>' });
+  py.runPython(`import builtins; builtins.input.echo = ${echo ? 'True' : 'False'}`);
+  let ok = true;
   try {
     py.runPython(code, { globals, filename: '/home/pyodide/main.py' });
     py.runPython('import sys; sys.stdout.flush(); sys.stderr.flush()');
   } catch (x) {
+    ok = false;
     err += tidyTraceback(String(x.message ?? x)) + '\n';
   }
-  return out + err;
+  return { stdout: out, stderr: err, ok };
 }
 
-const RUNNERS = { python: runPython };
+// ---------- everything else in a browser
+let browser;
+let page;
+let server;
+async function browserPage() {
+  if (page) return page;
+  let base = process.env.BASE_URL;
+  if (!base) {
+    const port = 4391;
+    server = spawn('npx', ['vite', '--port', String(port), '--strictPort'], { cwd: root, stdio: 'ignore' });
+    base = `http://localhost:${port}/`;
+    for (let i = 0; i < 120; i++) {
+      try {
+        if ((await fetch(base)).ok) break;
+      } catch {
+        /* starting */
+      }
+      await new Promise((r) => setTimeout(r, 250));
+    }
+  }
+  const { chromium } = await import('playwright');
+  browser = await chromium.launch();
+  page = await browser.newPage();
+  await page.goto(base + '?harness');
+  await page.waitForFunction(() => typeof window.__codepediaRun === 'function' && crossOriginIsolated, null, { timeout: 120_000 });
+  return page;
+}
+async function runInBrowser(lang, code, stdin, echo = true) {
+  const p = await browserPage();
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await p.evaluate(([l, c, s, e]) => window.__codepediaRun(l, c, s, { echoInput: e }), [lang, code, stdin, echo]);
+    } catch (x) {
+      // the dev server reloads the page once after it optimises dependencies on first use
+      if (attempt > 1 || !/context was destroyed|navigation|__codepediaRun/.test(String(x))) throw x;
+      await p.waitForFunction(() => typeof window.__codepediaRun === 'function' && crossOriginIsolated, null, { timeout: 120_000 });
+    }
+  }
+}
+async function kotlinReachable() {
+  try {
+    return (await fetch('https://api.kotlinlang.org/versions', { signal: AbortSignal.timeout(8000) })).ok;
+  } catch {
+    return false;
+  }
+}
+
+const run = (lang, code, stdin, echo) => (lang === 'python' ? runPython(code, stdin, echo) : runInBrowser(lang, code, stdin, echo));
+/** what a lesson's ```output block shows: stdout, then stderr or the compile error */
+const shown = (r) => r.stdout + (r.compileError ? r.compileError.replace(/\n?$/, '\n') : r.stderr) + (r.stopped ? `[stopped: ${r.stopped}]\n` : '');
+
 let failed = 0;
 let passed = 0;
+const skipped = [];
 const show = (s) => s.replace(/\n$/, '').split('\n').map((l) => `      | ${l}`).join('\n');
+const fail = (what, expected, got) => {
+  failed++;
+  console.log(`✗ ${what}\n    expected:\n${show(expected)}\n    got:\n${show(got)}`);
+};
 
-for (const lang of Object.keys(RUNNERS)) {
-  if (onlyLang && lang !== onlyLang) continue;
-  const dir = join(root, 'content', lang);
-  if (!existsSync(dir)) continue;
-  const files = readdirSync(dir).filter((f) => f.endsWith('.md') && (!onlySlug || f.includes(`-${onlySlug}.`) || f.startsWith(`${onlySlug}.`)));
-  for (const f of files.sort()) {
-    const lesson = parseLesson(readFileSync(join(dir, f), 'utf8'));
-    let n = 0;
-    for (const s of lesson.segments) {
-      if (s.kind !== 'code' || !s.run) continue;
-      n++;
-      const got = await RUNNERS[lang](s.code, s.stdin);
-      if (got === s.output) passed++;
-      else {
-        failed++;
-        console.log(`✗ ${lang}/${f} example ${n} (${s.code.split('\n')[0]})\n    expected:\n${show(s.output ?? '')}\n    got:\n${show(got)}`);
-        // --update: write what the program really prints into the lesson (review the diff!)
+try {
+  for (const lang of LANGS) {
+    if ((onlyLang && lang !== onlyLang) || skip.has(lang)) continue;
+    const dir = join(root, 'content', lang);
+    if (!existsSync(dir)) continue;
+    if (lang === 'kotlin' && !(await kotlinReachable())) {
+      skipped.push('kotlin (JetBrains compiler service not reachable)');
+      continue;
+    }
+    const wanted = (f) => !onlySlug || f.includes(`-${onlySlug}.`) || f.startsWith(`${onlySlug}.`);
+
+    // lessons and project docs
+    for (const f of readdirSync(dir).filter((x) => x.endsWith('.md') && wanted(x)).sort()) {
+      const lesson = parseLesson(readFileSync(join(dir, f), 'utf8'));
+      let n = 0;
+      for (const s of lesson.segments) {
+        if (s.kind !== 'code' || !s.run) continue;
+        n++;
+        const got = shown(await run(lang, s.code, s.stdin));
+        if (got === s.output) {
+          passed++;
+          continue;
+        }
+        fail(`${lang}/${f} example ${n} (${s.code.split('\n').find((l) => l.trim()) ?? ''})`, s.output ?? '', got);
         if (update && s.output !== undefined) {
           const path = join(dir, f);
           const src = readFileSync(path, 'utf8');
@@ -75,23 +151,45 @@ for (const lang of Object.keys(RUNNERS)) {
         }
       }
     }
-  }
-  const proj = join(dir, 'project');
-  if (existsSync(proj) && (!onlySlug || onlySlug === 'project')) {
-    const main = readdirSync(proj).find((x) => !x.endsWith('.md') && !x.endsWith('.txt'));
-    const stdin = existsSync(join(proj, 'input.txt')) ? readFileSync(join(proj, 'input.txt'), 'utf8') : '';
-    const expected = existsSync(join(proj, 'output.txt')) ? readFileSync(join(proj, 'output.txt'), 'utf8') : null;
-    const got = await RUNNERS[lang](readFileSync(join(proj, main), 'utf8'), stdin);
-    if (got === expected) passed++;
-    else if (update) {
-      writeFileSync(join(proj, 'output.txt'), got);
-      console.log(`↻ ${lang}/project: output.txt written`);
-      passed++;
-    } else {
-      failed++;
-      console.log(`✗ ${lang}/project${expected === null ? ' has no output.txt (run with --update)' : ''}\n    expected:\n${show(expected ?? '')}\n    got:\n${show(got)}`);
+
+    // exams: the model solution must pass every test; the starter must compile and run
+    const exams = join(dir, 'exams');
+    if (existsSync(exams)) {
+      for (const f of readdirSync(exams).filter((x) => x.endsWith('.md') && wanted(x)).sort()) {
+        const exam = parseExam(readFileSync(join(exams, f), 'utf8'));
+        for (const [ti, task] of exam.tasks.entries()) {
+          for (const [k, test] of task.tests.entries()) {
+            const r = await run(lang, task.solution, test.input, false);
+            if (r.ok && normalizeOutput(r.stdout) === normalizeOutput(test.output)) passed++;
+            else fail(`${lang}/exams/${f} task ${ti + 1} "${task.title}" test ${k + 1}`, test.output, shown(r));
+          }
+          const s = await run(lang, task.starter, task.tests[0]?.input ?? '', false);
+          if (s.compileError) fail(`${lang}/exams/${f} task ${ti + 1} starter compiles`, '(compiles)', s.compileError);
+          else passed++;
+        }
+      }
+    }
+
+    // the project program
+    const proj = join(dir, 'project');
+    if (existsSync(proj) && (!onlySlug || onlySlug === 'project')) {
+      const main = readdirSync(proj).find((x) => !x.endsWith('.md') && !x.endsWith('.txt'));
+      const stdin = existsSync(join(proj, 'input.txt')) ? readFileSync(join(proj, 'input.txt'), 'utf8') : '';
+      const expected = existsSync(join(proj, 'output.txt')) ? readFileSync(join(proj, 'output.txt'), 'utf8') : null;
+      const got = shown(await run(lang, readFileSync(join(proj, main), 'utf8'), stdin));
+      if (got === expected) passed++;
+      else if (update) {
+        writeFileSync(join(proj, 'output.txt'), got);
+        console.log(`↻ ${lang}/project: output.txt written`);
+        passed++;
+      } else fail(`${lang}/project${expected === null ? ' has no output.txt (run with --update)' : ''}`, expected ?? '', got);
     }
   }
+} finally {
+  await browser?.close();
+  server?.kill();
 }
-console.log(`\n${passed} example(s) print what their lesson says${failed ? `, ${failed} do not` : ''}.`);
+
+console.log(`\n${passed} check(s) pass${failed ? `, ${failed} do not` : ''}.`);
+if (skipped.length) console.log(`skipped: ${skipped.join('; ')}`);
 process.exit(failed ? 1 : 0);

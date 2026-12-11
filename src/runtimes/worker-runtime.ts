@@ -1,4 +1,4 @@
-import { type RunResult, type Runtime, type Status, TIME_LIMIT_MS } from './types';
+import { type RunOptions, type RunResult, type Runtime, type Status, TIME_LIMIT_MS } from './types';
 
 interface Reply {
   type: 'status' | 'done';
@@ -19,7 +19,7 @@ export function workerRuntime(make: () => Worker, opts: { base?: () => Record<st
   const fresh = () => (worker ??= make());
 
   return {
-    run(code: string, stdin: string, status: Status) {
+    run(code: string, stdin: string, status: Status, runOpts: RunOptions = {}) {
       const w = fresh();
       const t0 = performance.now();
       return new Promise<RunResult>((resolve) => {
@@ -57,7 +57,7 @@ export function workerRuntime(make: () => Worker, opts: { base?: () => Record<st
         let timer = setTimeout(() => cancel?.('timeout'), 10 * 60_000);
         w.addEventListener('message', onMessage);
         w.addEventListener('error', onError);
-        w.postMessage({ code, stdin, base: document.baseURI, limit: TIME_LIMIT_MS, ...(opts.base?.() ?? {}) });
+        w.postMessage({ code, stdin, base: document.baseURI, limit: TIME_LIMIT_MS, echo: runOpts.echoInput ?? true, ...(opts.base?.() ?? {}) });
       });
     },
     stop() {
