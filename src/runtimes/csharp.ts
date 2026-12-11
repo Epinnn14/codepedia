@@ -56,7 +56,57 @@ static class Console {
   public static System.IO.TextReader In { get { return __in; } }
   public static void Clear() { }
 }
+namespace System.Runtime.CompilerServices
+{
+    public ref struct DefaultInterpolatedStringHandler
+    {
+        private System.Text.StringBuilder _b;
+        public DefaultInterpolatedStringHandler(int literalLength, int formattedCount) { _b = new System.Text.StringBuilder(literalLength + formattedCount * 8); }
+        public DefaultInterpolatedStringHandler(int literalLength, int formattedCount, System.IFormatProvider provider) { _b = new System.Text.StringBuilder(literalLength + formattedCount * 8); }
+        public void AppendLiteral(string value) { _b.Append(value); }
+        public void AppendFormatted<T>(T value) { _b.Append(__F(value, null)); }
+        public void AppendFormatted<T>(T value, string format) { _b.Append(__F(value, format)); }
+        public void AppendFormatted<T>(T value, int alignment) { _b.Append(__P(__F(value, null), alignment)); }
+        public void AppendFormatted<T>(T value, int alignment, string format) { _b.Append(__P(__F(value, format), alignment)); }
+        public void AppendFormatted(string value) { _b.Append(value); }
+        public void AppendFormatted(string value, int alignment = 0, string format = null) { _b.Append(__P(value ?? "", alignment)); }
+        public void AppendFormatted(object value, int alignment = 0, string format = null) { _b.Append(__P(__F(value, format), alignment)); }
+        static string __F<T>(T v, string f) { if (v is System.IFormattable x) return x.ToString(f, System.Globalization.CultureInfo.InvariantCulture); return v == null ? "" : v.ToString(); }
+        static string __P(string s, int a) { return a >= 0 ? s.PadLeft(a) : s.PadRight(-a); }
+        public override string ToString() { return _b.ToString(); }
+        public string ToStringAndClear() { string s = _b.ToString(); _b.Clear(); return s; }
+    }
+}
+
+namespace System.Linq
+{
+    // overloads the trimmed browser System.Linq left out
+    static class CodepediaLinq
+    {
+        public static int Sum(this System.Collections.Generic.IEnumerable<int> s) { int t = 0; foreach (var x in s) t += x; return t; }
+        public static long Sum(this System.Collections.Generic.IEnumerable<long> s) { long t = 0; foreach (var x in s) t += x; return t; }
+        public static double Sum(this System.Collections.Generic.IEnumerable<double> s) { double t = 0; foreach (var x in s) t += x; return t; }
+        public static decimal Sum(this System.Collections.Generic.IEnumerable<decimal> s) { decimal t = 0; foreach (var x in s) t += x; return t; }
+        public static double Average(this System.Collections.Generic.IEnumerable<int> s) { long t = 0; int n = 0; foreach (var x in s) { t += x; n++; } if (n == 0) throw new System.InvalidOperationException("Sequence contains no elements"); return (double)t / n; }
+        public static double Average(this System.Collections.Generic.IEnumerable<double> s) { double t = 0; int n = 0; foreach (var x in s) { t += x; n++; } if (n == 0) throw new System.InvalidOperationException("Sequence contains no elements"); return t / n; }
+        public static System.Collections.Generic.IEnumerable<(A First, B Second)> Zip<A, B>(this System.Collections.Generic.IEnumerable<A> a, System.Collections.Generic.IEnumerable<B> b) { using var x = a.GetEnumerator(); using var y = b.GetEnumerator(); while (x.MoveNext() && y.MoveNext()) yield return (x.Current, y.Current); }
+    }
+}
 `;
+
+/**
+ * .NET runs the program through reflection here, so an uncaught exception arrives wrapped in a
+ * TargetInvocationException with the runner's own frames. Show it the way `dotnet run` does.
+ */
+export function tidyCsharpError(err: string): string {
+  if (!err.includes('TargetInvocationException')) return err;
+  const inner = err.split(' ---> ')[1] ?? err;
+  const lines = inner
+    .split('\n')
+    .map((l) => l.trimEnd())
+    .filter((l) => l && !/Exception_EndOfInnerExceptionStack|at System\.Reflection\.|at WasmSharp\./.test(l));
+  return `Unhandled exception. ${lines.join('\n')}\n`;
+}
 
 export function csharpRuntime(): Runtime {
   let stop: ((why: 'timeout' | 'user') => void) | null = null;
@@ -91,7 +141,7 @@ export function csharpRuntime(): Runtime {
           const other = r.diagnostics.filter((d) => d.severity === 'Error' && d.location.start >= code.length).map((d) => `${d.id}: ${d.message}`);
           if (lines.length || other.length) return { stdout: r.stdOut ?? '', stderr: '', ok: false, compileError: [...lines, ...other].join('\n'), ms: ms() };
         }
-        return { stdout: r.stdOut ?? '', stderr: r.stdErr ?? '', ok: r.success, ms: ms() };
+        return { stdout: r.stdOut ?? '', stderr: tidyCsharpError(r.stdErr ?? ''), ok: r.success, ms: ms() };
       } catch (x) {
         return { stdout: '', stderr: String((x as Error)?.message ?? x), ok: false, ms: ms() };
       } finally {

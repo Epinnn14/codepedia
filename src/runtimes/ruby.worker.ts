@@ -32,7 +32,7 @@ onmessage = async (e: MessageEvent<RunRequest>) => {
       const msg = String((x as Error)?.message ?? x)
         .split('\n')
         .filter((l) => !/^\s*(eval:\d+|-e:)/.test(l) && !/in '(Kernel[#.](eval|load))'/.test(l))
-        .map((l) => l.replaceAll('/main.rb', 'main.rb'))
+        .map((l) => l.replaceAll('/main.rb', 'main.rb').replaceAll("'<top (required)>'", "'<main>'"))
         .join('\n');
       err += msg.trim() + '\n';
     }
