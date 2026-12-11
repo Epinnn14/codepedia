@@ -18,6 +18,15 @@ declare function setInterval(fn: (...a: any[]) => void, ms?: number, ...a: any[]
 declare function clearInterval(id: number | undefined): void;
 declare function structuredClone<T>(v: T): T;
 declare function queueMicrotask(fn: () => void): void;
+interface AbortSignal {
+  readonly aborted: boolean; readonly reason: any; throwIfAborted(): void;
+  addEventListener(type: 'abort', fn: () => void, options?: { once?: boolean }): void;
+  removeEventListener(type: 'abort', fn: () => void): void;
+}
+declare var AbortSignal: { prototype: AbortSignal; abort(reason?: any): AbortSignal; timeout(ms: number): AbortSignal; any(signals: AbortSignal[]): AbortSignal };
+interface AbortController { readonly signal: AbortSignal; abort(reason?: any): void }
+declare var AbortController: { prototype: AbortController; new (): AbortController };
+declare var performance: { now(): number };
 `;
 
 const libCache = new Map<string, ts.SourceFile | undefined>();
@@ -32,13 +41,14 @@ function readLib(name: string): string | undefined {
 
 const OPTIONS: ts.CompilerOptions = {
   target: ts.ScriptTarget.ES2022,
-  module: ts.ModuleKind.None,
-  lib: ['lib.es2023.d.ts'],
+  // a module, so top-level await works like in Deno, Bun and Node ES modules
+  module: ts.ModuleKind.ES2022,
+  lib: ['lib.esnext.d.ts'],
   strict: true,
   noEmitOnError: true,
   skipLibCheck: true,
   types: [],
-  moduleDetection: ts.ModuleDetectionKind.Legacy,
+  moduleDetection: ts.ModuleDetectionKind.Force,
 };
 
 function compile(code: string) {
@@ -53,9 +63,10 @@ function compile(code: string) {
       }
       return libCache.get(name);
     },
-    getDefaultLibFileName: () => 'lib.es2023.d.ts',
+    getDefaultLibFileName: () => 'lib.esnext.d.ts',
     writeFile: (name, text) => {
-      if (name.endsWith('.js')) js = text;
+      // the script runs as one function body, so drop the module marker TypeScript adds
+      if (name.endsWith('.js')) js = text.replace(/^export \{\};\s*$/m, '');
     },
     getCurrentDirectory: () => '',
     getDirectories: () => [],
