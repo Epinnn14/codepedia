@@ -73,7 +73,13 @@ function inner(v: unknown, depth: number, seen: Set<unknown>): string {
     let parts: string[];
     let open: string;
     let close: string;
-    if (Array.isArray(v)) {
+    const typed = ArrayBuffer.isView(v) && !(v instanceof DataView) ? (v as unknown as ArrayLike<number | bigint> & { constructor: { name: string } }) : null;
+    if (typed) {
+      parts = Array.from(typed, (x) => inner(x, depth + 1, seen));
+      if (parts.length > 100) parts = [...parts.slice(0, 100), `... ${parts.length - 100} more items`];
+      open = `${typed.constructor.name}(${typed.length}) [`;
+      close = ']';
+    } else if (Array.isArray(v)) {
       parts = [];
       let holes = 0;
       for (let i = 0; i < v.length; i++) {
@@ -104,10 +110,10 @@ function inner(v: unknown, depth: number, seen: Set<unknown>): string {
       close = '}';
       if (!parts.length) return name ? `${name} {}` : '{}';
     }
-    if (!parts.length) return open.endsWith('{') ? `${open}}` : '[]';
+    if (!parts.length) return open.endsWith('{') ? `${open}}` : open === '[' ? '[]' : `${open}]`;
     const indent = depth * 2;
     const entries = parts.length;
-    if (Array.isArray(v) && entries > 6) parts = group(parts, v, indent);
+    if ((Array.isArray(v) || typed) && entries > 6) parts = group(parts, Array.from(v as ArrayLike<unknown>), indent);
     if (entries === parts.length) {
       // util.inspect's isBelowBreakLength: fits in 80 columns, counting separators and indent
       const width = parts.reduce((a, p) => a + p.length, 0) + parts.length * 2 + indent + open.length + 10;

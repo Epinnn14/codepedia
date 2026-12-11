@@ -34,6 +34,9 @@ const SAMPLES: [string, unknown][] = [
   ['nested long', { list: Array.from({ length: 12 }, (_, i) => `item-${i}`), counts: new Map([['x', 1], ['y', 2]]) }],
   ['mixed', [1, 'two', { three: 3 }, [4], null, undefined, true, 8n]],
   ['set of many', new Set(Array.from({ length: 10 }, (_, i) => i * i))],
+  ['typed array', new Uint8Array([195, 169, 32, 226, 152, 149, 10])],
+  ['short typed array', new Float64Array([1.5, 2])],
+  ['empty typed array', new Int32Array(0)],
 ];
 
 describe('console.log formatting matches Node', () => {

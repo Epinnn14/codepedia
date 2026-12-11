@@ -96,8 +96,16 @@ export async function execJs(code: string, stdin: string, file: string, lineOffs
     const AsyncFunction = Object.getPrototypeOf(async () => {}).constructor;
     const fn = new AsyncFunction(`"use strict";\n${code}\n//# sourceURL=${file}`);
     await fn();
-    if (live.size) await new Promise<void>((r) => (wake = r));
-    await new Promise((r) => realSet(r, 0));
+    // finished when no timer is pending and a couple of quiet turns of the event loop pass
+    // (promise chains can start new timers after the last one fired)
+    for (let quiet = 0; quiet < 3; ) {
+      if (live.size) {
+        await new Promise<void>((r) => (wake = r));
+        quiet = 0;
+      }
+      await new Promise((r) => realSet(r, 0));
+      quiet = live.size ? 0 : quiet + 1;
+    }
   } catch (x) {
     report(x);
   } finally {
@@ -116,7 +124,7 @@ function describe(x: unknown, file: string, lineOffset: number, showLine: boolea
     .map((l) => l.match(new RegExp(`${file.replace('.', '\\.')}:(\\d+):(\\d+)`)))
     .find(Boolean);
   if (!at || !showLine) return head;
-  // the AsyncFunction wrapper adds 2 lines before the code
-  const line = Number(at[1]) - 2 - lineOffset;
+  // the AsyncFunction wrapper adds 2 lines and "use strict" one more before the code
+  const line = Number(at[1]) - 3 - lineOffset;
   return line > 0 ? `${head}\n    at ${file}:${line}:${at[2]}` : head;
 }
