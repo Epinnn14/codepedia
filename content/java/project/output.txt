@@ -1,0 +1,54 @@
+> help
+add <title> [#tag] [!high|!low]   add a task
+list [#tag]                       show tasks, unfinished first
+done <id> / undo <id>             mark finished or unfinished
+remove <id>                       delete a task
+find <word>                       search titles and tags
+stats                             count tasks by status and tag
+export                            print each task as one line of JSON
+help                              show this list
+> add Buy rice and eggs #home !high
+added 1: Buy rice and eggs
+> add Finish the report #work
+added 2: Finish the report
+> add Call grandma #family
+added 3: Call grandma
+> add Read chapter 4 #study !low
+added 4: Read chapter 4
+> add Fix the bike #home
+added 5: Fix the bike
+> list
+  1 [ ] ! Buy rice and eggs  #home
+  2 [ ]   Finish the report  #work
+  3 [ ]   Call grandma  #family
+  5 [ ]   Fix the bike  #home
+  4 [ ] . Read chapter 4  #study
+> done 1
+finished 1: Buy rice and eggs
+> done 3
+finished 3: Call grandma
+> find home
+  5 [ ]   Fix the bike  #home
+  1 [x] ! Buy rice and eggs  #home
+> list #home
+  5 [ ]   Fix the bike  #home
+  1 [x] ! Buy rice and eggs  #home
+> remove 4
+removed 4: Read chapter 4
+> done 9
+error: no task 9
+> stats
+4 tasks, 2 done, 2 to do (50% complete)
+  #home: 2
+  #family: 1
+  #work: 1
+> export
+{"id":2,"title":"Finish the report","priority":"normal","tags":["work"],"done":false}
+{"id":5,"title":"Fix the bike","priority":"normal","tags":["home"],"done":false}
+{"id":1,"title":"Buy rice and eggs","priority":"high","tags":["home"],"done":true}
+{"id":3,"title":"Call grandma","priority":"normal","tags":["family"],"done":true}
+> add
+error: a task needs a title
+> dance
+error: unknown command 'dance', type help
+bye

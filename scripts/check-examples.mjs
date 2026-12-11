@@ -83,14 +83,29 @@ async function browserPage() {
   await page.waitForFunction(() => typeof window.__codepediaRun === 'function' && crossOriginIsolated, null, { timeout: 120_000 });
   return page;
 }
+let runs = 0;
+async function freshPage() {
+  await page?.close().catch(() => {});
+  page = await browser.newPage();
+  await page.goto(page.url() === 'about:blank' ? (process.env.BASE_URL ?? 'http://localhost:4391/') + '?harness' : page.url());
+  await page.waitForFunction(() => typeof window.__codepediaRun === 'function' && crossOriginIsolated, null, { timeout: 120_000 });
+  return page;
+}
 async function runInBrowser(lang, code, stdin, echo = true) {
-  const p = await browserPage();
+  let p = await browserPage();
+  // compilers built to WebAssembly keep memory between runs; start a clean page now and then
+  if (++runs % 60 === 0) p = await freshPage();
   for (let attempt = 0; ; attempt++) {
     try {
       return await p.evaluate(([l, c, s, e]) => window.__codepediaRun(l, c, s, { echoInput: e }), [lang, code, stdin, echo]);
     } catch (x) {
+      if (attempt > 1) throw x;
+      if (/crashed/i.test(String(x))) {
+        p = await freshPage();
+        continue;
+      }
       // the dev server reloads the page once after it optimises dependencies on first use
-      if (attempt > 1 || !/context was destroyed|navigation|__codepediaRun/.test(String(x))) throw x;
+      if (!/context was destroyed|navigation|__codepediaRun/.test(String(x))) throw x;
       await p.waitForFunction(() => typeof window.__codepediaRun === 'function' && crossOriginIsolated, null, { timeout: 120_000 });
     }
   }
@@ -105,7 +120,7 @@ async function kotlinReachable() {
 
 const run = (lang, code, stdin, echo) => (lang === 'python' ? runPython(code, stdin, echo) : runInBrowser(lang, code, stdin, echo));
 /** what a lesson's ```output block shows: stdout, then stderr or the compile error */
-const shown = (r) => r.stdout + (r.compileError ? r.compileError.replace(/\n?$/, '\n') : r.stderr) + (r.stopped ? `[stopped: ${r.stopped}]\n` : '');
+const shown = (r) => (r.stdout + (r.compileError ? r.compileError.replace(/\n?$/, '\n') : r.stderr) + (r.stopped ? `[stopped: ${r.stopped}]\n` : '')).replace(/([^\n])$/, '$1\n');
 
 let failed = 0;
 let passed = 0;

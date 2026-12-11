@@ -77,7 +77,12 @@ export function wasmOjRuntime(lang: LangId, downloadMb: number): Runtime {
         const note = limit[res.termination] ? `\n${limit[res.termination]}` : '';
         return { stdout: res.stdout, stderr: (lang === 'java' ? tidyJavaStderr(res.stderr) : res.stderr) + note, ok: res.code === 0 && res.termination === 'exited', ms: Math.round(performance.now() - t0) };
       } catch (x) {
-        return { stdout: '', stderr: `The ${name} toolchain failed: ${String((x as Error)?.message ?? x)}`, ok: false, ms: Math.round(performance.now() - t0) };
+        const msg = String((x as Error)?.message ?? x);
+        if (lang === 'java' && msg.includes('teavmMath')) {
+          const fn = 'java.lang.Math functions such as sin, cos, tan, log and exp';
+          return { stdout: '', stderr: '', ok: false, compileError: `This program uses ${fn}, which Java in the browser (TeaVM) cannot run. sqrt, floor, ceil, pow, abs, round, min and max work; run the rest with a JDK.`, ms: Math.round(performance.now() - t0) };
+        }
+        return { stdout: '', stderr: `The ${name} toolchain failed: ${msg}`, ok: false, ms: Math.round(performance.now() - t0) };
       } finally {
         stopped = null;
       }

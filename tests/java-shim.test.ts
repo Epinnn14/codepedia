@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { javaSource, tidyJavaStderr } from '../src/runtimes/java-shim';
+import { javaSource, stripAnnotations, tidyJavaStderr } from '../src/runtimes/java-shim';
 
 describe('javaSource', () => {
   const src = 'public class Main {\n    public static void main(String[] args) throws Exception {\n        System.out.printf("%d%%%n", e.getMessage().length());\n    }\n}\n';
@@ -12,6 +12,19 @@ describe('javaSource', () => {
     expect(out).toContain('__Codepedia.message(e).length()');
     expect(out).toContain('"%d%%\\n"');
     expect(javaSource('"100%%n"')).toContain('"100%%n"');
+    expect(javaSource('groupingBy(f, Collectors.counting()); reduce(0L, Long::sum);')).toContain(
+      'groupingBy(f, java.util.stream.Collectors.reducing(0L, __e -> 1L, (__a, __b) -> __a + __b)); reduce(0L, ((__a, __b) -> __a + __b));',
+    );
+    expect(javaSource('x = Math.sqrt(2) + StrictMath.floor(y); f(Math::ceil); Math.pow(2, 3);')).toContain(
+      'x = __CodepediaMath.sqrt(2) + __CodepediaMath.floor(y); f(__CodepediaMath::ceil); Math.pow(2, 3);',
+    );
+  });
+});
+
+describe('stripAnnotations', () => {
+  it('removes annotations but keeps strings, comments and line breaks', () => {
+    const src = '@Override\npublic String toString() { return "ana@example.com"; } // @Deprecated\n@SuppressWarnings({"a",\n "b"}) int x;\nchar c = \'@\';';
+    expect(stripAnnotations(src)).toBe('\npublic String toString() { return "ana@example.com"; } // @Deprecated\n\n int x;\nchar c = \'@\';');
   });
 });
 
