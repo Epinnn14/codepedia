@@ -44,7 +44,7 @@ Karena daftar tugas tidak mencetak apa pun, kamu bisa memasang halaman web atau 
 | persentase yang dibulatkan di `Stats()`, `\|\|` di filter find | [Operator dan ekspresi](#/csharp/operators) |
 | perataan `{Id,3}`, `StartsWith`, range seperti `w[1..]`, `ToLowerInvariant` | [String dan teks](#/csharp/strings) |
 | `Console.ReadLine` sampai `null`, `int.TryParse` untuk id | [Input dan output](#/csharp/input-output) |
-| `switch` di `Run`, switch expression di `Line()`, `is "high" or "low"` | [Kondisi dan keputusan](#/csharp/conditionals) |
+| `switch` di `Run`, switch expression di `Line()`, `is "high" or "normal" or "low"` | [Kondisi dan keputusan](#/csharp/conditionals) |
 | `foreach` atas kata, tag, dan baris output | [Loop dan perulangan](#/csharp/loops) |
 | method statis `Run`, `Show`, dan `Quote`, member berbadan ekspresi | [Fungsi](#/csharp/functions) |
 | `List<string>` berisi kata, collection expression seperti `[empty]` | [List, array, dan tuple](#/csharp/collections) |
@@ -75,7 +75,7 @@ static (string Judul, List<string> Tag, string Prioritas) PisahAdd(string baris)
         string sisa = k[1..];
         if (k[0] == '#' && sisa.Length > 0)
             tag.Add(sisa);
-        else if (k[0] == '!' && sisa is "high" or "low")
+        else if (k[0] == '!' && sisa is "high" or "normal" or "low")
             prioritas = sisa;
         else
             judul.Add(k);

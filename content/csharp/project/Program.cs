@@ -78,8 +78,8 @@ class TaskList
             string rest = w[1..];
             if (w[0] == '#' && rest.Length > 0)
                 tags.Add(rest.ToLowerInvariant());
-            else if (w[0] == '!' && rest is "high" or "low")
-                priority = rest == "high" ? Priority.High : Priority.Low;
+            else if (w[0] == '!' && rest is "high" or "normal" or "low")
+                priority = rest switch { "high" => Priority.High, "low" => Priority.Low, _ => Priority.Normal };
             else
                 titleWords.Add(w);
         }

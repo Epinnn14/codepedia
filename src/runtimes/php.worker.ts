@@ -6,13 +6,15 @@ import { done, type RunRequest, say } from './protocol';
 
 let phpP: Promise<PHP> | null = null;
 
-// plain-text errors (no HTML), STDIN and readline() reading the program's input
+// plain-text errors (no HTML), STDIN and readline() reading the program's input. It runs as an
+// auto_prepend_file, so the program itself is untouched: declare(strict_types=1), namespaces and
+// line numbers all behave as with `php index.php`.
 const PRELUDE =
-  "ini_set('html_errors', '0'); ini_set('display_errors', '0'); ini_set('log_errors', '1'); error_reporting(E_ALL);" +
+  "<?php ini_set('html_errors', '0'); ini_set('display_errors', '0'); ini_set('log_errors', '1'); error_reporting(E_ALL);" +
   " if (!defined('STDIN')) define('STDIN', fopen('/tmp/stdin.txt', 'r'));" +
   " if (!defined('STDOUT')) define('STDOUT', fopen('php://output', 'w'));" +
   " if (!defined('STDERR')) define('STDERR', fopen('php://stderr', 'w'));" +
-  " if (!function_exists('readline')) { function readline($prompt = '') { if ($prompt !== '') echo $prompt; $l = fgets(STDIN); return $l === false ? false : rtrim($l, \"\\r\\n\"); } } ?>";
+  " if (!function_exists('readline')) { function readline($prompt = '') { if ($prompt !== '') echo $prompt; $l = fgets(STDIN); return $l === false ? false : rtrim($l, \"\\r\\n\"); } }";
 
 onmessage = async (e: MessageEvent<RunRequest>) => {
   const { code, stdin } = e.data;
@@ -20,14 +22,18 @@ onmessage = async (e: MessageEvent<RunRequest>) => {
     if (!phpP) say('Getting PHP ready (20 MB the first time, then it works offline)…');
     const php = await (phpP ??= loadPHPRuntime(php84 as never, {}).then(async (id) => {
       const p = new PHP(id);
-      await setPhpIniEntries(p, { html_errors: '0', display_errors: '0', log_errors: '1', error_reporting: String(32767) });
+      p.writeFile('/tmp/prelude.php', PRELUDE);
+      await setPhpIniEntries(p, {
+        html_errors: '0',
+        display_errors: '0',
+        log_errors: '1',
+        error_reporting: String(32767),
+        auto_prepend_file: '/tmp/prelude.php',
+      });
       return p;
     }));
     php.writeFile('/tmp/stdin.txt', stdin);
-    // declare(strict_types=1) must be the first statement of the file, so it goes before the prelude
-    const strict = /^\s*<\?php\s+declare\s*\(\s*strict_types\s*=\s*1\s*\)\s*;/.exec(code);
-    const body = strict ? code.slice(0, strict.index) + '<?php ' + code.slice(strict.index + strict[0].length) : code;
-    php.writeFile('/tmp/main.php', `<?php ${strict ? 'declare(strict_types=1); ' : ''}${PRELUDE}${body}`);
+    php.writeFile('/tmp/main.php', code);
     say('Running…', true);
     try {
       const r = await php.run({ scriptPath: '/tmp/main.php' });

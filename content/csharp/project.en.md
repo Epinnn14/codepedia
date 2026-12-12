@@ -42,7 +42,7 @@ Keeping printing out of the task list means you could put a web page or a differ
 | the rounded percentage in `Stats()`, `\|\|` in the find filter | [Operators and expressions](#/csharp/operators) |
 | `{Id,3}` alignment, `StartsWith`, ranges like `w[1..]`, `ToLowerInvariant` | [Strings and text](#/csharp/strings) |
 | `Console.ReadLine` until `null`, `int.TryParse` for ids | [Input and output](#/csharp/input-output) |
-| the `switch` in `Run`, the `switch` expression in `Line()`, `is "high" or "low"` | [Conditions and decisions](#/csharp/conditionals) |
+| the `switch` in `Run`, the `switch` expression in `Line()`, `is "high" or "normal" or "low"` | [Conditions and decisions](#/csharp/conditionals) |
 | `foreach` over words, tags and output lines | [Loops and repetition](#/csharp/loops) |
 | static methods `Run`, `Show` and `Quote`, expression-bodied members | [Functions](#/csharp/functions) |
 | `List<string>` of words, collection expressions like `[empty]` | [Lists, arrays and tuples](#/csharp/collections) |
@@ -73,7 +73,7 @@ static (string Title, List<string> Tags, string Priority) SplitAdd(string line)
         string rest = w[1..];
         if (w[0] == '#' && rest.Length > 0)
             tags.Add(rest);
-        else if (w[0] == '!' && rest is "high" or "low")
+        else if (w[0] == '!' && rest is "high" or "normal" or "low")
             priority = rest;
         else
             title.Add(w);
