@@ -1,17 +1,51 @@
 # codepedia
 
-An encyclopedia of programming languages that runs in your browser. Twelve languages, the same twenty topics in each, from your first line of code to concurrency, memory and testing. Every example runs on the page with the real compiler or interpreter compiled to WebAssembly, so nothing is sent to a server (Kotlin is the one exception, see below).
+**Learn to program on your own, in your browser.** Twelve languages, the same twenty topics in each, in English and Indonesian. No account, no install: every example runs on the page with the real compiler or interpreter.
 
-The interface and every lesson are written in **English and Indonesian**.
+### [▶ Open codepedia: epinnn14.github.io/codepedia](https://epinnn14.github.io/codepedia/)
+
+[![Deploy to GitHub Pages](https://github.com/Epinnn14/codepedia/actions/workflows/pages.yml/badge.svg)](https://github.com/Epinnn14/codepedia/actions/workflows/pages.yml)
+[![CI](https://github.com/Epinnn14/codepedia/actions/workflows/ci.yml/badge.svg)](https://github.com/Epinnn14/codepedia/actions/workflows/ci.yml)
+[![MIT licence](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
+
+![A Python lesson: an example has just run and printed its output](docs/screenshots/lesson.png)
+
+## Learn on your own
+
+codepedia is built for self-study. There is nothing to sign up for and no teacher to wait for: you read, run, get checked and move on at your own pace. Your progress stays in your browser.
+
+1. **Pick a language** on the home page, or press *Start with Python* if you have never programmed.
+2. **Read a chapter and run every example.** Change the code and run it again; *Open in IDE* takes it further. Each chapter ends with a short quiz.
+3. **Pass the level exam.** After the eight Beginner chapters comes the Beginner exam: ten theory questions drawn at random from those chapters, then three coding tasks checked against tests in your browser. 100% opens Intermediate; the Intermediate exam opens Advanced. Every answer, right or wrong, comes with an explanation and a link back to its chapter, and a retry draws new questions.
+4. **Switch languages when you are ready.** *Difference* shows what really changes between languages for each concept, *Reference* gives the syntax of every topic in one language or side by side.
+5. **Build the project.** *Task Notes* is the same to-do program in every language, explained part by part, with exercises to extend it.
+6. **Practise freely in the IDE**, and share what you wrote with a link.
+
+| Three levels, each opened by an exam | Every answer is explained |
+| --- | --- |
+| ![Python's chapters in three levels, Intermediate and Advanced still locked](docs/screenshots/levels.png) | ![The Beginner exam after checking: right and wrong answers, each with an explanation](docs/screenshots/level-exam.png) |
+| **What differs between languages** | **An IDE for twelve languages** |
+| ![The Difference page for maps: notes, a fun fact and one line per language](docs/screenshots/difference.png) | ![The IDE running a Rust program](docs/screenshots/ide.png) |
+
+## Belajar mandiri (Bahasa Indonesia)
+
+codepedia dibuat untuk belajar pemrograman secara mandiri, langsung di browser: **[epinnn14.github.io/codepedia](https://epinnn14.github.io/codepedia/)**. Tidak perlu daftar akun atau memasang apa pun, dan progresmu tersimpan di browser. Tekan tombol **ID** di kanan atas untuk tampilan dan materi berbahasa Indonesia.
+
+1. **Pilih bahasa** di beranda, atau mulai dengan Python jika belum pernah memprogram.
+2. **Baca bab dan jalankan setiap contoh.** Ubah kodenya lalu jalankan lagi. Setiap bab diakhiri kuis singkat.
+3. **Lulus ujian level.** Setelah delapan bab Pemula ada ujian Pemula: sepuluh soal teori acak dari bab-bab itu, lalu tiga soal coding yang dites langsung di browser. Nilai 100% membuka level Menengah, dan ujian Menengah membuka level Mahir. Setiap jawaban, benar atau salah, ada pembahasannya.
+4. **Pindah bahasa kapan saja.** Halaman *Perbedaan* menjelaskan apa yang berbeda antarbahasa untuk setiap konsep, dan *Referensi* menampilkan sintaks per bahasa atau berdampingan.
+5. **Bangun proyeknya.** *Catatan Tugas* adalah program daftar tugas yang sama di setiap bahasa, dijelaskan bagian demi bagian, lengkap dengan latihan.
+6. **Berlatih bebas di IDE** dan bagikan kodemu lewat link.
 
 ## What is inside
 
-- **Lessons.** Twenty topics per language, in three levels (beginner, intermediate, advanced). Each lesson has runnable examples you can edit, diagrams, and a short quiz.
-- **Level exams.** At the end of each level: ten theory questions drawn at random from the level's chapters, then three coding tasks checked against tests in the browser. Passing with 100% opens the next level. Every answer, right or wrong, comes with an explanation.
-- **Difference.** One concept, every language: what really differs, a fun fact, a one-line summary per language and a complete example in each.
-- **Reference.** 34 everyday concepts (read a line, loop over items, a dictionary, an error, a test…) as short snippets, one language at a time or up to three side by side.
-- **Project.** *Task Notes*, the same small to-do program in every language, with an explanation of how each part works, what the language brings to it, and a map from each part of the code back to the lesson that teaches it.
-- **IDE.** Write and run code in any of the twelve languages, with program input, settings (font size, tab width, layout, wrapping) and share links that carry the code inside the URL. The starting template prints `hello what can we build now?`.
+- **Lessons.** Twenty topics per language in three levels (beginner, intermediate, advanced), with runnable examples you can edit, diagrams, and a short quiz.
+- **Level exams.** Ten theory questions and three coding tasks per level; 100% opens the next level.
+- **Difference.** For each of 34 concepts: what differs between the languages, a fun fact, a one-line summary per language and a complete example in each.
+- **Reference.** The same 34 concepts (read a line, loop over items, a dictionary, an error, a test…) as short programs, one language at a time or up to three side by side.
+- **Project.** *Task Notes* in every language: how each part works, what the language brings to it, and a map from the code back to the lessons.
+- **IDE.** Write and run code in any of the twelve languages, with program input, settings (font size, tab width, layout, wrapping) and share links that carry the code inside the URL.
 - **Search** (press `/` or `Ctrl+K`), progress tracking, light and dark themes, and a layout that works on phones.
 
 ## Languages and engines
@@ -36,12 +70,16 @@ Programs run with a 30-second time limit and a Stop button. Python in the browse
 
 ## Status
 
-All twelve languages are complete in English and Indonesian: 20 lessons, the pool of exam questions and coding tasks behind the three level exams, the reference sheet and the Task Notes project.
+All twelve languages are complete in English and Indonesian: 20 lessons, the pool of exam questions and coding tasks behind the three level exams, the reference sheet, the Difference notes and the Task Notes project.
 
 ## Use it
 
-- **Online:** the GitHub Pages site of this repository.
-- **Offline:** download `codepedia-<version>-offline.zip` from the latest release, unzip it, and run `python serve.py` (or `python3 serve.py`) inside the folder. It opens `http://localhost:8000`. A small server is needed because the compilers require two HTTP headers that a page opened straight from disk cannot have.
+- **Online:** [epinnn14.github.io/codepedia](https://epinnn14.github.io/codepedia/). Nothing to install; a compiler downloads the first time you run its language and is then cached, so it also works offline afterwards.
+- **Offline copy:** download `codepedia-<version>-offline.zip` from the [latest release](https://github.com/Epinnn14/codepedia/releases/latest), unzip it, and run `python serve.py` (or `python3 serve.py`) inside the folder. It opens `http://localhost:8000`. A small server is needed because the compilers require two HTTP headers that a page opened straight from disk cannot have.
+
+## Deployment
+
+Every push to `main` builds the site and publishes it to GitHub Pages ([Deploy to GitHub Pages](.github/workflows/pages.yml)); the live site is [epinnn14.github.io/codepedia](https://epinnn14.github.io/codepedia/). [CI](.github/workflows/ci.yml) builds, runs the unit and browser tests, and runs every lesson example, exam solution and project in all twelve languages, one job per language. Pushing a tag such as `v1.0.0` runs [Release](.github/workflows/release.yml), which publishes the offline zip on the Releases page.
 
 ## Develop
 

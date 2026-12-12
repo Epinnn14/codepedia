@@ -18,7 +18,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - run: npm test && npm run check
+      # every example is already checked by CI on each push to main; here the build and unit tests are enough
+      - run: npm test
       - name: Pack the offline copy
         run: |
           cp scripts/serve.py dist/serve.py
@@ -27,5 +28,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "codepedia $GITHUB_REF_NAME" --generate-notes
+          notes="docs/release-notes/$GITHUB_REF_NAME.md"
+          if [ -f "$notes" ]; then set -- --notes-file "$notes"; else set -- --generate-notes; fi
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "codepedia $GITHUB_REF_NAME" "$@"
           gh release upload "$GITHUB_REF_NAME" "codepedia-${GITHUB_REF_NAME}-offline.zip" --clobber
