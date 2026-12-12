@@ -17,6 +17,7 @@ const online = process.argv.includes('--online');
 const quick = process.argv.includes('--quick');
 const GREETING = 'hello what can we build now?';
 const LANGS = ['python', 'javascript', 'typescript', 'go', 'java', 'rust', 'c', 'cpp', 'csharp', 'kotlin', 'php', 'ruby'];
+const TOPIC_ORDER = JSON.parse(readFileSync(new URL('../content/topics.json', import.meta.url), 'utf8')).map((t) => t.slug);
 
 let server;
 let base = process.env.BASE_URL;
@@ -43,9 +44,11 @@ const ok = (cond, what) => {
 };
 
 const browser = await chromium.launch();
-const newPage = async (opts = {}, locale = 'en') => {
+/** unlocked: start with the Beginner and Intermediate exams passed, so every lesson opens */
+const newPage = async (opts = {}, locale = 'en', unlocked = false) => {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, ...opts });
   await ctx.addInitScript((l) => localStorage.setItem('codepedia:locale', l), locale);
+  if (unlocked) await ctx.addInitScript(() => localStorage.setItem('codepedia:passed', JSON.stringify(['python/level/beginner', 'python/level/intermediate'])));
   const page = await ctx.newPage();
   page.errors = [];
   page.on('pageerror', (e) => page.errors.push(e.message));
@@ -82,7 +85,8 @@ try {
 
   // ---------- every Python lesson example in the browser matches its expected output
   {
-    const page = await newPage();
+    // the later levels open after their level exams; this check is about the lessons, so open them
+    const page = await newPage({}, 'en', true);
     const slugs = readdirSync(join(root, 'content/python'))
       .filter((f) => /^\d\d-.+\.en\.md$/.test(f))
       .map((f) => f.slice(3, -6));
@@ -115,27 +119,40 @@ try {
     ok(page.errors.length === 0, `lessons: no console errors ${page.errors.join(' | ')}`);
   }
 
-  // ---------- a chapter exam: wrong answers are explained, 100% passes and is remembered
+  // ---------- a level exam: Intermediate is locked, wrong answers are explained, 100% opens it
   {
     const page = await newPage();
-    const exam = parseExam(readFileSync(join(root, 'content/python/exams/07-loops.en.md'), 'utf8'));
-    await open(page, '#/python/loops');
+    await open(page, '#/python/collections');
+    ok((await page.locator('.panel.locked').count()) === 1, 'level: an Intermediate lesson is locked before the Beginner exam');
+    await open(page, '#/python');
+    ok((await page.locator('.level-col.is-locked').count()) === 2, 'level: the language page shows Intermediate and Advanced as locked');
+    await open(page, '#/python/functions');
     await page.locator('.exam-card a').click();
     await page.waitForSelector('.exam-questions');
     const qs = page.locator('.exam-questions > li');
+    ok((await qs.count()) === 10 && (await page.locator('section.task').count()) === 3, 'level exam: ten theory questions and three coding tasks');
+    const exams = {};
+    const examOf = (slug) => {
+      const n = String(TOPIC_ORDER.indexOf(slug) + 1).padStart(2, '0');
+      return (exams[slug] ??= parseExam(readFileSync(join(root, `content/python/exams/${n}-${slug}.en.md`), 'utf8')));
+    };
+    const drawn = () => page.evaluate(() => JSON.parse(localStorage.getItem('codepedia:exam:python/level/beginner')));
+    let state = await drawn();
     // first a wrong answer everywhere: every question still shows its explanation
-    for (const [i, q] of exam.questions.entries()) await qs.nth(i).locator('label').nth(q.options.findIndex((o) => !o.correct)).click();
+    for (const [i, [slug, k]] of state.qs.entries()) await qs.nth(i).locator('label').nth(examOf(slug).questions[k].options.findIndex((o) => !o.correct)).click();
     await page.locator('.exam-part .btn', { hasText: 'Check answers' }).click();
-    ok((await page.locator('.exam-questions .explain.no').count()) === exam.questions.length, 'exam: every wrong answer gets an explanation');
-    await page.locator('.exam-part .btn', { hasText: 'Answer again' }).click();
-    for (const [i, q] of exam.questions.entries()) await qs.nth(i).locator('label').nth(q.options.findIndex((o) => o.correct)).click();
+    ok((await page.locator('.exam-questions .explain.no').count()) === 10, 'level exam: every wrong answer gets an explanation');
+    await page.locator('.exam-part .btn', { hasText: 'new questions' }).click();
+    state = await drawn();
+    for (const [i, [slug, k]] of state.qs.entries()) await qs.nth(i).locator('label').nth(examOf(slug).questions[k].options.findIndex((o) => o.correct)).click();
     await page.locator('.exam-part .btn', { hasText: 'Check answers' }).click();
-    ok((await page.locator('.exam-questions .explain.ok').count()) === exam.questions.length, 'exam: right answers are explained too');
-    for (const [i, task] of exam.tasks.entries()) {
+    ok((await page.locator('.exam-questions .explain.ok').count()) === 10, 'level exam: right answers are explained too');
+    for (const [i, [slug, k]] of state.ts.entries()) {
+      const task = examOf(slug).tasks[k];
       const box = page.locator('section.task').nth(i);
       await box.locator('.btn.run').click(); // the starter fails, with explanation
       await box.locator('.test-results').waitFor({ timeout: 60_000 });
-      if (i === 0) ok((await box.locator('.task-explain').count()) === 1, 'exam: a failed task shows the explanation');
+      if (i === 0) ok((await box.locator('.task-explain').count()) === 1, 'level exam: a failed task shows the explanation');
       await box.locator('.cm-content').click();
       await page.keyboard.press('Control+A');
       await page.keyboard.press('Delete');
@@ -143,10 +160,12 @@ try {
       await box.locator('.btn.run').click();
       await box.locator('.test-results.is-ok').waitFor({ timeout: 60_000 });
     }
-    ok((await page.locator('.exam-status.is-passed').count()) > 0, 'exam: all right gives "Passed with 100%"');
+    ok((await page.locator('.exam-status.is-passed').count()) > 0, 'level exam: all right gives "Passed with 100%"');
+    await open(page, '#/python/collections');
+    ok((await page.locator('.panel.locked').count()) === 0 && (await page.locator('figure.example').count()) > 0, 'level: passing the Beginner exam opens Intermediate');
     await open(page, '#/python');
-    ok((await page.locator('.toc-levels').innerText()).includes('exam passed'), 'exam: the language page shows the chapter as passed');
-    ok(page.errors.length === 0, `exam: no console errors ${page.errors.join(' | ')}`);
+    ok((await page.locator('.level-col.is-locked').count()) === 1, 'level: Advanced stays locked until the Intermediate exam');
+    ok(page.errors.length === 0, `level exam: no console errors ${page.errors.join(' | ')}`);
   }
 
   // ---------- the IDE runs the template in every language
@@ -177,7 +196,7 @@ try {
 
   // ---------- search, language switch, phone layout
   {
-    const page = await newPage();
+    const page = await newPage({}, 'en', true);
     await open(page, '#/python');
     await page.keyboard.press('/');
     await page.locator('.dialog.search input').fill('dictionary');
@@ -194,8 +213,8 @@ try {
     const id = await page.locator('h1').first().innerText();
     ok(en !== id && /Map|Dictionary/i.test(id), `language switch: lesson title changes to Indonesian (${en} → ${id})`);
 
-    const phone = await newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-    for (const hash of ['#/', '#/python/concurrency', '#/ide', '#/reference', '#/compare/loops', '#/project/python']) {
+    const phone = await newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, 'en', true);
+    for (const hash of ['#/', '#/python/concurrency', '#/ide', '#/reference', '#/difference/loops', '#/reference/python', '#/reference?langs=go,rust,c', '#/python/level/beginner', '#/project/python']) {
       await open(phone, hash);
       const wide = await phone.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
       ok(!wide, `phone ${hash}: nothing wider than the screen`);

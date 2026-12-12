@@ -1,4 +1,5 @@
 import concepts from '../content/concepts.json';
+import differences from '../content/differences.json';
 import topics from '../content/topics.json';
 import type { Locale } from './i18n';
 import { LANGS, type LangId } from './langs';
@@ -21,6 +22,20 @@ export interface LessonInfo {
 }
 
 export const TOPICS = topics as Topic[];
+type L10n = { en: string; id: string };
+/** the Difference page: what differs between languages for a concept, a fun fact, and one short cell per language */
+export const DIFFERENCES = differences as Record<string, { label: L10n; note: L10n; fact: L10n; table: Record<LangId, string | L10n> }>;
+export type Level = Topic['level'];
+export const LEVELS: Level[] = ['beginner', 'intermediate', 'advanced'];
+export const topicsOf = (level: Level) => TOPICS.filter((x) => x.level === level);
+export const levelOfTopic = (slug: string): Level => TOPICS.find((x) => x.slug === slug)?.level ?? 'beginner';
+/** progress key for a passed level exam: "python/level/beginner" */
+export const levelKey = (lang: LangId, level: Level) => `${lang}/level/${level}`;
+/** Beginner is always open; every next level opens when the level exam before it is passed with 100%. */
+export const levelUnlocked = (passed: Set<string>, lang: LangId, level: Level) => {
+  const i = LEVELS.indexOf(level);
+  return i <= 0 || passed.has(levelKey(lang, LEVELS[i - 1]));
+};
 export const CONCEPTS = concepts as { id: string; topic: string; title: { en: string; id: string } }[];
 const IDX = index as unknown as {
   lessons: Partial<Record<LangId, Record<string, Record<Locale, LessonInfo>>>>;
@@ -52,6 +67,12 @@ export async function loadExam(lang: LangId, slug: string, locale: Locale): Prom
   const n = String(topicNumber(slug)).padStart(2, '0');
   const f = examFiles[`../content/${lang}/exams/${n}-${slug}.${locale}.md`];
   return f ? parseExam(await f()) : null;
+}
+
+/** Every chapter exam of a level: the pool a level exam draws its questions and tasks from. */
+export async function loadLevelPool(lang: LangId, level: Level, locale: Locale): Promise<{ slug: string; exam: Exam }[]> {
+  const all = await Promise.all(topicsOf(level).map(async (tp) => ({ slug: tp.slug, exam: await loadExam(lang, tp.slug, locale) })));
+  return all.filter((x): x is { slug: string; exam: Exam } => x.exam !== null);
 }
 
 export async function loadProjectDoc(lang: LangId, locale: Locale): Promise<Lesson | null> {

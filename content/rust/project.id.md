@@ -35,6 +35,64 @@ Program dipecah sehingga setiap bagian punya satu tugas:
 
 Karena daftar tugas tidak mencetak apa pun, kamu bisa memasang halaman web atau antarmuka lain di atasnya tanpa mengubahnya, dan kamu bisa mengujinya secara langsung (lihat latihan di bawah).
 
+## Cara kerja setiap bagian
+
+Program ini punya sembilan bagian yang sama di setiap bahasa. Untuk setiap bagian: apa yang dilakukannya dan bagaimana logikanya bekerja, lalu apa yang dibawa Rust ke bagian itu. Program lengkapnya ada di bagian bawah halaman ini, jadi kamu bisa membaca kodenya di samping penjelasannya.
+
+### 1. Menambah tugas: `TaskList::add(&mut self, words)`
+
+Membaca kata-kata setelah `add` satu per satu dan memasukkan setiap kata ke salah satu dari tiga kelompok: kata yang diawali `#` dan masih ada isinya adalah tag (disimpan dalam huruf kecil), kata berupa `!` diikuti prioritas yang dikenal mengatur prioritas, dan kata lainnya menjadi bagian judul. Jika tidak ada kata judul, ia menolak dengan error alih-alih membuat tugas kosong. Jika ada, tugas mendapat id berikutnya, penghitungnya naik, dan tugas disimpan dengan id itu. Id tidak pernah dipakai ulang, bahkan setelah `remove`, jadi satu nomor selalu berarti tugas yang sama.
+
+**Di Rust:** `strip_prefix('#')` mengembalikan `Option`, jadi `if let Some(tag) = ...` menangani "diawali #" dan "sisanya" dalam satu langkah. Ia mengembalikan `Result<&Task, TaskError>`, dan `self.tasks.entry(id).or_insert(task)` menyimpan tugas sekaligus mengembalikan referensi ke tugas itu.
+
+### 2. Mencari tugas lewat id-nya: `TaskList::id_of, get_mut, remove`
+
+Mengubah apa yang diketik pengguna setelah `done`, `undo`, atau `remove` menjadi sebuah tugas. Awalan `#` diperbolehkan (`done #3`), sisanya harus angka, dan id-nya harus ada. Semua kasus lain menjadi error yang sama, `no task …`, sehingga perintah yang memakainya tidak perlu mengulang pemeriksaan ini masing-masing.
+
+**Di Rust:** `text.parse::<u32>()` memberi `Result`, dan `Ok(id) if self.tasks.contains_key(&id)` memakai match guard untuk hanya menerima id yang ada. Borrow checker membutuhkan dua versi: `get_mut` untuk `done`/`undo`, dan `remove` untuk mengeluarkan tugasnya.
+
+### 3. Menampilkan tugas sebagai satu baris: `Task::line(&self)`
+
+Mengubah satu tugas menjadi baris yang dicetak `list` dan `find`, misalnya `  1 [ ] ! Buy rice and eggs  #home`. Id diberi lebar tiga karakter agar kolomnya sejajar, kotaknya `[x]` untuk tugas selesai dan `[ ]` jika belum, tandanya `!` untuk prioritas high, spasi untuk normal, dan `.` untuk low, lalu tag menyusul setelah dua spasi, masing-masing dengan `#` dipasang kembali.
+
+**Di Rust:** `format!("{:>3} {check} {mark} {}", ...)` menyusun barisnya, dan `match` pada prioritas memilih tandanya.
+
+### 4. Urutan tampilan: `TaskList::sorted(&self)`
+
+Mengembalikan tugas dengan kunci tiga bagian: yang belum selesai sebelum yang selesai, lalu high, normal, low, lalu berdasarkan id, yang juga urutan saat tugas ditambahkan. Setiap bagian baru menentukan jika semua bagian sebelumnya sama. `list`, `find`, dan `export` memakai urutan yang sama ini, jadi program tidak pernah menampilkan tugas yang sama dalam dua urutan berbeda.
+
+**Di Rust:** `sort_by_key(|t| (t.done, t.rank(), t.id))`: tuple dibandingkan item demi item dan `false < true`. Ia mengembalikan `Vec<&Task>`, referensi ke tugas yang tersimpan, bukan salinan.
+
+### 5. Mencari: `TaskList::find(&self, word)`
+
+Mengubah kata pencarian menjadi huruf kecil sekali saja, lalu menyimpan setiap tugas, sesuai urutan tampilan, yang judulnya (dalam huruf kecil) mengandung kata itu atau yang tag-nya sama persis dengan kata itu. Jadi `find rice` cocok dengan "Buy rice and eggs" dan `find home` cocok dengan tag `#home`, tetapi `find hom` tidak cocok dengan tag itu.
+
+**Di Rust:** Rangkaian iterator: `into_iter().filter(...).collect()`.
+
+### 6. Statistik: `TaskList::stats(&self)`
+
+Menghitung semua tugas dan yang sudah selesai, lalu membulatkan persentasenya menjadi bilangan bulat (setengah dibulatkan ke atas, jadi 1 dari 8 menjadi 13%). Setelah itu ia menghitung berapa kali setiap tag muncul dan menampilkan tag dari yang paling sering ke yang paling jarang, dengan urutan abjad jika jumlahnya sama, sehingga hasilnya selalu sama.
+
+**Di Rust:** `(100 * done + total / 2) / total` membulatkan dengan bilangan bulat. `BTreeMap` menjaga nama tag tetap urut, `*counts.entry(tag).or_insert(0) += 1` menghitungnya, dan `sort_by` yang stabil berdasarkan jumlah menjaga urutan abjad saat jumlahnya sama.
+
+### 7. Ekspor sebagai JSON: `Task::json(&self) and quote()`
+
+Menulis setiap tugas, sesuai urutan tampilan, sebagai satu baris JSON: objek dengan `id`, `title`, `priority`, `tags`, dan `done`. Tanda kutip dan backslash di dalam teks harus di-escape (`\"` dan `\\`), jika tidak, judul seperti `Say "hi"` akan mengakhiri string terlalu cepat dan merusak JSON-nya.
+
+**Di Rust:** Tanpa crate serde, JSON disusun dengan `format!` (perhatikan kurung kurawal ganda `{{` untuk `{` biasa), dan `quote()` meng-escape dengan `replace`.
+
+### 8. Menjalankan satu perintah: `run(tasks, command, args)`
+
+Bagian pengarah. Ia melihat kata perintahnya, memeriksa apakah perintah yang butuh argumen sudah mendapatkannya (`usage: done <id>`), memanggil method yang sesuai, lalu mengubah hasilnya menjadi baris-baris untuk dicetak, termasuk pesan untuk hasil kosong seperti `(no tasks)`. Hanya bagian ini yang tahu nama-nama perintah, jadi menambah perintah cukup dengan mengubah bagian ini.
+
+**Di Rust:** `match` pada perintah yang mengembalikan `Result<Vec<String>, TaskError>`; operator `?` meneruskan error apa pun langsung ke atas, dan `let Some(text) = first else { ... }` menangani argumen yang tidak ada.
+
+### 9. Loop utama: `main()`
+
+Membaca satu baris, merapikannya, dan melewatinya jika kosong atau diawali `//`. Jika tidak, baris itu dicetak setelah `> ` agar output terbaca seperti transkrip, dipecah berdasarkan spasi menjadi perintah (dalam huruf kecil) dan argumennya, lalu dijalankan. Error tugas menjadi baris `error:` dan loop berlanjut ke baris berikutnya. Saat input habis, ia mencetak `bye`.
+
+**Di Rust:** `io::stdin().lock().lines()` membaca baris demi baris, `split_whitespace()` memecah, dan `match run(...) { Ok(lines) => ..., Err(e) => ... }` mencetak baris-barisnya atau error-nya.
+
 ## Tempat setiap pelajaran muncul
 
 | Di dalam kode | Pelajaran |

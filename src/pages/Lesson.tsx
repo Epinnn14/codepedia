@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import LessonBody from '../components/LessonBody';
 import LangDot from '../components/LangDot';
-import { examInfo, lessonInfo, loadLesson, TOPICS, topicNumber } from '../content';
+import { LEVELS, levelKey, levelOfTopic, levelUnlocked, lessonInfo, loadLesson, TOPICS, topicNumber, topicsOf } from '../content';
+import { Locked, CODING_COUNT, THEORY_COUNT } from './Exam';
 import { t, useLocale } from '../i18n';
 import { LANG, LANGS, type LangId } from '../langs';
 import type { Lesson as L } from '../lib/lesson';
@@ -12,7 +13,8 @@ export default function Lesson({ lang, slug }: { lang: LangId; slug: string }) {
   const [lesson, setLesson] = useState<L | null | 'loading'>('loading');
   const read = useRead();
   const passedSet = usePassed();
-  const ex = examInfo(lang, slug, locale);
+  const level = levelOfTopic(slug);
+  const open = levelUnlocked(passedSet, lang, level);
   const id = `${lang}/${slug}`;
   const info = lessonInfo(lang, slug, locale);
   useEffect(() => {
@@ -25,6 +27,7 @@ export default function Lesson({ lang, slug }: { lang: LangId; slug: string }) {
     if (lesson !== 'loading' && lesson) document.title = `${lesson.meta.title} · ${LANG[lang].name} · codepedia`;
   }, [lesson, lang]);
 
+  if (!open) return <Locked lang={lang} level={level} />;
   if (lesson === 'loading') return <p className="loading">…</p>;
   if (!lesson || !info) {
     return (
@@ -64,18 +67,7 @@ export default function Lesson({ lang, slug }: { lang: LangId; slug: string }) {
             {isRead ? `✓ ${t('done')}` : t('markDone')}
           </button>
         </p>
-        {ex && (
-          <section className={`exam-card ${passedSet.has(id) ? 'is-passed' : ''}`} aria-labelledby="exam-card-h">
-            <h2 id="exam-card-h">{t('exam')}</h2>
-            <p>{t('examCard', { q: ex.questions, k: ex.tasks })}</p>
-            <p className="exam-card-row">
-              <a className={`btn ${passedSet.has(id) ? 'ghost' : ''}`} href={`#/${lang}/${slug}/exam`}>
-                {passedSet.has(id) ? t('retakeExam') : t('takeExam')}
-              </a>
-              {passedSet.has(id) && <strong className="tick">✓ {t('examPassed')}</strong>}
-            </p>
-          </section>
-        )}
+        <LevelExamCard lang={lang} level={level} passed={passedSet.has(levelKey(lang, level))} last={topicsOf(level).at(-1)?.slug === slug} />
         <nav className="pager" aria-label={`${t('previous')} / ${t('next')}`}>
           {prev ? (
             <a href={`#/${lang}/${prev.slug}`} className="prev">
@@ -85,12 +77,17 @@ export default function Lesson({ lang, slug }: { lang: LangId; slug: string }) {
           ) : (
             <span />
           )}
-          {next && (
+          {next && (levelUnlocked(passedSet, lang, next.level) ? (
             <a href={`#/${lang}/${next.slug}`} className="next">
               <span>{t('next')}</span>
               {lessonInfo(lang, next.slug, locale)!.title}
             </a>
-          )}
+          ) : (
+            <a href={`#/${lang}/level/${level}`} className="next">
+              <span>{t('next')}</span>
+              {t('levelExamTitle', { level: t(level) })}
+            </a>
+          ))}
         </nav>
       </article>
       <aside className="lesson-side">
@@ -136,5 +133,24 @@ export default function Lesson({ lang, slug }: { lang: LangId; slug: string }) {
         </nav>
       </aside>
     </div>
+  );
+}
+
+/** The level exam, offered under every lesson of the level; the last lesson of a level says it is the way on. */
+function LevelExamCard({ lang, level, passed, last }: { lang: LangId; level: (typeof LEVELS)[number]; passed: boolean; last: boolean }) {
+  const next = LEVELS[LEVELS.indexOf(level) + 1];
+  return (
+    <section className={`exam-card ${passed ? 'is-passed' : ''}`} aria-labelledby="exam-card-h">
+      <h2 id="exam-card-h">{t('levelExamTitle', { level: t(level) })}</h2>
+      <p>
+        {t('levelExamCard', { q: THEORY_COUNT, k: CODING_COUNT })} {next && !passed && (last ? t('levelExamUnlocksNow', { level: t(next) }) : t('levelExamUnlocks', { level: t(next) }))}
+      </p>
+      <p className="exam-card-row">
+        <a className={`btn ${passed ? 'ghost' : ''}`} href={`#/${lang}/level/${level}`}>
+          {passed ? t('retakeExam') : t('takeLevelExam', { level: t(level) })}
+        </a>
+        {passed && <strong className="tick">✓ {t('examPassed')}</strong>}
+      </p>
+    </section>
   );
 }

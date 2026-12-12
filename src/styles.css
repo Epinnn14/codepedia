@@ -324,8 +324,16 @@ kbd { font: 0.8rem var(--mono); border: 1px solid var(--rule); border-radius: 4p
 .ref-row h3 { font: 600 0.95rem var(--sans); margin: 8px 0 0; }
 .ref-row h3 a { color: var(--ink); }
 .ref-cells { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 12px; }
-.ref-cell .code-static { margin: 4px 0 0; font-size: 13px; }
-.ref-lang { display: none; font-size: 0.8rem; color: var(--muted); align-items: center; }
+.ref-cell { border-top: 3px solid var(--accent); border-radius: 4px 4px 0 0; }
+.ref-cell .code-static { margin: 0; font-size: 13px; border-top-left-radius: 0; border-top-right-radius: 0; }
+.ref-lang { display: flex; align-items: center; padding: 3px 8px; font-size: 0.8rem; font-weight: 600; background: var(--card); border: 1px solid var(--rule); border-bottom: 0; }
+.ref-table.is-one .ref-cell { max-width: 760px; }
+.ref-head { position: sticky; top: var(--head-h, 58px); z-index: 2; display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 18px; padding: 8px 0; background: var(--paper); border-bottom: 2px solid var(--ink); }
+.ref-col { display: flex; align-items: center; font-weight: 700; border-top: 4px solid var(--accent); padding-top: 4px; }
+.ref-mode { margin-top: 12px; }
+.seg a { display: inline-flex; align-items: center; padding: 6px 12px; min-height: 36px; font-size: 0.85rem; font-weight: 600; color: var(--muted); text-decoration: none; }
+.seg a[aria-current='true'] { background: var(--ink); color: var(--paper); }
+.page-head h1 { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 
 /* ---------- IDE */
 .main-ide { outline: none; }
@@ -376,7 +384,7 @@ kbd { font: 0.8rem var(--mono); border: 1px solid var(--rule); border-radius: 4p
   .concepts { position: static; max-height: 260px; border: 1px solid var(--rule); border-radius: 8px; padding: 6px 10px; }
   .ref-row { grid-template-columns: 1fr; gap: 4px; }
   .ref-cells { grid-template-columns: 1fr; }
-  .ref-lang { display: inline-flex; }
+  .ref-head { display: none; }
   .ide { height: auto; min-height: calc(100dvh - 110px); }
   .ide-main, .layout-below .ide-main { grid-template-columns: 1fr; grid-template-rows: 55vh auto; }
   .layout-below .ide-io { grid-template-columns: 1fr; }
@@ -448,3 +456,31 @@ kbd { font: 0.8rem var(--mono); border: 1px solid var(--rule); border-radius: 4p
   .test-io { grid-template-columns: 1fr; }
 }
 .exam-wrap { grid-template-columns: minmax(0, 860px); justify-content: center; }
+
+/* level exams and locked levels */
+.level-col.is-locked .topic-list .tl-title { font-weight: 400; color: var(--muted); }
+.level-exam { margin-top: 14px; padding: 12px 14px; border: 2px solid var(--ink); border-radius: 8px; background: var(--card); display: grid; gap: 8px; justify-items: start; }
+.level-exam p { margin: 0; }
+.level-exam.is-passed { border-color: var(--ok); }
+.level-col.is-locked .level-exam { border-style: dashed; border-color: var(--rule); }
+.q-from { margin: 0 0 6px; }
+.exam-next { margin: 0.6em 0 1.4em; }
+.panel.locked { max-width: 640px; }
+
+/* the Difference page */
+.diff-intro { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; margin: 8px 0 18px; }
+.diff-intro h3 { margin: 0 0 6px; font-size: 1rem; }
+.diff-intro p { margin: 0; }
+.diff-note { padding: 14px 16px; border: 1px solid var(--rule); border-radius: 8px; background: var(--card); }
+.diff-fact { padding: 14px 16px; border-radius: 8px; border: 2px dashed var(--accent, var(--ink)); background: var(--card); }
+.diff-table-wrap { overflow-x: auto; margin: 0 0 18px; }
+.diff-table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+.diff-table caption { text-align: left; font-weight: 600; padding: 0 0 6px; }
+.diff-table th, .diff-table td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.diff-table thead th { border-bottom: 2px solid var(--ink); font-size: 0.85rem; }
+.diff-table tbody th { white-space: nowrap; font-weight: 600; border-left: 4px solid var(--accent); }
+.diff-table td code { font: 13px/1.5 var(--mono); white-space: pre-wrap; word-break: break-word; }
+.diff-full { margin: 6px 0 10px; font-size: 1rem; }
+@media (max-width: 760px) {
+  .diff-intro { grid-template-columns: 1fr; }
+}

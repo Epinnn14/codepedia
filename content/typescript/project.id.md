@@ -35,6 +35,64 @@ Program dipecah sehingga setiap bagian punya satu tugas:
 
 Karena daftar tugas tidak mencetak apa pun, kamu bisa memasang halaman web atau antarmuka lain di atasnya tanpa mengubahnya, dan kamu bisa mengujinya secara langsung (lihat latihan di bawah).
 
+## Cara kerja setiap bagian
+
+Program ini punya sembilan bagian yang sama di setiap bahasa. Untuk setiap bagian: apa yang dilakukannya dan bagaimana logikanya bekerja, lalu apa yang dibawa TypeScript ke bagian itu. Program lengkapnya ada di bagian bawah halaman ini, jadi kamu bisa membaca kodenya di samping penjelasannya.
+
+### 1. Menambah tugas: `TaskList.add(words)`
+
+Membaca kata-kata setelah `add` satu per satu dan memasukkan setiap kata ke salah satu dari tiga kelompok: kata yang diawali `#` dan masih ada isinya adalah tag (disimpan dalam huruf kecil), kata berupa `!` diikuti prioritas yang dikenal mengatur prioritas, dan kata lainnya menjadi bagian judul. Jika tidak ada kata judul, ia menolak dengan error alih-alih membuat tugas kosong. Jika ada, tugas mendapat id berikutnya, penghitungnya naik, dan tugas disimpan dengan id itu. Id tidak pernah dipakai ulang, bahkan setelah `remove`, jadi satu nomor selalu berarti tugas yang sama.
+
+**Di TypeScript:** `isPriority(rest)` adalah type guard (`word is Priority`), jadi setelah pemeriksaan TypeScript tahu `rest` bernilai `"high"`, `"normal"`, atau `"low"`. Constructor `Task` mendeklarasikan field-nya sebagai parameter property (`public title: string`).
+
+### 2. Mencari tugas lewat id-nya: `TaskList.get(text)`
+
+Mengubah apa yang diketik pengguna setelah `done`, `undo`, atau `remove` menjadi sebuah tugas. Awalan `#` diperbolehkan (`done #3`), sisanya harus angka, dan id-nya harus ada. Semua kasus lain menjadi error yang sama, `no task …`, sehingga perintah yang memakainya tidak perlu mengulang pemeriksaan ini masing-masing.
+
+**Di TypeScript:** `Map<number, Task>.get` mengembalikan `Task | undefined`, dan compiler tidak mengizinkan tugas itu dipakai sampai `if (!task) throw` menyingkirkan `undefined`.
+
+### 3. Menampilkan tugas sebagai satu baris: `Task.line()`
+
+Mengubah satu tugas menjadi baris yang dicetak `list` dan `find`, misalnya `  1 [ ] ! Buy rice and eggs  #home`. Id diberi lebar tiga karakter agar kolomnya sejajar, kotaknya `[x]` untuk tugas selesai dan `[ ]` jika belum, tandanya `!` untuk prioritas high, spasi untuk normal, dan `.` untuk low, lalu tag menyusul setelah dua spasi, masing-masing dengan `#` dipasang kembali.
+
+**Di TypeScript:** Template literal yang sama dengan JavaScript; `MARKS` bertipe `Record<Priority, string>`, jadi tanda yang terlupa akan menjadi error kompilasi.
+
+### 4. Urutan tampilan: `TaskList.sorted()`
+
+Mengembalikan tugas dengan kunci tiga bagian: yang belum selesai sebelum yang selesai, lalu high, normal, low, lalu berdasarkan id, yang juga urutan saat tugas ditambahkan. Setiap bagian baru menentukan jika semua bagian sebelumnya sama. `list`, `find`, dan `export` memakai urutan yang sama ini, jadi program tidak pernah menampilkan tugas yang sama dalam dua urutan berbeda.
+
+**Di TypeScript:** Rangkaian `||` yang sama dengan JavaScript; parameternya punya nilai bawaan (`tasks: Iterable<Task> = this.#tasks.values()`).
+
+### 5. Mencari: `TaskList.find(word)`
+
+Mengubah kata pencarian menjadi huruf kecil sekali saja, lalu menyimpan setiap tugas, sesuai urutan tampilan, yang judulnya (dalam huruf kecil) mengandung kata itu atau yang tag-nya sama persis dengan kata itu. Jadi `find rice` cocok dengan "Buy rice and eggs" dan `find home` cocok dengan tag `#home`, tetapi `find hom` tidak cocok dengan tag itu.
+
+**Di TypeScript:** `filter` dengan `includes` pada judul dan pada tag, mengembalikan `Task[]`.
+
+### 6. Statistik: `TaskList.stats()`
+
+Menghitung semua tugas dan yang sudah selesai, lalu membulatkan persentasenya menjadi bilangan bulat (setengah dibulatkan ke atas, jadi 1 dari 8 menjadi 13%). Setelah itu ia menghitung berapa kali setiap tag muncul dan menampilkan tag dari yang paling sering ke yang paling jarang, dengan urutan abjad jika jumlahnya sama, sehingga hasilnya selalu sama.
+
+**Di TypeScript:** `Math.round` untuk persentase, `Map<string, number>` untuk jumlah tag, dan `??` untuk memulai jumlah yang belum ada dari 0.
+
+### 7. Ekspor sebagai JSON: `export in run()`
+
+Menulis setiap tugas, sesuai urutan tampilan, sebagai satu baris JSON: objek dengan `id`, `title`, `priority`, `tags`, dan `done`. Tanda kutip dan backslash di dalam teks harus di-escape (`\"` dan `\\`), jika tidak, judul seperti `Say "hi"` akan mengakhiri string terlalu cepat dan merusak JSON-nya.
+
+**Di TypeScript:** `JSON.stringify(t)`; tipe TypeScript hilang saat dikompilasi, jadi JSON-nya persis sama dengan yang ditulis JavaScript.
+
+### 8. Menjalankan satu perintah: `run(tasks, command, args): string[]`
+
+Bagian pengarah. Ia melihat kata perintahnya, memeriksa apakah perintah yang butuh argumen sudah mendapatkannya (`usage: done <id>`), memanggil method yang sesuai, lalu mengubah hasilnya menjadi baris-baris untuk dicetak, termasuk pesan untuk hasil kosong seperti `(no tasks)`. Hanya bagian ini yang tahu nama-nama perintah, jadi menambah perintah cukup dengan mengubah bagian ini.
+
+**Di TypeScript:** `switch`; `first` bertipe `string | undefined`, jadi setiap perintah yang membutuhkannya harus memeriksa `undefined` sebelum memakainya.
+
+### 9. Loop utama: `main(): void`
+
+Membaca satu baris, merapikannya, dan melewatinya jika kosong atau diawali `//`. Jika tidak, baris itu dicetak setelah `> ` agar output terbaca seperti transkrip, dipecah berdasarkan spasi menjadi perintah (dalam huruf kecil) dan argumennya, lalu dijalankan. Error tugas menjadi baris `error:` dan loop berlanjut ke baris berikutnya. Saat input habis, ia mencetak `bye`.
+
+**Di TypeScript:** `let raw: string | null` dengan `while ((raw = prompt()) !== null)`; `TaskError` mengisi `override name` agar error itu tahu nama class-nya.
+
 ## Tempat setiap pelajaran muncul
 
 | Di dalam kode | Pelajaran |

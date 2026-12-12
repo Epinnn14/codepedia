@@ -35,6 +35,64 @@ Program dipecah sehingga setiap bagian punya satu tugas:
 
 Karena daftar tugas tidak mencetak apa pun, kamu bisa memasang halaman web atau antarmuka lain di atasnya tanpa mengubahnya, dan kamu bisa mengujinya secara langsung (lihat latihan di bawah).
 
+## Cara kerja setiap bagian
+
+Program ini punya sembilan bagian yang sama di setiap bahasa. Untuk setiap bagian: apa yang dilakukannya dan bagaimana logikanya bekerja, lalu apa yang dibawa Kotlin ke bagian itu. Program lengkapnya ada di bagian bawah halaman ini, jadi kamu bisa membaca kodenya di samping penjelasannya.
+
+### 1. Menambah tugas: `TaskList.add(words)`
+
+Membaca kata-kata setelah `add` satu per satu dan memasukkan setiap kata ke salah satu dari tiga kelompok: kata yang diawali `#` dan masih ada isinya adalah tag (disimpan dalam huruf kecil), kata berupa `!` diikuti prioritas yang dikenal mengatur prioritas, dan kata lainnya menjadi bagian judul. Jika tidak ada kata judul, ia menolak dengan error alih-alih membuat tugas kosong. Jika ada, tugas mendapat id berikutnya, penghitungnya naik, dan tugas disimpan dengan id itu. Id tidak pernah dipakai ulang, bahkan setelah `remove`, jadi satu nomor selalu berarti tugas yang sama.
+
+**Di Kotlin:** `when` tanpa subjek memilih kelompoknya, `tags += ...` menambah ke list yang bisa diubah, dan `Task(nextId++, ...)` memberikan id sekaligus menaikkan penghitungnya.
+
+### 2. Mencari tugas lewat id-nya: `TaskList.get(text)`
+
+Mengubah apa yang diketik pengguna setelah `done`, `undo`, atau `remove` menjadi sebuah tugas. Awalan `#` diperbolehkan (`done #3`), sisanya harus angka, dan id-nya harus ada. Semua kasus lain menjadi error yang sama, `no task …`, sehingga perintah yang memakainya tidak perlu mengulang pemeriksaan ini masing-masing.
+
+**Di Kotlin:** `digits.all { it.isDigit() }` dan `toIntOrNull()` mengembalikan `null` alih-alih melempar exception, dan `id?.let { tasks[it] } ?: throw TaskException(...)` mengubah setiap kegagalan menjadi error yang sama.
+
+### 3. Menampilkan tugas sebagai satu baris: `Task.line()`
+
+Mengubah satu tugas menjadi baris yang dicetak `list` dan `find`, misalnya `  1 [ ] ! Buy rice and eggs  #home`. Id diberi lebar tiga karakter agar kolomnya sejajar, kotaknya `[x]` untuk tugas selesai dan `[ ]` jika belum, tandanya `!` untuk prioritas high, spasi untuk normal, dan `.` untuk low, lalu tag menyusul setelah dua spasi, masing-masing dengan `#` dipasang kembali.
+
+**Di Kotlin:** `"%3d %s %s %s%s".format(...)` menyusun barisnya dan `joinToString(" ") { "#$it" }` membangun tag-nya.
+
+### 4. Urutan tampilan: `TaskList.sorted()`
+
+Mengembalikan tugas dengan kunci tiga bagian: yang belum selesai sebelum yang selesai, lalu high, normal, low, lalu berdasarkan id, yang juga urutan saat tugas ditambahkan. Setiap bagian baru menentukan jika semua bagian sebelumnya sama. `list`, `find`, dan `export` memakai urutan yang sama ini, jadi program tidak pernah menampilkan tugas yang sama dalam dua urutan berbeda.
+
+**Di Kotlin:** `sortedWith(compareBy({ it.done }, { PRIORITIES.getValue(it.priority) }, { it.id }))`: setiap selektor baru dipakai jika selektor sebelumnya seri, dan `false` datang sebelum `true`.
+
+### 5. Mencari: `find in run()`
+
+Mengubah kata pencarian menjadi huruf kecil sekali saja, lalu menyimpan setiap tugas, sesuai urutan tampilan, yang judulnya (dalam huruf kecil) mengandung kata itu atau yang tag-nya sama persis dengan kata itu. Jadi `find rice` cocok dengan "Buy rice and eggs" dan `find home` cocok dengan tag `#home`, tetapi `find hom` tidak cocok dengan tag itu.
+
+**Di Kotlin:** `filter { word in it.title.lowercase() || it.hasTag(word) }`; `in` memanggil `contains` untuk teks maupun list.
+
+### 6. Statistik: `TaskList.stats()`
+
+Menghitung semua tugas dan yang sudah selesai, lalu membulatkan persentasenya menjadi bilangan bulat (setengah dibulatkan ke atas, jadi 1 dari 8 menjadi 13%). Setelah itu ia menghitung berapa kali setiap tag muncul dan menampilkan tag dari yang paling sering ke yang paling jarang, dengan urutan abjad jika jumlahnya sama, sehingga hasilnya selalu sama.
+
+**Di Kotlin:** `(100 * done + total / 2) / total` membulatkan dengan bilangan bulat, `groupingBy { it }.eachCount()` menghitung tag-nya, dan `compareBy({ -it.value }, { it.key })` mengurutkannya.
+
+### 7. Ekspor sebagai JSON: `Task.json() and jsonString()`
+
+Menulis setiap tugas, sesuai urutan tampilan, sebagai satu baris JSON: objek dengan `id`, `title`, `priority`, `tags`, dan `done`. Tanda kutip dan backslash di dalam teks harus di-escape (`\"` dan `\\`), jika tidak, judul seperti `Say "hi"` akan mengakhiri string terlalu cepat dan merusak JSON-nya.
+
+**Di Kotlin:** `buildString` dengan `when` atas setiap karakter meng-escape teksnya tanpa pustaka tambahan.
+
+### 8. Menjalankan satu perintah: `run(tasks, command, args)`
+
+Bagian pengarah. Ia melihat kata perintahnya, memeriksa apakah perintah yang butuh argumen sudah mendapatkannya (`usage: done <id>`), memanggil method yang sesuai, lalu mengubah hasilnya menjadi baris-baris untuk dicetak, termasuk pesan untuk hasil kosong seperti `(no tasks)`. Hanya bagian ini yang tahu nama-nama perintah, jadi menambah perintah cukup dengan mengubah bagian ini.
+
+**Di Kotlin:** `when` adalah ekspresi, jadi `return when (command) { ... }` mengembalikan baris dari cabang yang berjalan; `first ?: throw ...` menangani argumen yang tidak ada.
+
+### 9. Loop utama: `main()`
+
+Membaca satu baris, merapikannya, dan melewatinya jika kosong atau diawali `//`. Jika tidak, baris itu dicetak setelah `> ` agar output terbaca seperti transkrip, dipecah berdasarkan spasi menjadi perintah (dalam huruf kecil) dan argumennya, lalu dijalankan. Error tugas menjadi baris `error:` dan loop berlanjut ke baris berikutnya. Saat input habis, ia mencetak `bye`.
+
+**Di Kotlin:** `generateSequence(::readlnOrNull)` membaca baris sampai input habis, `split(Regex("\\s+"))` memecah, dan `try`/`catch (e: TaskException)` mencetak baris error-nya.
+
 ## Tempat setiap pelajaran muncul
 
 | Di dalam kode | Pelajaran |

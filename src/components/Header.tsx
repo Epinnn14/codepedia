@@ -6,8 +6,8 @@ import { setTheme, type Theme } from '../store';
 import LangDot from './LangDot';
 
 const NAV = [
-  { href: '#/', key: 'languages', match: (p: string[]) => p.length === 0 || (p.length > 0 && !['compare', 'reference', 'project', 'ide'].includes(p[0])) },
-  { href: '#/compare', key: 'compare', match: (p: string[]) => p[0] === 'compare' },
+  { href: '#/', key: 'languages', match: (p: string[]) => p.length === 0 || (p.length > 0 && !['difference', 'compare', 'reference', 'project', 'ide'].includes(p[0])) },
+  { href: '#/difference', key: 'difference', match: (p: string[]) => p[0] === 'difference' || p[0] === 'compare' },
   { href: '#/reference', key: 'reference', match: (p: string[]) => p[0] === 'reference' },
   { href: '#/project', key: 'project', match: (p: string[]) => p[0] === 'project' },
   { href: '#/ide', key: 'ide', match: (p: string[]) => p[0] === 'ide' },

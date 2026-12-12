@@ -7,9 +7,10 @@ The interface and every lesson are written in **English and Indonesian**.
 ## What is inside
 
 - **Lessons.** Twenty topics per language, in three levels (beginner, intermediate, advanced). Each lesson has runnable examples you can edit, diagrams, and a short quiz.
-- **Compare.** One topic, every language side by side.
-- **Reference.** 34 everyday concepts (read a line, loop over items, a dictionary, an error, a test…) as short snippets, up to three languages at a time.
-- **Project.** *Task Notes*, the same small to-do program in every language, with a map from each part of the code back to the lesson that teaches it.
+- **Level exams.** At the end of each level: ten theory questions drawn at random from the level's chapters, then three coding tasks checked against tests in the browser. Passing with 100% opens the next level. Every answer, right or wrong, comes with an explanation.
+- **Difference.** One concept, every language: what really differs, a fun fact, a one-line summary per language and a complete example in each.
+- **Reference.** 34 everyday concepts (read a line, loop over items, a dictionary, an error, a test…) as short snippets, one language at a time or up to three side by side.
+- **Project.** *Task Notes*, the same small to-do program in every language, with an explanation of how each part works, what the language brings to it, and a map from each part of the code back to the lesson that teaches it.
 - **IDE.** Write and run code in any of the twelve languages, with program input, settings (font size, tab width, layout, wrapping) and share links that carry the code inside the URL. The starting template prints `hello what can we build now?`.
 - **Search** (press `/` or `Ctrl+K`), progress tracking, light and dark themes, and a layout that works on phones.
 
@@ -35,7 +36,7 @@ Programs run with a 30-second time limit and a Stop button. Python in the browse
 
 ## Status
 
-Built in phases. **Phase 1** (this version): the site, the IDE and all twelve runtimes, plus Python complete in both languages: 20 lessons, the reference sheet and the Task Notes project. The other languages already run in the IDE; their lessons follow in later phases.
+All twelve languages are complete in English and Indonesian: 20 lessons, the pool of exam questions and coding tasks behind the three level exams, the reference sheet and the Task Notes project.
 
 ## Use it
 
@@ -104,7 +105,7 @@ content/            lessons, reference sheets and projects, per language
 scripts/            content checks, example runner, e2e checks, runtime copying, serve.py
 src/runtimes/       one runner per language (workers for Python, JS, TS, Ruby, PHP)
 src/diagrams/       SVG diagrams with English and Indonesian labels
-src/pages/          home, language, lesson, compare, reference, project, IDE
+src/pages/          home, language, lesson, level exam, difference (Compare.tsx), reference, project, IDE
 src/components/     editor (CodeMirror 6), runnable example, quiz, output, header
 public/sw.js        isolation headers and offline cache
 ```

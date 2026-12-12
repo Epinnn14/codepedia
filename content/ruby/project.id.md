@@ -35,6 +35,64 @@ Program dipecah sehingga setiap bagian punya satu tugas:
 
 Karena daftar tugas tidak mencetak apa pun, kamu bisa memasang halaman web atau antarmuka lain di atasnya tanpa mengubahnya, dan kamu bisa mengujinya secara langsung (lihat latihan di bawah).
 
+## Cara kerja setiap bagian
+
+Program ini punya sembilan bagian yang sama di setiap bahasa. Untuk setiap bagian: apa yang dilakukannya dan bagaimana logikanya bekerja, lalu apa yang dibawa Ruby ke bagian itu. Program lengkapnya ada di bagian bawah halaman ini, jadi kamu bisa membaca kodenya di samping penjelasannya.
+
+### 1. Menambah tugas: `TaskList#add(words)`
+
+Membaca kata-kata setelah `add` satu per satu dan memasukkan setiap kata ke salah satu dari tiga kelompok: kata yang diawali `#` dan masih ada isinya adalah tag (disimpan dalam huruf kecil), kata berupa `!` diikuti prioritas yang dikenal mengatur prioritas, dan kata lainnya menjadi bagian judul. Jika tidak ada kata judul, ia menolak dengan error alih-alih membuat tugas kosong. Jika ada, tugas mendapat id berikutnya, penghitungnya naik, dan tugas disimpan dengan id itu. Id tidak pernah dipakai ulang, bahkan setelah `remove`, jadi satu nomor selalu berarti tugas yang sama.
+
+**Di Ruby:** `w[1..]` mengambil semua karakter setelah yang pertama, `if`/`elsif` memilih kelompoknya, `raise TaskError, "..." if title.empty?` menolak judul kosong, dan `Task.new(id:, title:, priority:, tags:)` memakai argumen keyword.
+
+### 2. Mencari tugas lewat id-nya: `TaskList#get(text)`
+
+Mengubah apa yang diketik pengguna setelah `done`, `undo`, atau `remove` menjadi sebuah tugas. Awalan `#` diperbolehkan (`done #3`), sisanya harus angka, dan id-nya harus ada. Semua kasus lain menjadi error yang sama, `no task …`, sehingga perintah yang memakainya tidak perlu mengulang pemeriksaan ini masing-masing.
+
+**Di Ruby:** `digits.match?(/\A\d+\z/) && @tasks[digits.to_i]` memberi tugasnya atau nilai false, dan `task || raise(TaskError, ...)` mengubah setiap kegagalan menjadi error yang sama.
+
+### 3. Menampilkan tugas sebagai satu baris: `Task#line`
+
+Mengubah satu tugas menjadi baris yang dicetak `list` dan `find`, misalnya `  1 [ ] ! Buy rice and eggs  #home`. Id diberi lebar tiga karakter agar kolomnya sejajar, kotaknya `[x]` untuk tugas selesai dan `[ ]` jika belum, tandanya `!` untuk prioritas high, spasi untuk normal, dan `.` untuk low, lalu tag menyusul setelah dua spasi, masing-masing dengan `#` dipasang kembali.
+
+**Di Ruby:** `format("%3d %s %s %s%s", ...)` menyusun barisnya dan `tags.map { |t| "##{t}" }.join(" ")` membangun tag-nya.
+
+### 4. Urutan tampilan: `TaskList#sorted`
+
+Mengembalikan tugas dengan kunci tiga bagian: yang belum selesai sebelum yang selesai, lalu high, normal, low, lalu berdasarkan id, yang juga urutan saat tugas ditambahkan. Setiap bagian baru menentukan jika semua bagian sebelumnya sama. `list`, `find`, dan `export` memakai urutan yang sama ini, jadi program tidak pernah menampilkan tugas yang sama dalam dua urutan berbeda.
+
+**Di Ruby:** `sort_by { |t| [t.done ? 1 : 0, PRIORITIES[t.priority], t.id] }`: array dibandingkan item demi item, dan `done ? 1 : 0` diperlukan karena `true` dan `false` tidak bisa dibandingkan.
+
+### 5. Mencari: `find in run`
+
+Mengubah kata pencarian menjadi huruf kecil sekali saja, lalu menyimpan setiap tugas, sesuai urutan tampilan, yang judulnya (dalam huruf kecil) mengandung kata itu atau yang tag-nya sama persis dengan kata itu. Jadi `find rice` cocok dengan "Buy rice and eggs" dan `find home` cocok dengan tag `#home`, tetapi `find hom` tidak cocok dengan tag itu.
+
+**Di Ruby:** `select { |t| t.title.downcase.include?(word) || t.tag?(word) }`; method yang diakhiri `?` menurut kebiasaan mengembalikan true atau false.
+
+### 6. Statistik: `TaskList#stats`
+
+Menghitung semua tugas dan yang sudah selesai, lalu membulatkan persentasenya menjadi bilangan bulat (setengah dibulatkan ke atas, jadi 1 dari 8 menjadi 13%). Setelah itu ia menghitung berapa kali setiap tag muncul dan menampilkan tag dari yang paling sering ke yang paling jarang, dengan urutan abjad jika jumlahnya sama, sehingga hasilnya selalu sama.
+
+**Di Ruby:** `(100 * done + total / 2) / total` membulatkan dengan bilangan bulat, `flat_map(&:tags).tally` menghitung tag dalam satu pemanggilan, dan `sort_by { |tag, n| [-n, tag] }` mengurutkannya.
+
+### 7. Ekspor sebagai JSON: `Task#json`
+
+Menulis setiap tugas, sesuai urutan tampilan, sebagai satu baris JSON: objek dengan `id`, `title`, `priority`, `tags`, dan `done`. Tanda kutip dan backslash di dalam teks harus di-escape (`\"` dan `\\`), jika tidak, judul seperti `Say "hi"` akan mengakhiri string terlalu cepat dan merusak JSON-nya.
+
+**Di Ruby:** `JSON.generate({ id:, title:, priority:, tags:, done: })`: singkatan `id:` berarti `id: id`, dan pustaka `json` meng-escape teksnya.
+
+### 8. Menjalankan satu perintah: `run(tasks, command, args)`
+
+Bagian pengarah. Ia melihat kata perintahnya, memeriksa apakah perintah yang butuh argumen sudah mendapatkannya (`usage: done <id>`), memanggil method yang sesuai, lalu mengubah hasilnya menjadi baris-baris untuk dicetak, termasuk pesan untuk hasil kosong seperti `(no tasks)`. Hanya bagian ini yang tahu nama-nama perintah, jadi menambah perintah cukup dengan mengubah bagian ini.
+
+**Di Ruby:** `case`/`when` pada perintahnya; setiap cabang adalah ekspresi, jadi baris terakhirnya menjadi nilai yang dikembalikan `run`.
+
+### 9. Loop utama: `the loop at the bottom`
+
+Membaca satu baris, merapikannya, dan melewatinya jika kosong atau diawali `//`. Jika tidak, baris itu dicetak setelah `> ` agar output terbaca seperti transkrip, dipecah berdasarkan spasi menjadi perintah (dalam huruf kecil) dan argumennya, lalu dijalankan. Error tugas menjadi baris `error:` dan loop berlanjut ke baris berikutnya. Saat input habis, ia mencetak `bye`.
+
+**Di Ruby:** `$stdin.each_line` membaca baris demi baris, `command, *args = line.split` membongkar kata-katanya, dan `rescue TaskError => e` mencetak baris error-nya.
+
 ## Tempat setiap pelajaran muncul
 
 | Di dalam kode | Pelajaran |

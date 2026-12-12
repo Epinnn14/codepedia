@@ -1,0 +1,1002 @@
+{
+ "hello": {
+  "label": {
+   "en": "Print a line",
+   "id": "Mencetak satu baris"
+  },
+  "table": {
+   "python": "print(\"hi\")",
+   "javascript": "console.log(\"hi\")",
+   "typescript": "console.log(\"hi\")",
+   "go": "fmt.Println(\"hi\")",
+   "java": "System.out.println(\"hi\");",
+   "rust": "println!(\"hi\");",
+   "c": "printf(\"hi\\n\");",
+   "cpp": "std::cout << \"hi\\n\";",
+   "csharp": "Console.WriteLine(\"hi\");",
+   "kotlin": "println(\"hi\")",
+   "php": "echo \"hi\\n\";",
+   "ruby": "puts \"hi\""
+  },
+  "note": {
+   "en": "Python, JavaScript, PHP and Ruby run a file from the top. Go, Java, Rust, C, C++ and Kotlin start at a function named `main`; C# can too, or use top-level statements. Most print functions add the line break for you, but C's `printf`, C++'s `cout` and PHP's `echo` print exactly what you give them, so you write `\\n` yourself.",
+   "id": "Python, JavaScript, PHP, dan Ruby menjalankan file dari atas. Go, Java, Rust, C, C++, dan Kotlin mulai dari fungsi bernama `main`; C# juga bisa, atau memakai top-level statement. Kebanyakan fungsi cetak menambahkan baris baru otomatis, tetapi `printf` di C, `cout` di C++, dan `echo` di PHP mencetak persis apa yang diberikan, jadi `\\n` harus kamu tulis sendiri."
+  },
+  "fact": {
+   "en": "The \"hello, world\" tradition comes from Brian Kernighan's 1972 tutorial for the B language and became famous through the book The C Programming Language (1978).",
+   "id": "Tradisi \"hello, world\" berasal dari tutorial bahasa B karya Brian Kernighan tahun 1972 dan menjadi terkenal lewat buku The C Programming Language (1978)."
+  }
+ },
+ "comment": {
+  "label": {
+   "en": "Line comment",
+   "id": "Komentar satu baris"
+  },
+  "table": {
+   "python": "# note",
+   "javascript": "// note",
+   "typescript": "// note",
+   "go": "// note",
+   "java": "// note",
+   "rust": "// note  /// doc",
+   "c": "/* note */  // note",
+   "cpp": "// note",
+   "csharp": "// note  /// doc",
+   "kotlin": "// note",
+   "php": "// note  # note",
+   "ruby": "# note"
+  },
+  "note": {
+   "en": "There are two families: `#` (Python, Ruby, and PHP also accepts it) and `//` with `/* */` from the C family. Documentation comments are a separate syntax that tools read: Python docstrings are real strings stored on the function, while Rust `///`, Java `/** */` and C# `///` turn into generated documentation.",
+   "id": "Ada dua keluarga: `#` (Python, Ruby, dan PHP juga menerimanya) dan `//` bersama `/* */` dari keluarga C. Komentar dokumentasi punya sintaks sendiri yang dibaca oleh alat: docstring Python adalah string sungguhan yang disimpan di fungsinya, sedangkan `///` di Rust, `/** */` di Java, dan `///` di C# diubah menjadi dokumentasi."
+  },
+  "fact": {
+   "en": "C only got `//` line comments in C99. Before that, every comment was `/* ... */`. The `//` style came from BCPL, the ancestor of C, and returned through C++.",
+   "id": "C baru mendapat komentar satu baris `//` di C99. Sebelumnya, semua komentar ditulis `/* ... */`. Gaya `//` berasal dari BCPL, leluhur C, lalu kembali lewat C++."
+  }
+ },
+ "variable": {
+  "label": {
+   "en": "Declare a variable",
+   "id": "Mendeklarasikan variabel"
+  },
+  "table": {
+   "python": "x = 1",
+   "javascript": "let x = 1;",
+   "typescript": "let x: number = 1;",
+   "go": "x := 1",
+   "java": "int x = 1;",
+   "rust": "let mut x = 1;",
+   "c": "int x = 1;",
+   "cpp": "auto x = 1;",
+   "csharp": "var x = 1;",
+   "kotlin": "var x = 1",
+   "php": "$x = 1;",
+   "ruby": "x = 1"
+  },
+  "note": {
+   "en": "Python, Ruby and PHP create a variable on its first assignment (PHP marks every variable with `$`). The others need a keyword or a type. Rust is the odd one out: a variable cannot change unless you write `mut`. Go, Rust, C#, Kotlin, C++ (`auto`) and Java (`var`) can infer the type from the value.",
+   "id": "Python, Ruby, dan PHP membuat variabel saat pertama kali diberi nilai (PHP menandai setiap variabel dengan `$`). Bahasa lain butuh kata kunci atau tipe. Rust berbeda sendiri: variabel tidak bisa berubah kecuali kamu menulis `mut`. Go, Rust, C#, Kotlin, C++ (`auto`), dan Java (`var`) bisa menebak tipe dari nilainya."
+  },
+  "fact": {
+   "en": "In Go, a local variable that is declared and never used is a compile error, not a warning. So is an unused import.",
+   "id": "Di Go, variabel lokal yang dideklarasikan tetapi tidak pernah dipakai adalah error kompilasi, bukan sekadar peringatan. Begitu juga import yang tidak dipakai."
+  }
+ },
+ "constant": {
+  "label": {
+   "en": "Constant",
+   "id": "Konstanta"
+  },
+  "table": {
+   "python": "MAX = 100  # by convention",
+   "javascript": "const MAX = 100;",
+   "typescript": "const MAX = 100;",
+   "go": "const Max = 100",
+   "java": "static final int MAX = 100;",
+   "rust": "const MAX: u32 = 100;",
+   "c": "#define MAX 100",
+   "cpp": "constexpr int MAX = 100;",
+   "csharp": "const int Max = 100;",
+   "kotlin": "const val MAX = 100",
+   "php": "const MAX = 100;",
+   "ruby": "MAX = 100"
+  },
+  "note": {
+   "en": "Python has no real constant, only the UPPER_CASE convention (a type checker can enforce `typing.Final`). Ruby only warns when you reassign an UPPER_CASE name. JavaScript's `const` blocks reassignment, not change: a `const` array can still grow. C's `#define` is plain text replacement done before compiling.",
+   "id": "Python tidak punya konstanta sungguhan, hanya kebiasaan HURUF_BESAR (pemeriksa tipe bisa menegakkan `typing.Final`). Ruby hanya memberi peringatan saat nama HURUF_BESAR diberi nilai lagi. `const` di JavaScript mencegah pemberian nilai ulang, bukan perubahan: array `const` tetap bisa bertambah. `#define` di C adalah penggantian teks biasa sebelum kompilasi."
+  },
+  "fact": {
+   "en": "Java reserves the keyword `const` but never uses it: writing it is a compile error. `goto` is reserved in the same way.",
+   "id": "Java memesan kata kunci `const` tetapi tidak pernah memakainya: menuliskannya justru error kompilasi. `goto` juga dipesan dengan cara yang sama."
+  }
+ },
+ "types": {
+  "label": {
+   "en": "Whole number type",
+   "id": "Tipe bilangan bulat"
+  },
+  "table": {
+   "python": "int  # any size",
+   "javascript": "number / bigint",
+   "typescript": "number / bigint",
+   "go": "int, int64",
+   "java": "int, long",
+   "rust": "i32, i64",
+   "c": "int, long",
+   "cpp": "int, long long",
+   "csharp": "int, long",
+   "kotlin": "Int, Long",
+   "php": "int",
+   "ruby": "Integer  # any size"
+  },
+  "note": {
+   "en": "Python and Ruby integers grow as large as needed. The others have fixed sizes and overflow: Java, Go, C# and Kotlin wrap around, Rust stops with a panic in debug builds, and in C and C++ signed overflow is undefined behaviour. JavaScript uses one `number` type for whole and decimal numbers, plus `BigInt` for big whole numbers.",
+   "id": "Bilangan bulat di Python dan Ruby bisa membesar sesuai kebutuhan. Bahasa lain punya ukuran tetap dan bisa overflow: Java, Go, C#, dan Kotlin berputar balik, Rust berhenti dengan panic di build debug, dan di C serta C++ overflow bilangan bertanda adalah perilaku yang tidak terdefinisi. JavaScript memakai satu tipe `number` untuk bilangan bulat dan desimal, ditambah `BigInt` untuk bilangan bulat besar."
+  },
+  "fact": {
+   "en": "In JavaScript, `typeof null` is `\"object\"`. It is a bug from the very first version in 1995 that can no longer be fixed without breaking existing websites.",
+   "id": "Di JavaScript, `typeof null` bernilai `\"object\"`. Ini bug dari versi pertama tahun 1995 yang tidak bisa diperbaiki lagi tanpa merusak situs web yang sudah ada."
+  }
+ },
+ "convert": {
+  "label": {
+   "en": "Text to number",
+   "id": "Teks ke bilangan"
+  },
+  "table": {
+   "python": "int(\"42\")",
+   "javascript": "Number(\"42\")",
+   "typescript": "Number(\"42\")",
+   "go": "strconv.Atoi(\"42\")",
+   "java": "Integer.parseInt(\"42\")",
+   "rust": "\"42\".parse::<i32>()",
+   "c": "strtol(\"42\", NULL, 10)",
+   "cpp": "std::stoi(\"42\")",
+   "csharp": "int.Parse(\"42\")",
+   "kotlin": "\"42\".toInt()",
+   "php": "(int) \"42\"",
+   "ruby": "\"42\".to_i"
+  },
+  "note": {
+   "en": "Strict languages make you deal with bad input: Go and Rust return an error value you must check, Python, Java, C# and Kotlin raise an exception (or offer `TryParse` and `toIntOrNull`). Loose ones guess: PHP's `(int) \"12abc\"` and Ruby's `\"12abc\".to_i` give 12, and JavaScript's `Number(\"12abc\")` gives `NaN`.",
+   "id": "Bahasa yang ketat memaksamu menangani input yang buruk: Go dan Rust mengembalikan nilai error yang harus dicek, Python, Java, C#, dan Kotlin melempar exception (atau menyediakan `TryParse` dan `toIntOrNull`). Bahasa yang longgar menebak: `(int) \"12abc\"` di PHP dan `\"12abc\".to_i` di Ruby menghasilkan 12, dan `Number(\"12abc\")` di JavaScript menghasilkan `NaN`."
+  },
+  "fact": {
+   "en": "In JavaScript, `\"5\" - 2` is `3` but `\"5\" + 2` is `\"52\"`: minus only works on numbers, while plus prefers joining text.",
+   "id": "Di JavaScript, `\"5\" - 2` hasilnya `3` tetapi `\"5\" + 2` hasilnya `\"52\"`: tanda minus hanya bekerja untuk bilangan, sedangkan plus lebih memilih menggabungkan teks."
+  }
+ },
+ "arithmetic": {
+  "label": {
+   "en": "Whole-number division",
+   "id": "Pembagian bilangan bulat"
+  },
+  "table": {
+   "python": "7 // 2",
+   "javascript": "Math.trunc(7 / 2)",
+   "typescript": "Math.trunc(7 / 2)",
+   "go": "7 / 2",
+   "java": "7 / 2",
+   "rust": "7 / 2",
+   "c": "7 / 2",
+   "cpp": "7 / 2",
+   "csharp": "7 / 2",
+   "kotlin": "7 / 2",
+   "php": "intdiv(7, 2)",
+   "ruby": "7 / 2"
+  },
+  "note": {
+   "en": "Dividing two integers gives an integer in most languages, but in Python 3, JavaScript and PHP `7 / 2` is `3.5`. Negative results differ too: Python and Ruby round down (`-7 // 2` is `-4`), while the C family, Go, Rust, Kotlin and PHP's `intdiv` round toward zero (`-7 / 2` is `-3`).",
+   "id": "Membagi dua bilangan bulat menghasilkan bilangan bulat di kebanyakan bahasa, tetapi di Python 3, JavaScript, dan PHP `7 / 2` hasilnya `3.5`. Hasil negatif juga berbeda: Python dan Ruby membulatkan ke bawah (`-7 // 2` hasilnya `-4`), sedangkan keluarga C, Go, Rust, Kotlin, dan `intdiv` di PHP membulatkan ke arah nol (`-7 / 2` hasilnya `-3`)."
+  },
+  "fact": {
+   "en": "In Python 2, `7 / 2` gave `3`. Changing `/` to true division (PEP 238) was one of the changes that made Python 3 incompatible with Python 2.",
+   "id": "Di Python 2, `7 / 2` menghasilkan `3`. Mengubah `/` menjadi pembagian sungguhan (PEP 238) adalah salah satu perubahan yang membuat Python 3 tidak kompatibel dengan Python 2."
+  }
+ },
+ "logic": {
+  "label": {
+   "en": "And, or, not",
+   "id": "Dan, atau, tidak"
+  },
+  "table": {
+   "python": "and  or  not",
+   "javascript": "&&  ||  !",
+   "typescript": "&&  ||  !",
+   "go": "&&  ||  !",
+   "java": "&&  ||  !",
+   "rust": "&&  ||  !",
+   "c": "&&  ||  !",
+   "cpp": "&&  ||  !",
+   "csharp": "&&  ||  !",
+   "kotlin": "&&  ||  !",
+   "php": "&&  ||  !",
+   "ruby": "&&  ||  !"
+  },
+  "note": {
+   "en": "Python spells the operators as words; everyone else uses symbols (Ruby, PHP and C++ also accept words, with subtle differences). The bigger split is truthiness. Python, JavaScript, PHP and Ruby let you test any value; empty text and 0 count as false, except in Ruby, where only `false` and `nil` are false. C and C++ treat any non-zero number as true. Go, Java, Rust, C# and Kotlin only accept a real boolean in an `if`.",
+   "id": "Python menulis operatornya dengan kata; bahasa lain memakai simbol (Ruby, PHP, dan C++ juga menerima kata, dengan perbedaan kecil). Perbedaan yang lebih besar adalah nilai \"truthy\". Python, JavaScript, PHP, dan Ruby mengizinkan nilai apa pun diuji; teks kosong dan 0 dianggap false, kecuali di Ruby, yang hanya menganggap `false` dan `nil` sebagai false. C dan C++ menganggap bilangan selain nol sebagai true. Go, Java, Rust, C#, dan Kotlin hanya menerima boolean sungguhan di `if`."
+  },
+  "fact": {
+   "en": "In PHP the string `\"0\"` is false, but `\"0.0\"` and `\" \"` (a space) are true.",
+   "id": "Di PHP string `\"0\"` bernilai false, tetapi `\"0.0\"` dan `\" \"` (satu spasi) bernilai true."
+  }
+ },
+ "format": {
+  "label": {
+   "en": "Two decimals",
+   "id": "Dua angka desimal"
+  },
+  "table": {
+   "python": "f\"{x:.2f}\"",
+   "javascript": "`${x.toFixed(2)}`",
+   "typescript": "`${x.toFixed(2)}`",
+   "go": "fmt.Sprintf(\"%.2f\", x)",
+   "java": "String.format(\"%.2f\", x)",
+   "rust": "format!(\"{x:.2}\")",
+   "c": "printf(\"%.2f\", x);",
+   "cpp": "std::format(\"{:.2f}\", x)",
+   "csharp": "$\"{x:F2}\"",
+   "kotlin": "\"%.2f\".format(x)",
+   "php": "sprintf(\"%.2f\", $x)",
+   "ruby": "format(\"%.2f\", x)"
+  },
+  "note": {
+   "en": "There are two traditions: `printf`-style `%d` and `%.2f` from C (Go, Java, Kotlin, PHP, Ruby) and `{}` placeholders (Python, Rust, C#, C++20 `std::format`). Putting a variable right inside the text, called interpolation, works in Python, JavaScript, C#, Kotlin, PHP, Ruby and Rust (for plain names), but not in Go, Java, C or C++.",
+   "id": "Ada dua tradisi: gaya `printf` dengan `%d` dan `%.2f` dari C (Go, Java, Kotlin, PHP, Ruby) dan penampung `{}` (Python, Rust, C#, `std::format` di C++20). Menaruh variabel langsung di dalam teks, yang disebut interpolasi, bisa di Python, JavaScript, C#, Kotlin, PHP, Ruby, dan Rust (untuk nama variabel biasa), tetapi tidak di Go, Java, C, atau C++."
+  },
+  "fact": {
+   "en": "f-strings arrived in Python 3.6 (2016). Since Python 3.12 an f-string may even contain the same kind of quotes as the string around it.",
+   "id": "f-string hadir di Python 3.6 (2016). Sejak Python 3.12, f-string bahkan boleh berisi jenis tanda kutip yang sama dengan string di sekelilingnya."
+  }
+ },
+ "string-ops": {
+  "label": {
+   "en": "Length of a text",
+   "id": "Panjang teks"
+  },
+  "table": {
+   "python": "len(s)",
+   "javascript": "s.length",
+   "typescript": "s.length",
+   "go": "len(s)  // bytes",
+   "java": "s.length()",
+   "rust": "s.len()  // bytes",
+   "c": "strlen(s)  /* bytes */",
+   "cpp": "s.size()  // bytes",
+   "csharp": "s.Length",
+   "kotlin": "s.length",
+   "php": "strlen($s)  // bytes",
+   "ruby": "s.length"
+  },
+  "note": {
+   "en": "The same question gets different answers. Go's `len`, Rust's `len`, C's `strlen`, C++'s `size` and PHP's `strlen` count bytes, so `\"é\"` has length 2. Python, Ruby and PHP's `mb_strlen` count characters. Java, JavaScript, C# and Kotlin count UTF-16 units, so a single emoji has length 2. Strings can be changed in place in C, C++, Rust and Ruby; in the others every change makes a new string.",
+   "id": "Pertanyaan yang sama menghasilkan jawaban berbeda. `len` di Go, `len` di Rust, `strlen` di C, `size` di C++, dan `strlen` di PHP menghitung byte, jadi `\"é\"` panjangnya 2. Python, Ruby, dan `mb_strlen` di PHP menghitung karakter. Java, JavaScript, C#, dan Kotlin menghitung unit UTF-16, jadi satu emoji panjangnya 2. String bisa diubah di tempat di C, C++, Rust, dan Ruby; di bahasa lain setiap perubahan membuat string baru."
+  },
+  "fact": {
+   "en": "In C a string is just an array of characters ending with a zero byte. There is no stored length, so `strlen` walks the whole string every time it is called.",
+   "id": "Di C, string hanyalah array karakter yang diakhiri byte nol. Panjangnya tidak disimpan, jadi `strlen` menelusuri seluruh string setiap kali dipanggil."
+  }
+ },
+ "read-line": {
+  "label": {
+   "en": "Read one line",
+   "id": "Membaca satu baris"
+  },
+  "table": {
+   "python": "input()",
+   "javascript": "prompt()  // browser",
+   "typescript": "prompt()  // browser",
+   "go": "scanner.Scan(); scanner.Text()",
+   "java": "scanner.nextLine()",
+   "rust": "io::stdin().read_line(&mut s)",
+   "c": "fgets(buf, sizeof buf, stdin)",
+   "cpp": "std::getline(std::cin, line)",
+   "csharp": "Console.ReadLine()",
+   "kotlin": "readln()",
+   "php": "readline()",
+   "ruby": "gets"
+  },
+  "note": {
+   "en": "Some functions keep the line break and some drop it. Ruby's `gets`, C's `fgets` and Rust's `read_line` keep the `\\n`, so you trim it (`chomp`, `trim`). Python's `input`, Kotlin's `readln`, C#'s `ReadLine`, Java's `nextLine` and C++'s `getline` remove it. At the end of the input, Python raises `EOFError`, Kotlin's `readln` throws (`readlnOrNull` gives `null`), and C#, Ruby and C return a null value.",
+   "id": "Sebagian fungsi menyimpan karakter baris baru dan sebagian membuangnya. `gets` di Ruby, `fgets` di C, dan `read_line` di Rust menyimpan `\\n`, jadi kamu perlu membuangnya (`chomp`, `trim`). `input` di Python, `readln` di Kotlin, `ReadLine` di C#, `nextLine` di Java, dan `getline` di C++ membuangnya. Di akhir input, Python melempar `EOFError`, `readln` di Kotlin melempar exception (`readlnOrNull` memberi `null`), dan C#, Ruby, serta C mengembalikan nilai kosong (null)."
+  },
+  "fact": {
+   "en": "Python 2 had two functions: `raw_input()` returned the text, and `input()` ran what you typed as Python code. Python 3 kept only the safe one and renamed it `input()`.",
+   "id": "Python 2 punya dua fungsi: `raw_input()` mengembalikan teksnya, sedangkan `input()` menjalankan apa yang kamu ketik sebagai kode Python. Python 3 hanya menyimpan yang aman dan menamainya `input()`."
+  }
+ },
+ "if": {
+  "label": {
+   "en": "Else if",
+   "id": "Else if"
+  },
+  "table": {
+   "python": "elif",
+   "javascript": "else if",
+   "typescript": "else if",
+   "go": "else if",
+   "java": "else if",
+   "rust": "else if",
+   "c": "else if",
+   "cpp": "else if",
+   "csharp": "else if",
+   "kotlin": "else if",
+   "php": "elseif",
+   "ruby": "elsif"
+  },
+  "note": {
+   "en": "Python marks the block with indentation and Ruby closes it with `end`; the C family uses braces, and Go and Rust drop the parentheses around the condition but require the braces. In Rust, Kotlin and Ruby `if` is an expression that gives a value (`val y = if (ok) 1 else 2`). Python has `a if ok else b`, the C family has `ok ? a : b`.",
+   "id": "Python menandai blok dengan indentasi dan Ruby menutupnya dengan `end`; keluarga C memakai kurung kurawal, sedangkan Go dan Rust tidak memakai kurung di sekitar kondisi tetapi wajib memakai kurung kurawal. Di Rust, Kotlin, dan Ruby, `if` adalah ekspresi yang menghasilkan nilai (`val y = if (ok) 1 else 2`). Python punya `a if ok else b`, keluarga C punya `ok ? a : b`."
+  },
+  "fact": {
+   "en": "Go has no `?:` operator on purpose. The Go FAQ says a plain if-else is clearer, even if it takes a few more lines.",
+   "id": "Go sengaja tidak punya operator `?:`. FAQ Go menyebut if-else biasa lebih jelas, walaupun butuh beberapa baris lebih banyak."
+  }
+ },
+ "match": {
+  "label": {
+   "en": "Many cases",
+   "id": "Banyak kasus"
+  },
+  "table": {
+   "python": "match x: case 1:",
+   "javascript": "switch (x) { case 1: }",
+   "typescript": "switch (x) { case 1: }",
+   "go": "switch x { case 1: }",
+   "java": "switch (x) { case 1 -> }",
+   "rust": "match x { 1 => }",
+   "c": "switch (x) { case 1: }",
+   "cpp": "switch (x) { case 1: }",
+   "csharp": "x switch { 1 => }",
+   "kotlin": "when (x) { 1 -> }",
+   "php": "match ($x) { 1 => }",
+   "ruby": "case x when 1"
+  },
+  "note": {
+   "en": "In C, C++, JavaScript and the old Java `switch`, a case falls through into the next one unless you write `break`. Go never falls through (unless you write `fallthrough`), and C# refuses to compile a non-empty case that falls through. Rust's `match` must cover every possible value. PHP's `match` compares with `===` and throws an error when nothing matches.",
+   "id": "Di C, C++, JavaScript, dan `switch` Java versi lama, sebuah case berlanjut ke case berikutnya kecuali kamu menulis `break`. Go tidak pernah berlanjut (kecuali kamu menulis `fallthrough`), dan C# menolak mengompilasi case berisi kode yang berlanjut. `match` di Rust harus mencakup semua nilai yang mungkin. `match` di PHP membandingkan dengan `===` dan melempar error jika tidak ada yang cocok."
+  },
+  "fact": {
+   "en": "Python had no switch statement at all until `match` arrived in Python 3.10 (2021), and it does structural pattern matching, not just comparing values.",
+   "id": "Python sama sekali tidak punya switch sampai `match` hadir di Python 3.10 (2021), dan `match` melakukan pencocokan pola struktural, bukan hanya membandingkan nilai."
+  }
+ },
+ "for-range": {
+  "label": {
+   "en": "Count 0 to 4",
+   "id": "Menghitung 0 sampai 4"
+  },
+  "table": {
+   "python": "for i in range(5):",
+   "javascript": "for (let i = 0; i < 5; i++)",
+   "typescript": "for (let i = 0; i < 5; i++)",
+   "go": "for i := range 5",
+   "java": "for (int i = 0; i < 5; i++)",
+   "rust": "for i in 0..5",
+   "c": "for (int i = 0; i < 5; i++)",
+   "cpp": "for (int i = 0; i < 5; i++)",
+   "csharp": "for (int i = 0; i < 5; i++)",
+   "kotlin": "for (i in 0 until 5)",
+   "php": "for ($i = 0; $i < 5; $i++)",
+   "ruby": "5.times { |i| }"
+  },
+  "note": {
+   "en": "Ranges are the trap: Python's `range(5)` and Rust's `0..5` stop before 5, Kotlin's `0..5` and Ruby's `0..5` include it (Kotlin uses `until`, Ruby `0...5` to leave it out), and Rust writes `0..=5` to include it. The C family keeps the three-part `for (start; test; step)` loop.",
+   "id": "Range adalah jebakannya: `range(5)` di Python dan `0..5` di Rust berhenti sebelum 5, sedangkan `0..5` di Kotlin dan `0..5` di Ruby menyertakan 5 (Kotlin memakai `until`, Ruby memakai `0...5` untuk tidak menyertakannya), dan Rust menulis `0..=5` untuk menyertakannya. Keluarga C tetap memakai loop tiga bagian `for (awal; syarat; langkah)`."
+  },
+  "fact": {
+   "en": "Since Go 1.22 (2024) you can write `for i := range 5`, and each iteration gets its own copy of `i`, which fixed a classic bug where closures all saw the last value.",
+   "id": "Sejak Go 1.22 (2024) kamu bisa menulis `for i := range 5`, dan setiap putaran mendapat salinan `i` sendiri, yang memperbaiki bug klasik ketika semua closure melihat nilai terakhir."
+  }
+ },
+ "for-each": {
+  "label": {
+   "en": "Each item",
+   "id": "Setiap item"
+  },
+  "table": {
+   "python": "for x in xs:",
+   "javascript": "for (const x of xs)",
+   "typescript": "for (const x of xs)",
+   "go": "for _, x := range xs",
+   "java": "for (var x : xs)",
+   "rust": "for x in &xs",
+   "c": "for (size_t i = 0; i < n; i++)",
+   "cpp": "for (auto& x : xs)",
+   "csharp": "foreach (var x in xs)",
+   "kotlin": "for (x in xs)",
+   "php": "foreach ($xs as $x)",
+   "ruby": "xs.each { |x| }"
+  },
+  "note": {
+   "en": "JavaScript has two loops that look alike: `for...of` gives the values, `for...in` gives the keys (as text). Go's `range` gives the index first and the value second. In Rust, `for x in xs` moves the vector into the loop so it cannot be used afterwards; `for x in &xs` only borrows it. Ruby usually calls `each` with a block instead of a `for` loop.",
+   "id": "JavaScript punya dua loop yang mirip: `for...of` memberi nilai, `for...in` memberi key (sebagai teks). `range` di Go memberi indeks dulu, lalu nilainya. Di Rust, `for x in xs` memindahkan vektor ke dalam loop sehingga tidak bisa dipakai lagi setelahnya; `for x in &xs` hanya meminjamnya. Ruby biasanya memanggil `each` dengan blok, bukan loop `for`."
+  },
+  "fact": {
+   "en": "C has no for-each loop at all. C++ only added the range-based `for (auto& x : xs)` in C++11.",
+   "id": "C sama sekali tidak punya loop for-each. C++ baru menambahkan `for (auto& x : xs)` berbasis range di C++11."
+  }
+ },
+ "while": {
+  "label": {
+   "en": "Loop while true",
+   "id": "Loop selama benar"
+  },
+  "table": {
+   "python": "while n > 0:",
+   "javascript": "while (n > 0)",
+   "typescript": "while (n > 0)",
+   "go": "for n > 0",
+   "java": "while (n > 0)",
+   "rust": "while n > 0",
+   "c": "while (n > 0)",
+   "cpp": "while (n > 0)",
+   "csharp": "while (n > 0)",
+   "kotlin": "while (n > 0)",
+   "php": "while ($n > 0)",
+   "ruby": "while n > 0"
+  },
+  "note": {
+   "en": "Go has a single loop keyword: `for` with only a condition is its while loop, and `for {}` loops forever. Rust has `loop` for endless loops, and `break value` can return a value from it. Ruby adds `until`, the opposite of `while`. The C family also has `do { } while (...)`, which always runs at least once.",
+   "id": "Go hanya punya satu kata kunci loop: `for` dengan kondisi saja adalah loop while-nya, dan `for {}` berulang selamanya. Rust punya `loop` untuk loop tanpa akhir, dan `break nilai` bisa mengembalikan nilai darinya. Ruby menambahkan `until`, kebalikan dari `while`. Keluarga C juga punya `do { } while (...)`, yang selalu berjalan setidaknya sekali."
+  },
+  "fact": {
+   "en": "Python loops can have an `else` block. It runs only when the loop ends normally, not when it is left with `break`.",
+   "id": "Loop di Python boleh punya blok `else`. Blok itu hanya berjalan jika loop selesai dengan normal, bukan saat ditinggalkan dengan `break`."
+  }
+ },
+ "function": {
+  "label": {
+   "en": "Define a function",
+   "id": "Mendefinisikan fungsi"
+  },
+  "table": {
+   "python": "def add(a, b):",
+   "javascript": "function add(a, b) {}",
+   "typescript": "function add(a: number, b: number): number",
+   "go": "func add(a, b int) int",
+   "java": "static int add(int a, int b)",
+   "rust": "fn add(a: i32, b: i32) -> i32",
+   "c": "int add(int a, int b)",
+   "cpp": "int add(int a, int b)",
+   "csharp": "static int Add(int a, int b)",
+   "kotlin": "fun add(a: Int, b: Int): Int",
+   "php": "function add(int $a, int $b): int",
+   "ruby": "def add(a, b)"
+  },
+  "note": {
+   "en": "Rust and Ruby return the value of the last expression without writing `return`, and Kotlin can write `fun add(a: Int, b: Int) = a + b`. Go returns several values directly (`return value, err`), Python returns them as a tuple. Default parameter values exist in Python, JavaScript, Kotlin, C#, C++, PHP and Ruby, but not in Go, Rust, Java or C. Java has no functions outside a class: everything is a method.",
+   "id": "Rust dan Ruby mengembalikan nilai ekspresi terakhir tanpa menulis `return`, dan Kotlin bisa menulis `fun add(a: Int, b: Int) = a + b`. Go mengembalikan beberapa nilai secara langsung (`return value, err`), Python mengembalikannya sebagai tuple. Nilai bawaan parameter ada di Python, JavaScript, Kotlin, C#, C++, PHP, dan Ruby, tetapi tidak di Go, Rust, Java, atau C. Java tidak punya fungsi di luar class: semuanya method."
+  },
+  "fact": {
+   "en": "Old C code declares parameter types after the parentheses, in the so-called K&R style. C23 finally removed that syntax.",
+   "id": "Kode C lama menuliskan tipe parameter setelah tanda kurung, yang disebut gaya K&R. C23 akhirnya menghapus sintaks itu."
+  }
+ },
+ "lambda": {
+  "label": {
+   "en": "Double a number",
+   "id": "Menggandakan bilangan"
+  },
+  "table": {
+   "python": "lambda x: x * 2",
+   "javascript": "x => x * 2",
+   "typescript": "(x: number) => x * 2",
+   "go": "func(x int) int { return x * 2 }",
+   "java": "x -> x * 2",
+   "rust": "|x| x * 2",
+   "c": {
+    "en": "none: function pointer",
+    "id": "tidak ada: pakai function pointer"
+   },
+   "cpp": "[](int x) { return x * 2; }",
+   "csharp": "x => x * 2",
+   "kotlin": "{ x -> x * 2 }  // or it * 2",
+   "php": "fn($x) => $x * 2",
+   "ruby": "->(x) { x * 2 }"
+  },
+  "note": {
+   "en": "A Python `lambda` can hold only one expression. C++ lists what a lambda captures in `[]`, and Rust closures borrow or `move` the variables they use. Java lambdas can only use local variables that never change after they are set. PHP's short `fn` captures automatically, while the older `function () use ($y)` must name each captured variable. C has no anonymous functions at all.",
+   "id": "`lambda` di Python hanya boleh berisi satu ekspresi. C++ menuliskan apa yang ditangkap lambda di dalam `[]`, dan closure di Rust meminjam atau `move` variabel yang dipakainya. Lambda di Java hanya boleh memakai variabel lokal yang tidak pernah berubah setelah diisi. `fn` pendek di PHP menangkap otomatis, sedangkan `function () use ($y)` yang lebih lama harus menyebut setiap variabel yang ditangkap. C sama sekali tidak punya fungsi anonim."
+  },
+  "fact": {
+   "en": "The name lambda comes from Alonzo Church's lambda calculus of the 1930s, a theory of functions that is older than any electronic computer.",
+   "id": "Nama lambda berasal dari kalkulus lambda karya Alonzo Church di tahun 1930-an, teori tentang fungsi yang lebih tua dari komputer elektronik mana pun."
+  }
+ },
+ "list": {
+  "label": {
+   "en": "Append an item",
+   "id": "Menambah item"
+  },
+  "table": {
+   "python": "xs.append(3)",
+   "javascript": "xs.push(3)",
+   "typescript": "xs.push(3)",
+   "go": "xs = append(xs, 3)",
+   "java": "xs.add(3)  // ArrayList",
+   "rust": "xs.push(3)  // Vec",
+   "c": "xs = realloc(xs, ...); xs[n++] = 3;",
+   "cpp": "xs.push_back(3)  // vector",
+   "csharp": "xs.Add(3)  // List<T>",
+   "kotlin": "xs.add(3)  // MutableList",
+   "php": "$xs[] = 3;",
+   "ruby": "xs << 3"
+  },
+  "note": {
+   "en": "Go's `append` may move the items to a bigger block of memory and returns the new slice, so you always assign the result back. Reading past the end differs a lot: Python raises `IndexError`, Java and C# throw, Go and Rust panic, JavaScript gives `undefined`, Ruby gives `nil`, and C reads whatever memory is there.",
+   "id": "`append` di Go bisa memindahkan item ke blok memori yang lebih besar dan mengembalikan slice baru, jadi hasilnya selalu disimpan kembali. Membaca melewati akhir list sangat berbeda: Python melempar `IndexError`, Java dan C# melempar exception, Go dan Rust panic, JavaScript memberi `undefined`, Ruby memberi `nil`, dan C membaca memori apa pun yang ada di sana."
+  },
+  "fact": {
+   "en": "PHP has no separate list type. Its array is an ordered hash map, so a list is simply a map whose keys happen to be 0, 1, 2 and so on.",
+   "id": "PHP tidak punya tipe list tersendiri. Array-nya adalah hash map berurutan, jadi list hanyalah map yang key-nya kebetulan 0, 1, 2, dan seterusnya."
+  }
+ },
+ "list-ops": {
+  "label": {
+   "en": "Sort numbers",
+   "id": "Mengurutkan bilangan"
+  },
+  "table": {
+   "python": "sorted(xs)",
+   "javascript": "xs.sort((a, b) => a - b)",
+   "typescript": "xs.sort((a, b) => a - b)",
+   "go": "slices.Sort(xs)",
+   "java": "Collections.sort(xs)",
+   "rust": "xs.sort()",
+   "c": "qsort(xs, n, sizeof *xs, cmp)",
+   "cpp": "std::sort(xs.begin(), xs.end())",
+   "csharp": "xs.Sort()",
+   "kotlin": "xs.sorted()",
+   "php": "sort($xs)",
+   "ruby": "xs.sort"
+  },
+  "note": {
+   "en": "JavaScript's `sort()` without a compare function sorts as text, so `[10, 9, 1].sort()` gives `[1, 10, 9]`. Some calls sort the list in place (`list.sort()`, Go, Java, Rust, C#, PHP), others return a new sorted list (`sorted()`, Kotlin's `sorted()`, Ruby's `sort`, with `sort!` to change in place).",
+   "id": "`sort()` di JavaScript tanpa fungsi pembanding mengurutkan sebagai teks, jadi `[10, 9, 1].sort()` menghasilkan `[1, 10, 9]`. Sebagian pemanggilan mengurutkan list di tempat (`list.sort()`, Go, Java, Rust, C#, PHP), yang lain mengembalikan list baru yang sudah urut (`sorted()`, `sorted()` di Kotlin, `sort` di Ruby, dengan `sort!` untuk mengubah di tempat)."
+  },
+  "fact": {
+   "en": "Timsort, the algorithm Tim Peters wrote for Python in 2002, was later adopted by Java 7 for sorting objects.",
+   "id": "Timsort, algoritma yang ditulis Tim Peters untuk Python pada 2002, kemudian dipakai Java 7 untuk mengurutkan objek."
+  }
+ },
+ "map": {
+  "label": {
+   "en": "Key-value map",
+   "id": "Map key-value"
+  },
+  "table": {
+   "python": "{\"a\": 1}  # dict",
+   "javascript": "new Map([[\"a\", 1]])",
+   "typescript": "new Map<string, number>()",
+   "go": "map[string]int{\"a\": 1}",
+   "java": "new HashMap<>()",
+   "rust": "HashMap::new()",
+   "c": {
+    "en": "none in the standard library",
+    "id": "tidak ada di pustaka standar"
+   },
+   "cpp": "std::unordered_map<std::string, int>",
+   "csharp": "new Dictionary<string, int>()",
+   "kotlin": "mutableMapOf(\"a\" to 1)",
+   "php": "[\"a\" => 1]",
+   "ruby": "{ \"a\" => 1 }"
+  },
+  "note": {
+   "en": "Iteration order is the surprise. Python dicts, JavaScript `Map`, PHP arrays, Ruby hashes and Kotlin's `mutableMapOf` keep the order of insertion. Java's `HashMap`, Rust's `HashMap`, C#'s `Dictionary` and C++'s `unordered_map` promise no order. A missing key gives `KeyError` in Python, `undefined` in JavaScript, `nil` in Ruby, `null` in Java, the zero value in Go, and C++'s `map[key]` silently inserts a new entry.",
+   "id": "Urutan iterasi adalah kejutannya. dict di Python, `Map` di JavaScript, array PHP, hash Ruby, dan `mutableMapOf` di Kotlin menyimpan urutan saat item dimasukkan. `HashMap` di Java, `HashMap` di Rust, `Dictionary` di C#, dan `unordered_map` di C++ tidak menjanjikan urutan apa pun. Key yang tidak ada memberi `KeyError` di Python, `undefined` di JavaScript, `nil` di Ruby, `null` di Java, nilai nol di Go, dan `map[key]` di C++ diam-diam menambahkan entri baru."
+  },
+  "fact": {
+   "en": "Go randomizes the order in which a map is iterated on purpose, so that no program can come to depend on an order that might change.",
+   "id": "Go sengaja mengacak urutan iterasi map, supaya tidak ada program yang bergantung pada urutan yang bisa berubah."
+  }
+ },
+ "set": {
+  "label": {
+   "en": "Set of unique values",
+   "id": "Himpunan nilai unik"
+  },
+  "table": {
+   "python": "{1, 2}",
+   "javascript": "new Set([1, 2])",
+   "typescript": "new Set<number>([1, 2])",
+   "go": "map[int]struct{}{}",
+   "java": "new HashSet<>()",
+   "rust": "HashSet::new()",
+   "c": {
+    "en": "none in the standard library",
+    "id": "tidak ada di pustaka standar"
+   },
+   "cpp": "std::unordered_set<int>",
+   "csharp": "new HashSet<int>()",
+   "kotlin": "setOf(1, 2)",
+   "php": {
+    "en": "array keys, array_unique",
+    "id": "key array, array_unique"
+   },
+   "ruby": "Set[1, 2]"
+  },
+  "note": {
+   "en": "Go has no set type: the usual stand-in is a map whose values are empty structs, so only the keys matter. PHP uses array keys the same way. Python, Kotlin, C#, Ruby, Java and Rust have union, intersection and difference built in.",
+   "id": "Go tidak punya tipe set: penggantinya biasanya map dengan nilai struct kosong, jadi hanya key-nya yang penting. PHP memakai key array dengan cara yang sama. Python, Kotlin, C#, Ruby, Java, dan Rust sudah punya union, intersection, dan difference bawaan."
+  },
+  "fact": {
+   "en": "In Python `{}` is an empty dictionary, not an empty set. An empty set has to be written `set()`.",
+   "id": "Di Python `{}` adalah dictionary kosong, bukan set kosong. Set kosong harus ditulis `set()`."
+  }
+ },
+ "class": {
+  "label": {
+   "en": "A type with a method",
+   "id": "Tipe dengan method"
+  },
+  "table": {
+   "python": "class Dog:",
+   "javascript": "class Dog {}",
+   "typescript": "class Dog {}",
+   "go": "type Dog struct{} + func (d Dog) Bark()",
+   "java": "class Dog {}",
+   "rust": "struct Dog {} + impl Dog {}",
+   "c": "struct dog + void bark(struct dog *d)",
+   "cpp": "class Dog {};",
+   "csharp": "class Dog {}  // or record",
+   "kotlin": "class Dog(val name: String)",
+   "php": "class Dog {}",
+   "ruby": "class Dog ... end"
+  },
+  "note": {
+   "en": "Go and Rust have no classes and no inheritance: data lives in a struct and methods are attached separately (`impl` blocks in Rust, receivers in Go). C has only structs. Python passes the object as an explicit `self` parameter; the others make `this` or `self` available automatically. Kotlin data classes, C# records and Java records write `equals` and `toString` for you.",
+   "id": "Go dan Rust tidak punya class dan pewarisan: data ada di struct dan method dipasang terpisah (blok `impl` di Rust, receiver di Go). C hanya punya struct. Python mengirim objeknya sebagai parameter `self` yang ditulis jelas; bahasa lain menyediakan `this` atau `self` secara otomatis. data class di Kotlin, record di C#, dan record di Java menuliskan `equals` dan `toString` untukmu."
+  },
+  "fact": {
+   "en": "In C++ `class` and `struct` are the same thing except for the default: members of a struct are public unless stated otherwise, members of a class are private.",
+   "id": "Di C++ `class` dan `struct` sama saja kecuali bawaannya: anggota struct bersifat public kecuali dinyatakan lain, anggota class bersifat private."
+  }
+ },
+ "interface": {
+  "label": {
+   "en": "Describe a shape",
+   "id": "Mendeskripsikan bentuk"
+  },
+  "table": {
+   "python": "class Shape(Protocol):",
+   "javascript": {
+    "en": "duck typing",
+    "id": "duck typing"
+   },
+   "typescript": "interface Shape { area(): number }",
+   "go": "type Shape interface { Area() float64 }",
+   "java": "interface Shape { double area(); }",
+   "rust": "trait Shape { fn area(&self) -> f64; }",
+   "c": "struct { double (*area)(void *); }",
+   "cpp": "virtual double area() const = 0;",
+   "csharp": "interface IShape { double Area(); }",
+   "kotlin": "interface Shape { fun area(): Double }",
+   "php": "interface Shape { function area(): float; }",
+   "ruby": {
+    "en": "duck typing",
+    "id": "duck typing"
+   }
+  },
+  "note": {
+   "en": "Go and TypeScript check interfaces by shape: a type fits as soon as it has the right methods, without saying so. Java, C#, Kotlin and PHP require `implements` (or `:`), and Rust requires an `impl Trait for Type` block. Python and Ruby rely on duck typing at run time; Python's `Protocol` lets a type checker verify the shape before running.",
+   "id": "Go dan TypeScript memeriksa interface berdasarkan bentuknya: sebuah tipe cocok begitu punya method yang tepat, tanpa perlu menyatakannya. Java, C#, Kotlin, dan PHP mewajibkan `implements` (atau `:`), dan Rust mewajibkan blok `impl Trait for Type`. Python dan Ruby mengandalkan duck typing saat program berjalan; `Protocol` di Python memungkinkan pemeriksa tipe memastikan bentuknya sebelum program dijalankan."
+  },
+  "fact": {
+   "en": "C# puts an I in front of every interface name (IShape, IDisposable), a habit inherited from Microsoft's COM.",
+   "id": "C# menaruh huruf I di depan setiap nama interface (IShape, IDisposable), kebiasaan yang diwarisi dari COM milik Microsoft."
+  }
+ },
+ "generic": {
+  "label": {
+   "en": "Generic function",
+   "id": "Fungsi generik"
+  },
+  "table": {
+   "python": "def first[T](xs: list[T]) -> T:",
+   "javascript": {
+    "en": "not needed",
+    "id": "tidak diperlukan"
+   },
+   "typescript": "function first<T>(xs: T[]): T",
+   "go": "func First[T any](xs []T) T",
+   "java": "static <T> T first(List<T> xs)",
+   "rust": "fn first<T>(xs: &[T]) -> &T",
+   "c": {
+    "en": "void * or _Generic",
+    "id": "void * atau _Generic"
+   },
+   "cpp": "template <typename T> T first(...)",
+   "csharp": "T First<T>(List<T> xs)",
+   "kotlin": "fun <T> first(xs: List<T>): T",
+   "php": {
+    "en": "docblock @template",
+    "id": "docblock @template"
+   },
+   "ruby": {
+    "en": "not needed",
+    "id": "tidak diperlukan"
+   }
+  },
+  "note": {
+   "en": "Generics work very differently under the hood. Java erases the type at run time, so `List<int>` is not allowed and `new T()` is impossible. C# keeps the type at run time. C++ templates and Rust generics produce a separate copy of the code for each type. Python, JavaScript, PHP and Ruby check types only when the program runs, so any function already accepts any type.",
+   "id": "Di balik layar, generik bekerja sangat berbeda. Java menghapus tipenya saat program berjalan, jadi `List<int>` tidak diizinkan dan `new T()` tidak mungkin. C# tetap menyimpan tipenya saat berjalan. Template C++ dan generik Rust menghasilkan salinan kode terpisah untuk setiap tipe. Python, JavaScript, PHP, dan Ruby hanya memeriksa tipe saat program berjalan, jadi fungsi apa pun sudah menerima tipe apa pun."
+  },
+  "fact": {
+   "en": "Go shipped in 2009 without generics. They arrived in Go 1.18 in March 2022, after more than a decade of proposals.",
+   "id": "Go dirilis tahun 2009 tanpa generik. Generik baru hadir di Go 1.18 pada Maret 2022, setelah lebih dari sepuluh tahun proposal."
+  }
+ },
+ "error": {
+  "label": {
+   "en": "Handle a failure",
+   "id": "Menangani kegagalan"
+  },
+  "table": {
+   "python": "try: ... except ValueError:",
+   "javascript": "try { } catch (e) { }",
+   "typescript": "try { } catch (e) { }",
+   "go": "if err != nil { }",
+   "java": "try { } catch (IOException e) { }",
+   "rust": "match r { Ok(v) => .., Err(e) => .. }",
+   "c": "if (f == NULL) { perror(...); }",
+   "cpp": "try { } catch (const std::exception& e) { }",
+   "csharp": "try { } catch (FormatException e) { }",
+   "kotlin": "try { } catch (e: Exception) { }",
+   "php": "try { } catch (Exception $e) { }",
+   "ruby": "begin ... rescue => e ... end"
+  },
+  "note": {
+   "en": "Go, Rust and C treat errors as ordinary values that a function returns, so you see every failure point in the code (Rust's `?` passes an error up in one character). The others throw exceptions that jump up the call stack until something catches them. Java has checked exceptions that a method must declare; Kotlin and C# chose not to have them.",
+   "id": "Go, Rust, dan C memperlakukan error sebagai nilai biasa yang dikembalikan fungsi, jadi setiap titik kegagalan terlihat di kode (`?` di Rust meneruskan error ke atas dengan satu karakter). Bahasa lain melempar exception yang melompat ke atas call stack sampai ada yang menangkapnya. Java punya checked exception yang wajib dideklarasikan method; Kotlin dan C# memilih tidak memakainya."
+  },
+  "fact": {
+   "en": "C++ code compiled for this site runs with exceptions turned off, which many game and embedded projects also do to keep programs small and predictable.",
+   "id": "Kode C++ yang dikompilasi di situs ini berjalan dengan exception dimatikan, hal yang juga dilakukan banyak proyek game dan embedded agar program tetap kecil dan mudah diprediksi."
+  }
+ },
+ "raise": {
+  "label": {
+   "en": "Signal a failure",
+   "id": "Menandakan kegagalan"
+  },
+  "table": {
+   "python": "raise ValueError(\"bad\")",
+   "javascript": "throw new Error(\"bad\");",
+   "typescript": "throw new Error(\"bad\");",
+   "go": "return errors.New(\"bad\")",
+   "java": "throw new IllegalArgumentException(\"bad\");",
+   "rust": "return Err(\"bad\".into());",
+   "c": "return -1;  /* and set errno */",
+   "cpp": "throw std::invalid_argument(\"bad\");",
+   "csharp": "throw new ArgumentException(\"bad\");",
+   "kotlin": "throw IllegalArgumentException(\"bad\")",
+   "php": "throw new InvalidArgumentException(\"bad\");",
+   "ruby": "raise ArgumentError, \"bad\""
+  },
+  "note": {
+   "en": "Rust and Go separate expected failures from bugs: an expected failure is a returned `Err` or `error`, a bug is a `panic` that stops the program. Kotlin has `require(...)` and `check(...)` that throw with a message in one line. Custom exception types are classes that extend a base type in every language that has exceptions.",
+   "id": "Rust dan Go memisahkan kegagalan yang diperkirakan dari bug: kegagalan yang diperkirakan dikembalikan sebagai `Err` atau `error`, sedangkan bug adalah `panic` yang menghentikan program. Kotlin punya `require(...)` dan `check(...)` yang melempar exception beserta pesannya dalam satu baris. Tipe exception buatan sendiri adalah class yang menurunkan tipe dasar di setiap bahasa yang punya exception."
+  },
+  "fact": {
+   "en": "JavaScript lets you throw anything: `throw 42` is legal. Only `Error` objects carry a stack trace, which is why you should always throw one.",
+   "id": "JavaScript mengizinkan melempar apa saja: `throw 42` itu sah. Hanya objek `Error` yang membawa stack trace, karena itu sebaiknya selalu lempar objek `Error`."
+  }
+ },
+ "import": {
+  "label": {
+   "en": "Use a library",
+   "id": "Memakai pustaka"
+  },
+  "table": {
+   "python": "import json",
+   "javascript": "import fs from \"node:fs\";",
+   "typescript": "import fs from \"node:fs\";",
+   "go": "import \"strings\"",
+   "java": "import java.util.List;",
+   "rust": "use std::collections::HashMap;",
+   "c": "#include <stdio.h>",
+   "cpp": "#include <vector>",
+   "csharp": "using System.Text;",
+   "kotlin": "import kotlin.math.sqrt",
+   "php": "require \"vendor/autoload.php\";",
+   "ruby": "require \"json\""
+  },
+  "note": {
+   "en": "C and C++ `#include` pastes the header text into the file before compiling; the others load a module by name. Each has its own package manager: pip (Python), npm (JavaScript, TypeScript), Go modules, Maven or Gradle (Java, Kotlin), Cargo (Rust), NuGet (C#), Composer (PHP) and RubyGems with Bundler (Ruby). C and C++ have no official one; vcpkg and Conan are common.",
+   "id": "`#include` di C dan C++ menempelkan teks header ke dalam file sebelum kompilasi; bahasa lain memuat modul berdasarkan nama. Masing-masing punya pengelola paket sendiri: pip (Python), npm (JavaScript, TypeScript), Go modules, Maven atau Gradle (Java, Kotlin), Cargo (Rust), NuGet (C#), Composer (PHP), dan RubyGems dengan Bundler (Ruby). C dan C++ tidak punya yang resmi; vcpkg dan Conan sering dipakai."
+  },
+  "fact": {
+   "en": "Go has no `public` keyword. A name that starts with a capital letter is exported from its package, and a lowercase name stays private.",
+   "id": "Go tidak punya kata kunci `public`. Nama yang diawali huruf kapital diekspor dari package-nya, sedangkan nama berhuruf kecil tetap privat."
+  }
+ },
+ "file": {
+  "label": {
+   "en": "Read a whole file",
+   "id": "Membaca seluruh file"
+  },
+  "table": {
+   "python": "open(\"a.txt\").read()",
+   "javascript": "fs.readFileSync(\"a.txt\", \"utf8\")",
+   "typescript": "fs.readFileSync(\"a.txt\", \"utf8\")",
+   "go": "os.ReadFile(\"a.txt\")",
+   "java": "Files.readString(Path.of(\"a.txt\"))",
+   "rust": "fs::read_to_string(\"a.txt\")?",
+   "c": "fopen(\"a.txt\", \"r\") + fread",
+   "cpp": "std::ifstream in(\"a.txt\");",
+   "csharp": "File.ReadAllText(\"a.txt\")",
+   "kotlin": "File(\"a.txt\").readText()",
+   "php": "file_get_contents(\"a.txt\")",
+   "ruby": "File.read(\"a.txt\")"
+  },
+  "note": {
+   "en": "Closing the file is where they differ. Python uses `with`, Java try-with-resources, C# `using`, Kotlin `use { }` and Ruby a block; C++ and Rust close the file when the variable goes out of scope; Go writes `defer f.Close()`; C must call `fclose` itself. JavaScript in a browser has no file system at all; Node.js does.",
+   "id": "Cara menutup file adalah perbedaannya. Python memakai `with`, Java try-with-resources, C# `using`, Kotlin `use { }`, dan Ruby sebuah blok; C++ dan Rust menutup file saat variabelnya keluar dari scope; Go menulis `defer f.Close()`; C harus memanggil `fclose` sendiri. JavaScript di browser sama sekali tidak punya file system; Node.js punya."
+  },
+  "fact": {
+   "en": "Windows text files traditionally end each line with `\\r\\n`, Linux and macOS with `\\n`. Opening a file in text mode in C or Python translates between the two.",
+   "id": "File teks Windows secara tradisional mengakhiri setiap baris dengan `\\r\\n`, Linux dan macOS dengan `\\n`. Membuka file dalam mode teks di C atau Python menerjemahkan di antara keduanya."
+  }
+ },
+ "json": {
+  "label": {
+   "en": "Object to JSON",
+   "id": "Objek ke JSON"
+  },
+  "table": {
+   "python": "json.dumps(obj)",
+   "javascript": "JSON.stringify(obj)",
+   "typescript": "JSON.stringify(obj)",
+   "go": "json.Marshal(v)",
+   "java": {
+    "en": "library: Jackson, Gson",
+    "id": "pustaka: Jackson, Gson"
+   },
+   "rust": "serde_json::to_string(&v)  // crate",
+   "c": {
+    "en": "library: cJSON",
+    "id": "pustaka: cJSON"
+   },
+   "cpp": {
+    "en": "library: nlohmann/json",
+    "id": "pustaka: nlohmann/json"
+   },
+   "csharp": "JsonSerializer.Serialize(v)",
+   "kotlin": "Json.encodeToString(v)  // kotlinx",
+   "php": "json_encode($v)",
+   "ruby": "v.to_json  # require \"json\""
+  },
+  "note": {
+   "en": "Python, JavaScript, Go, C#, PHP and Ruby read and write JSON with their standard library. Java, Rust, Kotlin, C and C++ need a library. Go only writes struct fields whose names start with a capital letter and renames them with tags such as `json:\"name\"`.",
+   "id": "Python, JavaScript, Go, C#, PHP, dan Ruby membaca dan menulis JSON dengan pustaka standarnya. Java, Rust, Kotlin, C, dan C++ butuh pustaka tambahan. Go hanya menulis field struct yang namanya diawali huruf kapital dan mengganti namanya dengan tag seperti `json:\"name\"`."
+  },
+  "fact": {
+   "en": "Douglas Crockford says he discovered JSON rather than invented it: it is the object and array syntax JavaScript already had, written down as a data format in the early 2000s.",
+   "id": "Douglas Crockford mengatakan ia menemukan JSON, bukan menciptakannya: JSON adalah sintaks objek dan array yang sudah ada di JavaScript, ditulis sebagai format data di awal tahun 2000-an."
+  }
+ },
+ "map-filter": {
+  "label": {
+   "en": "Keep and transform",
+   "id": "Saring lalu ubah"
+  },
+  "table": {
+   "python": "[x * 2 for x in xs if x > 1]",
+   "javascript": "xs.filter(x => x > 1).map(x => x * 2)",
+   "typescript": "xs.filter(x => x > 1).map(x => x * 2)",
+   "go": {
+    "en": "a for loop",
+    "id": "loop for biasa"
+   },
+   "java": "xs.stream().filter(x -> x > 1).map(x -> x * 2).toList()",
+   "rust": "xs.iter().filter(|x| **x > 1).map(|x| x * 2).collect()",
+   "c": {
+    "en": "a for loop",
+    "id": "loop for biasa"
+   },
+   "cpp": "xs | std::views::filter(...) | std::views::transform(...)",
+   "csharp": "xs.Where(x => x > 1).Select(x => x * 2)",
+   "kotlin": "xs.filter { it > 1 }.map { it * 2 }",
+   "php": "array_map(fn($x) => $x * 2, array_filter($xs, fn($x) => $x > 1))",
+   "ruby": "xs.select { |x| x > 1 }.map { |x| x * 2 }"
+  },
+  "note": {
+   "en": "Some chains are lazy and do nothing until you collect the result: Rust iterators, Java streams, C# LINQ and C++ ranges. JavaScript array methods, Kotlin list functions and Ruby (without `.lazy`) build a new list at every step. Python's list comprehension is eager, its generator expression with `( )` is lazy. Go has no map or filter in its standard library; a plain loop is the idiom.",
+   "id": "Sebagian rantai bersifat malas dan tidak melakukan apa-apa sampai hasilnya dikumpulkan: iterator Rust, stream Java, LINQ C#, dan range C++. Method array JavaScript, fungsi list Kotlin, dan Ruby (tanpa `.lazy`) membuat list baru di setiap langkah. List comprehension Python bersifat langsung, sedangkan generator expression dengan `( )` bersifat malas. Go tidak punya map atau filter di pustaka standarnya; loop biasa adalah cara yang lazim."
+  },
+  "fact": {
+   "en": "C# calls map `Select` and filter `Where` because LINQ borrowed its vocabulary from SQL.",
+   "id": "C# menamai map `Select` dan filter `Where` karena LINQ meminjam kosakatanya dari SQL."
+  }
+ },
+ "reference": {
+  "label": {
+   "en": "Copy a list",
+   "id": "Menyalin list"
+  },
+  "table": {
+   "python": "b = a.copy()",
+   "javascript": "const b = [...a];",
+   "typescript": "const b = [...a];",
+   "go": "b := slices.Clone(a)",
+   "java": "var b = new ArrayList<>(a);",
+   "rust": "let b = a.clone();",
+   "c": "memcpy(b, a, n * sizeof *a);",
+   "cpp": "auto b = a;  // copies",
+   "csharp": "var b = new List<int>(a);",
+   "kotlin": "val b = a.toMutableList()",
+   "php": "$b = $a;  // copies",
+   "ruby": "b = a.dup"
+  },
+  "note": {
+   "en": "What `b = a` does is the real difference. In Python, JavaScript, Java, C#, Kotlin and Ruby it shares the same list, so a change through `b` shows up in `a`. In C++ and PHP it copies the whole array. Go shares the slice's memory but not its length. In Rust it moves ownership: `a` cannot be used afterwards unless you `clone` it.",
+   "id": "Apa yang dilakukan `b = a` adalah perbedaan sebenarnya. Di Python, JavaScript, Java, C#, Kotlin, dan Ruby keduanya berbagi list yang sama, jadi perubahan lewat `b` terlihat di `a`. Di C++ dan PHP seluruh array disalin. Go berbagi memori slice tetapi tidak panjangnya. Di Rust kepemilikannya pindah: `a` tidak bisa dipakai lagi kecuali kamu memakai `clone`."
+  },
+  "fact": {
+   "en": "PHP arrays look as if they are copied on every assignment, but PHP only copies when one side is changed (copy-on-write), so passing a large array around is cheap.",
+   "id": "Array PHP tampak seperti disalin pada setiap pemberian nilai, tetapi PHP baru menyalin saat salah satunya diubah (copy-on-write), jadi mengoper array besar tetap murah."
+  }
+ },
+ "concurrent": {
+  "label": {
+   "en": "Run work at the same time",
+   "id": "Menjalankan kerja bersamaan"
+  },
+  "table": {
+   "python": "threading, asyncio",
+   "javascript": "async / await, Worker",
+   "typescript": "async / await, Worker",
+   "go": "go f()  + channels",
+   "java": "Thread.ofVirtual(), Executors",
+   "rust": "std::thread::spawn, async",
+   "c": "pthread_create",
+   "cpp": "std::thread, std::jthread",
+   "csharp": "async / await, Task.Run",
+   "kotlin": "launch { }, async { }",
+   "php": {
+    "en": "separate processes; Fiber",
+    "id": "proses terpisah; Fiber"
+   },
+   "ruby": "Thread, Fiber, Ractor"
+  },
+  "note": {
+   "en": "JavaScript runs your code on one thread with an event loop; `await` lets other work continue while it waits. Python (with the GIL) and Ruby (with the GVL) run one thread of their own code at a time, so threads help with waiting but not with heavy computing. Go, Java, Rust, C#, Kotlin, C and C++ run threads on several cores at once, which is why they need locks or channels to share data safely.",
+   "id": "JavaScript menjalankan kodemu di satu thread dengan event loop; `await` membiarkan pekerjaan lain berjalan selama menunggu. Python (dengan GIL) dan Ruby (dengan GVL) hanya menjalankan satu thread kodenya sendiri pada satu waktu, jadi thread membantu saat menunggu tetapi tidak untuk komputasi berat. Go, Java, Rust, C#, Kotlin, C, dan C++ menjalankan thread di beberapa core sekaligus, karena itu mereka butuh lock atau channel untuk berbagi data dengan aman."
+  },
+  "fact": {
+   "en": "A goroutine starts with a stack of only a few kilobytes that grows when needed, so one Go program can run hundreds of thousands of them.",
+   "id": "Goroutine dimulai dengan stack yang hanya beberapa kilobyte dan membesar bila perlu, jadi satu program Go bisa menjalankan ratusan ribu goroutine."
+  }
+ },
+ "assert": {
+  "label": {
+   "en": "Check a result",
+   "id": "Memeriksa hasil"
+  },
+  "table": {
+   "python": "assert add(2, 3) == 5",
+   "javascript": "assert.equal(add(2, 3), 5)",
+   "typescript": "assert.equal(add(2, 3), 5)",
+   "go": "if got != 5 { t.Errorf(...) }",
+   "java": "assertEquals(5, add(2, 3));  // JUnit",
+   "rust": "assert_eq!(add(2, 3), 5);",
+   "c": "assert(add(2, 3) == 5);",
+   "cpp": "static_assert(add(2, 3) == 5);",
+   "csharp": "Assert.Equal(5, Add(2, 3));  // xUnit",
+   "kotlin": "assertEquals(5, add(2, 3))  // kotlin.test",
+   "php": "$this->assertSame(5, add(2, 3));  // PHPUnit",
+   "ruby": "assert_equal 5, add(2, 3)  # Minitest"
+  },
+  "note": {
+   "en": "Go, Rust and Python come with a test runner (`go test`, `cargo test`, `python -m unittest`); the others usually add a framework such as JUnit, xUnit, PHPUnit, Jest or Minitest. Plain asserts can disappear: Python drops them with `-O`, Java ignores them unless run with `-ea`, and C removes them when `NDEBUG` is defined. Go's testing package has no assert functions on purpose: you compare and report.",
+   "id": "Go, Rust, dan Python sudah membawa test runner (`go test`, `cargo test`, `python -m unittest`); bahasa lain biasanya menambahkan framework seperti JUnit, xUnit, PHPUnit, Jest, atau Minitest. Assert biasa bisa menghilang: Python membuangnya dengan `-O`, Java mengabaikannya kecuali dijalankan dengan `-ea`, dan C menghapusnya jika `NDEBUG` didefinisikan. Package testing di Go sengaja tidak punya fungsi assert: kamu membandingkan lalu melaporkan."
+  },
+  "fact": {
+   "en": "`cargo test` also runs the code examples written inside Rust documentation comments, so examples in the docs cannot quietly go out of date.",
+   "id": "`cargo test` juga menjalankan contoh kode yang ditulis di dalam komentar dokumentasi Rust, jadi contoh di dokumentasi tidak bisa diam-diam menjadi usang."
+  }
+ }
+}

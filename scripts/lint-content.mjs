@@ -143,6 +143,40 @@ for (const lang of LANGS) {
   }
 }
 
+// level exams draw from the chapter exams of a level: both locales must line up, and the pool must be big enough
+for (const lang of LANGS) {
+  const ex = index.exams[lang];
+  if (!ex) continue;
+  for (const slug of Object.keys(ex)) {
+    const [a, b] = LOCALES.map((l) => ex[slug][l]);
+    if (a && b && (a.questions !== b.questions || a.tasks !== b.tasks)) err(`${lang}/exams/${slug}`, 'the English and Indonesian exams need the same number of questions and tasks (level exams pick by position)');
+  }
+  for (const level of ['beginner', 'intermediate', 'advanced']) {
+    const slugs = topics.filter((t) => t.level === level && ex[t.slug]).map((t) => t.slug);
+    if (!slugs.length) continue;
+    const q = slugs.reduce((n, s) => n + (ex[s].en?.questions ?? 0), 0);
+    const withTasks = slugs.filter((s) => ex[s].en?.tasks).length;
+    if (q < 10) err(`${lang}/${level}`, `the level exam needs at least 10 theory questions in its chapters, found ${q}`);
+    if (withTasks < 3) err(`${lang}/${level}`, `the level exam needs coding tasks in at least 3 chapters, found ${withTasks}`);
+  }
+}
+
+// the Difference page: a note, a fun fact and a table cell for every concept
+const differences = JSON.parse(readFileSync(join(content, 'differences.json'), 'utf8'));
+for (const c of concepts) {
+  const d = differences[c.id];
+  if (!d) {
+    err('differences.json', `missing concept "${c.id}"`);
+    continue;
+  }
+  for (const part of ['label', 'note', 'fact']) for (const l of LOCALES) if (!d[part]?.[l]) err('differences.json', `${c.id}: missing ${part}.${l}`);
+  for (const lang of LANGS) {
+    const cell = d.table?.[lang];
+    if (!cell || (typeof cell === 'object' && LOCALES.some((l) => !cell[l]))) err('differences.json', `${c.id}: missing table.${lang} (code, or { en, id } for a note)`);
+  }
+}
+for (const k of Object.keys(differences)) if (!concepts.some((c) => c.id === k)) err('differences.json', `unknown concept "${k}"`);
+
 if (errors.length) {
   console.error(errors.map((e) => `✗ ${e}`).join('\n'));
   console.error(`\n${errors.length} problem(s) in content/`);

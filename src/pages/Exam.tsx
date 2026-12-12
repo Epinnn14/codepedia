@@ -2,104 +2,157 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Editor from '../components/Editor';
 import LangDot from '../components/LangDot';
 import Markdown, { inlineMd } from '../components/Markdown';
-import { lessonInfo, loadExam, topicNumber } from '../content';
+import { type Level, LEVELS, levelKey, levelUnlocked, lessonInfo, loadLevelPool, topicNumber, topicsOf } from '../content';
 import { highlight } from '../highlight';
 import { t, useLocale } from '../i18n';
 import { LANG, type LangId } from '../langs';
-import { type Exam as ExamT, type ExamTask, normalizeOutput } from '../lib/lesson';
+import { type Exam as ExamT, type ExamTask, normalizeOutput, type QuizQuestion } from '../lib/lesson';
 import { runtime, type RunResult } from '../runtimes';
 import { load, markPassed, save, usePassed } from '../store';
+
+export const THEORY_COUNT = 10;
+export const CODING_COUNT = 3;
 
 interface TestResult {
   pass: boolean;
   result: RunResult;
 }
+/** questions and tasks are kept as [chapter slug, index], so switching EN/ID keeps the same exam */
 interface Saved {
+  qs: [string, number][];
+  ts: [string, number][];
   answers: (number | null)[];
   checked: boolean;
   tasks: boolean[];
 }
+type Pool = { slug: string; exam: ExamT }[];
+
+const shuffle = <T,>(xs: T[]): T[] => {
+  const a = [...xs];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+const drawQuestions = (pool: Pool): [string, number][] =>
+  shuffle(pool.flatMap((c) => c.exam.questions.map((_, i) => [c.slug, i] as [string, number]))).slice(0, THEORY_COUNT);
+/** coding tasks come from different chapters, so one exam covers more of the level */
+const drawTasks = (pool: Pool): [string, number][] =>
+  shuffle(pool.filter((c) => c.exam.tasks.length))
+    .slice(0, CODING_COUNT)
+    .map((c) => [c.slug, Math.floor(Math.random() * c.exam.tasks.length)] as [string, number])
+    .sort((a, b) => topicNumber(a[0]) - topicNumber(b[0]));
+const valid = (pool: Pool, picks: [string, number][], kind: 'questions' | 'tasks') =>
+  picks.length > 0 && picks.every(([slug, i]) => pool.find((c) => c.slug === slug)?.exam[kind][i]);
 
 /**
- * A chapter exam: theory questions checked together, then coding tasks run against tests in the
- * browser. 100% (every question, every task) marks the chapter as passed. Every question and every
- * task shows its explanation after it has been checked, whether the answer was right or not.
+ * A level exam (Beginner, Intermediate, Advanced): ten theory questions drawn at random from the
+ * level's chapters, checked together, then three coding tasks run against tests in the browser.
+ * 100% passes the level and opens the next one. Every question and every task shows its
+ * explanation once it has been checked, whether the answer was right or not.
  */
-export default function Exam({ lang, slug }: { lang: LangId; slug: string }) {
+export default function Exam({ lang, level }: { lang: LangId; level: Level }) {
   const locale = useLocale();
-  const [exam, setExam] = useState<ExamT | null | 'loading'>('loading');
-  const id = `${lang}/${slug}`;
-  const info = lessonInfo(lang, slug, locale);
+  const [pool, setPool] = useState<Pool | 'loading'>('loading');
+  const id = levelKey(lang, level);
   const passedSet = usePassed();
-  const [saved, setSaved] = useState<Saved>(() => load<Saved>(`exam:${id}`, { answers: [], checked: false, tasks: [] }));
+  const [saved, setSaved] = useState<Saved>(() => load<Saved>(`exam:${id}`, { qs: [], ts: [], answers: [], checked: false, tasks: [] }));
   useEffect(() => save(`exam:${id}`, saved), [id, saved]);
 
   useEffect(() => {
     let live = true;
-    setExam('loading');
-    void loadExam(lang, slug, locale).then((e) => live && setExam(e));
+    setPool('loading');
+    void loadLevelPool(lang, level, locale).then((p) => live && setPool(p));
     return () => void (live = false);
-  }, [lang, slug, locale]);
+  }, [lang, level, locale]);
+  // the first visit (or content that changed since) draws a fresh exam
   useEffect(() => {
-    if (exam !== 'loading' && exam) document.title = `${exam.title} · ${LANG[lang].name} · codepedia`;
-  }, [exam, lang]);
+    if (pool === 'loading' || !pool.length) return;
+    setSaved((s) => {
+      const qsOk = valid(pool, s.qs, 'questions');
+      const tsOk = valid(pool, s.ts, 'tasks');
+      if (qsOk && tsOk) return s;
+      return {
+        qs: qsOk ? s.qs : drawQuestions(pool),
+        ts: tsOk ? s.ts : drawTasks(pool),
+        answers: qsOk ? s.answers : [],
+        checked: qsOk ? s.checked : false,
+        tasks: tsOk ? s.tasks : [],
+      };
+    });
+  }, [pool]);
+  const title = t('levelExamTitle', { level: t(level) });
+  useEffect(() => {
+    document.title = `${title} · ${LANG[lang].name} · codepedia`;
+  }, [title, lang]);
 
-  const ready = exam && exam !== 'loading' ? exam : null;
-  const total = ready ? ready.questions.length : 0;
-  const answers = useMemo(() => Array.from({ length: total }, (_, i) => saved.answers[i] ?? null), [saved.answers, total]);
-  const theoryRight = ready && saved.checked ? answers.filter((a, i) => a !== null && ready.questions[i]?.options[a]?.correct).length : 0;
-  const tasksPassed = ready ? ready.tasks.filter((_, i) => saved.tasks[i]).length : 0;
-  const score = ready ? Math.round((100 * (theoryRight + tasksPassed)) / (ready.questions.length + ready.tasks.length)) : 0;
+  const ready = pool !== 'loading' && pool.length > 0 && valid(pool, saved.qs, 'questions') && valid(pool, saved.ts, 'tasks') ? pool : null;
+  const chapter = (slug: string) => ready!.find((c) => c.slug === slug)!.exam;
+  const questions: { slug: string; q: QuizQuestion }[] = ready ? saved.qs.map(([slug, i]) => ({ slug, q: chapter(slug).questions[i] })) : [];
+  const tasks: { slug: string; i: number; task: ExamTask }[] = ready ? saved.ts.map(([slug, i]) => ({ slug, i, task: chapter(slug).tasks[i] })) : [];
+  const answers = useMemo(() => Array.from({ length: questions.length }, (_, i) => saved.answers[i] ?? null), [saved.answers, questions.length]);
+  const theoryRight = saved.checked ? answers.filter((a, i) => a !== null && questions[i]?.q.options[a]?.correct).length : 0;
+  const tasksPassed = tasks.filter((_, i) => saved.tasks[i]).length;
+  const score = ready ? Math.round((100 * (theoryRight + tasksPassed)) / (questions.length + tasks.length)) : 0;
   useEffect(() => {
     if (ready && score === 100) markPassed(id);
   }, [ready, score, id]);
 
-  if (exam === 'loading') return <p className="loading">…</p>;
-  if (!exam || !info) {
+  const back = (
+    <a href={`#/${lang}`}>
+      <LangDot lang={lang} />
+      {LANG[lang].name}
+    </a>
+  );
+  if (!levelUnlocked(passedSet, lang, level)) return <Locked lang={lang} level={level} />;
+  if (pool === 'loading' || (pool.length && !ready)) return <p className="loading">…</p>;
+  if (!ready) {
     return (
       <div className="panel soon">
         <h1>{t('notFound')}</h1>
-        <a href={`#/${lang}`}>{LANG[lang].name}</a>
+        {back}
       </div>
     );
   }
 
   const passed = passedSet.has(id);
-
+  const next = LEVELS[LEVELS.indexOf(level) + 1];
   const pick = (qi: number, oi: number) => setSaved((s) => ({ ...s, answers: answers.map((a, i) => (i === qi ? oi : a)) }));
   const answered = answers.filter((a) => a !== null).length;
+  const chapterName = (slug: string) => `${String(topicNumber(slug)).padStart(2, '0')} · ${lessonInfo(lang, slug, locale)?.title ?? slug}`;
 
   return (
     <div className="lesson-wrap exam-wrap" style={{ '--accent': LANG[lang].color } as React.CSSProperties}>
       <article className="lesson exam" aria-labelledby="exam-title">
         <nav className="crumbs" aria-label="Breadcrumb">
-          <a href={`#/${lang}`}>
-            <LangDot lang={lang} />
-            {LANG[lang].name}
-          </a>
+          {back}
           <span aria-hidden="true">›</span>
-          <a href={`#/${lang}/${slug}`}>
-            {String(topicNumber(slug)).padStart(2, '0')} · {info.title}
-          </a>
-          <span aria-hidden="true">›</span>
-          <span>{t('exam')}</span>
+          <span>{title}</span>
         </nav>
-        <h1 id="exam-title">{t('examTitle', { title: info.title })}</h1>
-        <p className="lesson-sum">{t('examRules')}</p>
-        {exam.intro && <Markdown text={exam.intro} />}
-        <ExamStatus passed={passed || score === 100} score={score} a={theoryRight} b={exam.questions.length} c={tasksPassed} d={exam.tasks.length} />
+        <h1 id="exam-title">{title}</h1>
+        <p className="lesson-sum">{t('levelExamRules', { q: THEORY_COUNT, k: CODING_COUNT, n: topicsOf(level).length })}</p>
+        <ExamStatus passed={passed || score === 100} score={score} a={theoryRight} b={questions.length} c={tasksPassed} d={tasks.length} />
+        {(passed || score === 100) && next && (
+          <p className="exam-next">
+            <a className="btn" href={`#/${lang}/${topicsOf(next)[0].slug}`}>
+              {t('levelOpened', { level: t(next) })} →
+            </a>
+          </p>
+        )}
 
         <section className="exam-part" aria-labelledby="theory-h">
           <h2 id="theory-h">{t('examTheory')}</h2>
           <ol className="exam-questions">
-            {exam.questions.map((q, qi) => {
+            {questions.map(({ slug, q }, qi) => {
               const p = answers[qi];
               return (
-                <li key={qi}>
+                <li key={`${slug}-${qi}`}>
                   <fieldset>
                     <legend>
                       <span className="q-no">{qi + 1}.</span> <span dangerouslySetInnerHTML={{ __html: inlineMd(q.prompt) }} />
                     </legend>
+                    <p className="q-from muted small">{chapterName(slug)}</p>
                     {q.options.map((o, oi) => {
                       const chosen = p === oi;
                       const state = !saved.checked ? (chosen ? ' is-chosen' : '') : o.correct ? ' is-right' : chosen ? ' is-wrong' : ' is-dim';
@@ -113,7 +166,8 @@ export default function Exam({ lang, slug }: { lang: LangId; slug: string }) {
                     {saved.checked && (
                       <p className={`explain ${p !== null && q.options[p]?.correct ? 'ok' : 'no'}`}>
                         <strong>{p !== null && q.options[p]?.correct ? t('correct') : t('notQuite')}</strong>{' '}
-                        <span dangerouslySetInnerHTML={{ __html: inlineMd(q.explain) }} />
+                        <span dangerouslySetInnerHTML={{ __html: inlineMd(q.explain) }} />{' '}
+                        <a href={`#/${lang}/${slug}`}>{t('readChapter')}</a>
                       </p>
                     )}
                   </fieldset>
@@ -124,17 +178,19 @@ export default function Exam({ lang, slug }: { lang: LangId; slug: string }) {
           <p className="exam-actions">
             {saved.checked ? (
               <>
-                <strong>{t('score', { n: theoryRight, total: exam.questions.length })}</strong>
-                <button type="button" className="btn ghost" onClick={() => setSaved((s) => ({ ...s, checked: false, answers: [] }))}>
-                  {t('answerAgain')}
-                </button>
+                <strong>{t('score', { n: theoryRight, total: questions.length })}</strong>
+                {theoryRight < questions.length && (
+                  <button type="button" className="btn ghost" onClick={() => setSaved((s) => ({ ...s, checked: false, answers: [], qs: drawQuestions(ready) }))}>
+                    {t('newQuestions')}
+                  </button>
+                )}
               </>
             ) : (
               <>
-                <button type="button" className="btn" disabled={answered < exam.questions.length} onClick={() => setSaved((s) => ({ ...s, checked: true }))}>
+                <button type="button" className="btn" disabled={answered < questions.length} onClick={() => setSaved((s) => ({ ...s, checked: true }))}>
                   {t('checkAnswers')}
                 </button>
-                <span className="muted">{t('answerAllFirst', { n: answered, total: exam.questions.length })}</span>
+                <span className="muted">{t('answerAllFirst', { n: answered, total: questions.length })}</span>
               </>
             )}
           </p>
@@ -143,24 +199,47 @@ export default function Exam({ lang, slug }: { lang: LangId; slug: string }) {
         <section className="exam-part" aria-labelledby="coding-h">
           <h2 id="coding-h">{t('examCoding')}</h2>
           <p>{t('examCodingText')}</p>
-          {exam.tasks.map((task, i) => (
+          {tasks.map(({ slug, i: ti, task }, i) => (
             <Task
-              key={`${locale}-${i}`}
+              key={`${locale}-${slug}-${ti}`}
               lang={lang}
               task={task}
               n={i + 1}
-              storeKey={`exam:${id}:task${i}`}
+              from={chapterName(slug)}
+              storeKey={`exam:${id}:${slug}:${ti}`}
               passed={!!saved.tasks[i]}
-              onResult={(ok) => setSaved((s) => ({ ...s, tasks: exam.tasks.map((_, k) => (k === i ? ok : !!s.tasks[k])) }))}
+              onResult={(ok) => setSaved((s) => ({ ...s, tasks: tasks.map((_, k) => (k === i ? ok : !!s.tasks[k])) }))}
             />
           ))}
         </section>
 
-        <ExamStatus passed={passed || score === 100} score={score} a={theoryRight} b={exam.questions.length} c={tasksPassed} d={exam.tasks.length} />
+        <ExamStatus passed={passed || score === 100} score={score} a={theoryRight} b={questions.length} c={tasksPassed} d={tasks.length} />
         <p>
-          <a href={`#/${lang}/${slug}`}>← {t('backToLesson')}</a>
+          <a href={`#/${lang}`}>← {t('backToLang', { lang: LANG[lang].name })}</a>
         </p>
       </article>
+    </div>
+  );
+}
+
+/** Shown in place of a lesson or exam whose level is still closed. */
+export function Locked({ lang, level }: { lang: LangId; level: Level }) {
+  const before = LEVELS[LEVELS.indexOf(level) - 1];
+  return (
+    <div className="panel soon locked" style={{ '--accent': LANG[lang].color } as React.CSSProperties}>
+      <h1>
+        <span aria-hidden="true">🔒 </span>
+        {t('levelLocked', { level: t(level) })}
+      </h1>
+      <p>{t('levelLockedText', { before: t(before), level: t(level) })}</p>
+      <p className="exam-card-row">
+        <a className="btn" href={`#/${lang}/level/${before}`}>
+          {t('takeLevelExam', { level: t(before) })}
+        </a>
+        <a className="btn ghost" href={`#/${lang}`}>
+          {LANG[lang].name}
+        </a>
+      </p>
     </div>
   );
 }
@@ -174,7 +253,7 @@ function ExamStatus({ passed, score, a, b, c, d }: { passed: boolean; score: num
   );
 }
 
-function Task({ lang, task, n, storeKey, passed, onResult }: { lang: LangId; task: ExamTask; n: number; storeKey: string; passed: boolean; onResult: (ok: boolean) => void }) {
+function Task({ lang, task, n, from, storeKey, passed, onResult }: { lang: LangId; task: ExamTask; n: number; from: string; storeKey: string; passed: boolean; onResult: (ok: boolean) => void }) {
   const [code, setCode] = useState(() => load<string>(storeKey, task.starter));
   useEffect(() => save(storeKey, code), [storeKey, code]);
   const [running, setRunning] = useState<string | null>(null);
@@ -217,6 +296,7 @@ function Task({ lang, task, n, storeKey, passed, onResult }: { lang: LangId; tas
       <h3 id={`${storeKey}-h`}>
         <span className="task-no">{t('taskN', { n })}</span> {task.title} {passed && <span className="tick">✓</span>}
       </h3>
+      <p className="q-from muted small">{from}</p>
       <Markdown text={task.statement} />
       <Editor value={code} lang={lang} onChange={setCode} onRun={runTests} label={`${t('taskN', { n })}: ${task.title}`} lineNumbers />
       <p className="exam-actions">

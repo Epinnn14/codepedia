@@ -35,6 +35,64 @@ Program dipecah sehingga setiap bagian punya satu tugas:
 
 Karena daftar tugas tidak mencetak apa pun, kamu bisa memasang halaman web atau antarmuka lain di atasnya tanpa mengubahnya, dan kamu bisa mengujinya secara langsung (lihat latihan di bawah).
 
+## Cara kerja setiap bagian
+
+Program ini punya sembilan bagian yang sama di setiap bahasa. Untuk setiap bagian: apa yang dilakukannya dan bagaimana logikanya bekerja, lalu apa yang dibawa C++ ke bagian itu. Program lengkapnya ada di bagian bawah halaman ini, jadi kamu bisa membaca kodenya di samping penjelasannya.
+
+### 1. Menambah tugas: `TaskList::add(words)`
+
+Membaca kata-kata setelah `add` satu per satu dan memasukkan setiap kata ke salah satu dari tiga kelompok: kata yang diawali `#` dan masih ada isinya adalah tag (disimpan dalam huruf kecil), kata berupa `!` diikuti prioritas yang dikenal mengatur prioritas, dan kata lainnya menjadi bagian judul. Jika tidak ada kata judul, ia menolak dengan error alih-alih membuat tugas kosong. Jika ada, tugas mendapat id berikutnya, penghitungnya naik, dan tugas disimpan dengan id itu. Id tidak pernah dipakai ulang, bahkan setelah `remove`, jadi satu nomor selalu berarti tugas yang sama.
+
+**Di C++:** Exception dimatikan di sini, jadi `add` mengembalikan `std::variant<const Task *, Error>`: tugas baru atau error-nya. `std::ranges::find` mencari prioritasnya, dan `tasks_.emplace(...)` menyimpan tugasnya.
+
+### 2. Mencari tugas lewat id-nya: `TaskList::get(text)`
+
+Mengubah apa yang diketik pengguna setelah `done`, `undo`, atau `remove` menjadi sebuah tugas. Awalan `#` diperbolehkan (`done #3`), sisanya harus angka, dan id-nya harus ada. Semua kasus lain menjadi error yang sama, `no task …`, sehingga perintah yang memakainya tidak perlu mengulang pemeriksaan ini masing-masing.
+
+**Di C++:** `std::from_chars` mengubah angkanya tanpa exception dan melaporkan di mana ia berhenti; `nullptr` berarti "tidak ada tugas".
+
+### 3. Menampilkan tugas sebagai satu baris: `Task::line() const`
+
+Mengubah satu tugas menjadi baris yang dicetak `list` dan `find`, misalnya `  1 [ ] ! Buy rice and eggs  #home`. Id diberi lebar tiga karakter agar kolomnya sejajar, kotaknya `[x]` untuk tugas selesai dan `[ ]` jika belum, tandanya `!` untuk prioritas high, spasi untuk normal, dan `.` untuk low, lalu tag menyusul setelah dua spasi, masing-masing dengan `#` dipasang kembali.
+
+**Di C++:** `std::format("{:>3} {} {} {}", ...)` (C++20) menyusun barisnya; `const` menjanjikan method itu tidak mengubah tugasnya.
+
+### 4. Urutan tampilan: `TaskList::sorted() const`
+
+Mengembalikan tugas dengan kunci tiga bagian: yang belum selesai sebelum yang selesai, lalu high, normal, low, lalu berdasarkan id, yang juga urutan saat tugas ditambahkan. Setiap bagian baru menentukan jika semua bagian sebelumnya sama. `list`, `find`, dan `export` memakai urutan yang sama ini, jadi program tidak pernah menampilkan tugas yang sama dalam dua urutan berbeda.
+
+**Di C++:** `std::ranges::sort(all, {}, [](const Task *t) { return std::tuple(t->done, t->priority, t->id); })` mengurutkan dengan proyeksi: lambda membangun kuncinya, dan tuple dibandingkan item demi item.
+
+### 5. Mencari: `find in run()`
+
+Mengubah kata pencarian menjadi huruf kecil sekali saja, lalu menyimpan setiap tugas, sesuai urutan tampilan, yang judulnya (dalam huruf kecil) mengandung kata itu atau yang tag-nya sama persis dengan kata itu. Jadi `find rice` cocok dengan "Buy rice and eggs" dan `find home` cocok dengan tag `#home`, tetapi `find hom` tidak cocok dengan tag itu.
+
+**Di C++:** `std::erase_if` membuang tugas yang tidak cocok dari salinan daftar yang sudah diurutkan.
+
+### 6. Statistik: `TaskList::stats() const`
+
+Menghitung semua tugas dan yang sudah selesai, lalu membulatkan persentasenya menjadi bilangan bulat (setengah dibulatkan ke atas, jadi 1 dari 8 menjadi 13%). Setelah itu ia menghitung berapa kali setiap tag muncul dan menampilkan tag dari yang paling sering ke yang paling jarang, dengan urutan abjad jika jumlahnya sama, sehingga hasilnya selalu sama.
+
+**Di C++:** `std::ranges::count_if` menghitung tugas yang selesai, `std::map` menjaga nama tag tetap urut, dan `std::ranges::stable_sort` berdasarkan jumlah dengan `std::greater{}` menjaga urutan abjad saat jumlahnya sama.
+
+### 7. Ekspor sebagai JSON: `Task::json() and quote()`
+
+Menulis setiap tugas, sesuai urutan tampilan, sebagai satu baris JSON: objek dengan `id`, `title`, `priority`, `tags`, dan `done`. Tanda kutip dan backslash di dalam teks harus di-escape (`\"` dan `\\`), jika tidak, judul seperti `Say "hi"` akan mengakhiri string terlalu cepat dan merusak JSON-nya.
+
+**Di C++:** Pustaka standar tidak punya JSON, jadi `json()` menyusun teksnya dan `quote()` meng-escape-nya.
+
+### 8. Menjalankan satu perintah: `run(tasks, command, args)`
+
+Bagian pengarah. Ia melihat kata perintahnya, memeriksa apakah perintah yang butuh argumen sudah mendapatkannya (`usage: done <id>`), memanggil method yang sesuai, lalu mengubah hasilnya menjadi baris-baris untuk dicetak, termasuk pesan untuk hasil kosong seperti `(no tasks)`. Hanya bagian ini yang tahu nama-nama perintah, jadi menambah perintah cukup dengan mengubah bagian ini.
+
+**Di C++:** Ia mengembalikan `std::variant<Lines, Error>`, dan `std::get_if<Error>(&result)` memeriksa mana yang kembali tanpa melempar exception.
+
+### 9. Loop utama: `main()`
+
+Membaca satu baris, merapikannya, dan melewatinya jika kosong atau diawali `//`. Jika tidak, baris itu dicetak setelah `> ` agar output terbaca seperti transkrip, dipecah berdasarkan spasi menjadi perintah (dalam huruf kecil) dan argumennya, lalu dijalankan. Error tugas menjadi baris `error:` dan loop berlanjut ke baris berikutnya. Saat input habis, ia mencetak `bye`.
+
+**Di C++:** `std::getline(std::cin, raw)` membaca satu baris dan `std::istringstream` dengan `>>` memecahnya menjadi kata-kata.
+
 ## Tempat setiap pelajaran muncul
 
 | Di dalam kode | Pelajaran |

@@ -35,6 +35,64 @@ Program dipecah sehingga setiap bagian punya satu tugas:
 
 Karena daftar tugas tidak mencetak apa pun, kamu bisa memasang halaman web atau antarmuka lain di atasnya tanpa mengubahnya, dan kamu bisa mengujinya secara langsung (lihat latihan di bawah).
 
+## Cara kerja setiap bagian
+
+Program ini punya sembilan bagian yang sama di setiap bahasa. Untuk setiap bagian: apa yang dilakukannya dan bagaimana logikanya bekerja, lalu apa yang dibawa C# ke bagian itu. Program lengkapnya ada di bagian bawah halaman ini, jadi kamu bisa membaca kodenya di samping penjelasannya.
+
+### 1. Menambah tugas: `TaskList.Add(words)`
+
+Membaca kata-kata setelah `add` satu per satu dan memasukkan setiap kata ke salah satu dari tiga kelompok: kata yang diawali `#` dan masih ada isinya adalah tag (disimpan dalam huruf kecil), kata berupa `!` diikuti prioritas yang dikenal mengatur prioritas, dan kata lainnya menjadi bagian judul. Jika tidak ada kata judul, ia menolak dengan error alih-alih membuat tugas kosong. Jika ada, tugas mendapat id berikutnya, penghitungnya naik, dan tugas disimpan dengan id itu. Id tidak pernah dipakai ulang, bahkan setelah `remove`, jadi satu nomor selalu berarti tugas yang sama.
+
+**Di C#:** `w[1..]` adalah range yang melewati karakter pertama, `rest is "high" or "normal" or "low"` adalah sebuah pola, dan prioritasnya berupa `enum` yang urutan deklarasinya menjadi urutan pengurutan.
+
+### 2. Mencari tugas lewat id-nya: `TaskList.Get(text)`
+
+Mengubah apa yang diketik pengguna setelah `done`, `undo`, atau `remove` menjadi sebuah tugas. Awalan `#` diperbolehkan (`done #3`), sisanya harus angka, dan id-nya harus ada. Semua kasus lain menjadi error yang sama, `no task …`, sehingga perintah yang memakainya tidak perlu mengulang pemeriksaan ini masing-masing.
+
+**Di C#:** `digits.All(char.IsAsciiDigit) && int.TryParse(digits, out int id) && _tasks.TryGetValue(id, out var task)`: tiga pemeriksaan dalam satu kondisi, tanpa ada yang melempar exception.
+
+### 3. Menampilkan tugas sebagai satu baris: `TodoTask.Line()`
+
+Mengubah satu tugas menjadi baris yang dicetak `list` dan `find`, misalnya `  1 [ ] ! Buy rice and eggs  #home`. Id diberi lebar tiga karakter agar kolomnya sejajar, kotaknya `[x]` untuk tugas selesai dan `[ ]` jika belum, tandanya `!` untuk prioritas high, spasi untuk normal, dan `.` untuk low, lalu tag menyusul setelah dua spasi, masing-masing dengan `#` dipasang kembali.
+
+**Di C#:** String interpolasi dengan perataan, `{Id,3}`, dan ekspresi `switch` untuk tandanya. Class-nya bernama `TodoTask` agar tidak bentrok dengan `System.Threading.Tasks.Task` milik .NET.
+
+### 4. Urutan tampilan: `TaskList.Sorted()`
+
+Mengembalikan tugas dengan kunci tiga bagian: yang belum selesai sebelum yang selesai, lalu high, normal, low, lalu berdasarkan id, yang juga urutan saat tugas ditambahkan. Setiap bagian baru menentukan jika semua bagian sebelumnya sama. `list`, `find`, dan `export` memakai urutan yang sama ini, jadi program tidak pernah menampilkan tugas yang sama dalam dua urutan berbeda.
+
+**Di C#:** LINQ: `OrderBy(t => t.Done).ThenBy(t => t.Priority).ThenBy(t => t.Id)`.
+
+### 5. Mencari: `find in Commands.Run()`
+
+Mengubah kata pencarian menjadi huruf kecil sekali saja, lalu menyimpan setiap tugas, sesuai urutan tampilan, yang judulnya (dalam huruf kecil) mengandung kata itu atau yang tag-nya sama persis dengan kata itu. Jadi `find rice` cocok dengan "Buy rice and eggs" dan `find home` cocok dengan tag `#home`, tetapi `find hom` tidak cocok dengan tag itu.
+
+**Di C#:** `Where(t => t.Title.ToLowerInvariant().Contains(word) || t.HasTag(word))`.
+
+### 6. Statistik: `TaskList.Stats()`
+
+Menghitung semua tugas dan yang sudah selesai, lalu membulatkan persentasenya menjadi bilangan bulat (setengah dibulatkan ke atas, jadi 1 dari 8 menjadi 13%). Setelah itu ia menghitung berapa kali setiap tag muncul dan menampilkan tag dari yang paling sering ke yang paling jarang, dengan urutan abjad jika jumlahnya sama, sehingga hasilnya selalu sama.
+
+**Di C#:** `(100 * done + total / 2) / total` membulatkan dengan bilangan bulat, `SortedDictionary` dengan `StringComparer.Ordinal` menjaga tag dalam urutan tetap, dan `OrderByDescending` (pengurutan stabil) mengurutkannya berdasarkan jumlah.
+
+### 7. Ekspor sebagai JSON: `TodoTask.Json() and Text.Quote()`
+
+Menulis setiap tugas, sesuai urutan tampilan, sebagai satu baris JSON: objek dengan `id`, `title`, `priority`, `tags`, dan `done`. Tanda kutip dan backslash di dalam teks harus di-escape (`\"` dan `\\`), jika tidak, judul seperti `Say "hi"` akan mengakhiri string terlalu cepat dan merusak JSON-nya.
+
+**Di C#:** Raw string literal, `$$"""..."""`, membiarkan kurung kurawal JSON apa adanya sementara `{{Id}}` menyisipkan nilai.
+
+### 8. Menjalankan satu perintah: `Commands.Run(tasks, command, args)`
+
+Bagian pengarah. Ia melihat kata perintahnya, memeriksa apakah perintah yang butuh argumen sudah mendapatkannya (`usage: done <id>`), memanggil method yang sesuai, lalu mengubah hasilnya menjadi baris-baris untuk dicetak, termasuk pesan untuk hasil kosong seperti `(no tasks)`. Hanya bagian ini yang tahu nama-nama perintah, jadi menambah perintah cukup dengan mengubah bagian ini.
+
+**Di C#:** Pernyataan `switch` yang mengembalikan `IEnumerable<string>`, dengan collection expression seperti `["(no tasks)"]`.
+
+### 9. Loop utama: `top-level statements`
+
+Membaca satu baris, merapikannya, dan melewatinya jika kosong atau diawali `//`. Jika tidak, baris itu dicetak setelah `> ` agar output terbaca seperti transkrip, dipecah berdasarkan spasi menjadi perintah (dalam huruf kecil) dan argumennya, lalu dijalankan. Error tugas menjadi baris `error:` dan loop berlanjut ke baris berikutnya. Saat input habis, ia mencetak `bye`.
+
+**Di C#:** File dimulai dengan pernyataan biasa, bukan method `Main`. `Console.ReadLine()` mengembalikan `null` di akhir, dan `Split(..., StringSplitOptions.RemoveEmptyEntries)` membuang potongan kosong.
+
 ## Tempat setiap pelajaran muncul
 
 | Di dalam kode | Pelajaran |

@@ -35,6 +35,64 @@ Program dipecah sehingga setiap bagian punya satu tugas:
 
 Karena daftar tugas tidak mencetak apa pun, kamu bisa memasang halaman web atau antarmuka lain di atasnya tanpa mengubahnya, dan kamu bisa mengujinya secara langsung (lihat latihan di bawah).
 
+## Cara kerja setiap bagian
+
+Program ini punya sembilan bagian yang sama di setiap bahasa. Untuk setiap bagian: apa yang dilakukannya dan bagaimana logikanya bekerja, lalu apa yang dibawa C ke bagian itu. Program lengkapnya ada di bagian bawah halaman ini, jadi kamu bisa membaca kodenya di samping penjelasannya.
+
+### 1. Menambah tugas: `list_add(list, words, n, &added)`
+
+Membaca kata-kata setelah `add` satu per satu dan memasukkan setiap kata ke salah satu dari tiga kelompok: kata yang diawali `#` dan masih ada isinya adalah tag (disimpan dalam huruf kecil), kata berupa `!` diikuti prioritas yang dikenal mengatur prioritas, dan kata lainnya menjadi bagian judul. Jika tidak ada kata judul, ia menolak dengan error alih-alih membuat tugas kosong. Jika ada, tugas mendapat id berikutnya, penghitungnya naik, dan tugas disimpan dengan id itu. Id tidak pernah dipakai ulang, bahkan setelah `remove`, jadi satu nomor selalu berarti tugas yang sama.
+
+**Di C:** Semuanya berukuran tetap (`MAX_TASKS`, `MAX_TAGS`, `TEXT_SIZE`), jadi fungsi ini juga menolak saat daftarnya penuh. `snprintf` menambahkan kata judul tanpa menulis melewati buffer, `Task t = {.priority = 1}` dimulai dari nol, dan error dikembalikan sebagai pesan `const char *` atau `NULL`.
+
+### 2. Mencari tugas lewat id-nya: `list_index(list, text)`
+
+Mengubah apa yang diketik pengguna setelah `done`, `undo`, atau `remove` menjadi sebuah tugas. Awalan `#` diperbolehkan (`done #3`), sisanya harus angka, dan id-nya harus ada. Semua kasus lain menjadi error yang sama, `no task …`, sehingga perintah yang memakainya tidak perlu mengulang pemeriksaan ini masing-masing.
+
+**Di C:** `strtol(text, &end, 10)` mengubah angkanya dan `end` menunjukkan di mana ia berhenti, jadi `*end != '\0'` menangkap karakter tambahan. Setelah itu sebuah loop mencari di array; `-1` berarti "tidak ada tugas".
+
+### 3. Menampilkan tugas sebagai satu baris: `print_line(const Task *t)`
+
+Mengubah satu tugas menjadi baris yang dicetak `list` dan `find`, misalnya `  1 [ ] ! Buy rice and eggs  #home`. Id diberi lebar tiga karakter agar kolomnya sejajar, kotaknya `[x]` untuk tugas selesai dan `[ ]` jika belum, tandanya `!` untuk prioritas high, spasi untuk normal, dan `.` untuk low, lalu tag menyusul setelah dua spasi, masing-masing dengan `#` dipasang kembali.
+
+**Di C:** C tidak punya tipe string untuk disusun, jadi barisnya langsung dicetak dengan `printf("%3d %s %s %s", ...)` dan sebuah loop untuk tag-nya.
+
+### 4. Urutan tampilan: `list_sorted(list, out) and by_display_order`
+
+Mengembalikan tugas dengan kunci tiga bagian: yang belum selesai sebelum yang selesai, lalu high, normal, low, lalu berdasarkan id, yang juga urutan saat tugas ditambahkan. Setiap bagian baru menentukan jika semua bagian sebelumnya sama. `list`, `find`, dan `export` memakai urutan yang sama ini, jadi program tidak pernah menampilkan tugas yang sama dalam dua urutan berbeda.
+
+**Di C:** `qsort` mengurutkan array pointer dengan fungsi pembanding yang mengembalikan nilai negatif, nol, atau positif, memeriksa `done`, lalu indeks prioritas, lalu id.
+
+### 5. Mencari: `find in run()`
+
+Mengubah kata pencarian menjadi huruf kecil sekali saja, lalu menyimpan setiap tugas, sesuai urutan tampilan, yang judulnya (dalam huruf kecil) mengandung kata itu atau yang tag-nya sama persis dengan kata itu. Jadi `find rice` cocok dengan "Buy rice and eggs" dan `find home` cocok dengan tag `#home`, tetapi `find hom` tidak cocok dengan tag itu.
+
+**Di C:** Judulnya disalin dan diubah menjadi huruf kecil, lalu `strstr` mencari kata di dalamnya, dan `has_tag` membandingkan setiap tag dengan `strcmp`.
+
+### 6. Statistik: `stats in run()`
+
+Menghitung semua tugas dan yang sudah selesai, lalu membulatkan persentasenya menjadi bilangan bulat (setengah dibulatkan ke atas, jadi 1 dari 8 menjadi 13%). Setelah itu ia menghitung berapa kali setiap tag muncul dan menampilkan tag dari yang paling sering ke yang paling jarang, dengan urutan abjad jika jumlahnya sama, sehingga hasilnya selalu sama.
+
+**Di C:** `(100 * done + total / 2) / total` membulatkan dengan bilangan bulat. Karena pustaka standar tidak punya map, jumlah tag disimpan di array `{tag, count}` yang dicari secara linear, lalu diurutkan dengan `qsort` dan `by_count_then_name`.
+
+### 7. Ekspor sebagai JSON: `print_json and print_quoted`
+
+Menulis setiap tugas, sesuai urutan tampilan, sebagai satu baris JSON: objek dengan `id`, `title`, `priority`, `tags`, dan `done`. Tanda kutip dan backslash di dalam teks harus di-escape (`\"` dan `\\`), jika tidak, judul seperti `Say "hi"` akan mengakhiri string terlalu cepat dan merusak JSON-nya.
+
+**Di C:** JSON dicetak bagian demi bagian; `print_quoted` menelusuri karakternya dan mencetak `\` sebelum setiap `"` atau `\`.
+
+### 8. Menjalankan satu perintah: `run(list, command, args, n, buf, size)`
+
+Bagian pengarah. Ia melihat kata perintahnya, memeriksa apakah perintah yang butuh argumen sudah mendapatkannya (`usage: done <id>`), memanggil method yang sesuai, lalu mengubah hasilnya menjadi baris-baris untuk dicetak, termasuk pesan untuk hasil kosong seperti `(no tasks)`. Hanya bagian ini yang tahu nama-nama perintah, jadi menambah perintah cukup dengan mengubah bagian ini.
+
+**Di C:** Rangkaian pemeriksaan `strcmp`, karena C tidak bisa melakukan `switch` pada string. `remove` menutup celah di array dengan `memmove`.
+
+### 9. Loop utama: `main(void)`
+
+Membaca satu baris, merapikannya, dan melewatinya jika kosong atau diawali `//`. Jika tidak, baris itu dicetak setelah `> ` agar output terbaca seperti transkrip, dipecah berdasarkan spasi menjadi perintah (dalam huruf kecil) dan argumennya, lalu dijalankan. Error tugas menjadi baris `error:` dan loop berlanjut ke baris berikutnya. Saat input habis, ia mencetak `bye`.
+
+**Di C:** `fgets` membaca ke dalam buffer berukuran tetap, `line[strcspn(line, "\r\n")] = '\0'` memotong akhir barisnya, dan `strtok` memecah kata-katanya di tempat.
+
 ## Tempat setiap pelajaran muncul
 
 | Di dalam kode | Pelajaran |

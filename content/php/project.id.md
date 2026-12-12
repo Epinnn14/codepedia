@@ -35,6 +35,64 @@ Program dipecah sehingga setiap bagian punya satu tugas:
 
 Karena daftar tugas tidak mencetak apa pun, kamu bisa memasang halaman web atau antarmuka lain di atasnya tanpa mengubahnya, dan kamu bisa mengujinya secara langsung (lihat latihan di bawah).
 
+## Cara kerja setiap bagian
+
+Program ini punya sembilan bagian yang sama di setiap bahasa. Untuk setiap bagian: apa yang dilakukannya dan bagaimana logikanya bekerja, lalu apa yang dibawa PHP ke bagian itu. Program lengkapnya ada di bagian bawah halaman ini, jadi kamu bisa membaca kodenya di samping penjelasannya.
+
+### 1. Menambah tugas: `TaskList::add(array $words)`
+
+Membaca kata-kata setelah `add` satu per satu dan memasukkan setiap kata ke salah satu dari tiga kelompok: kata yang diawali `#` dan masih ada isinya adalah tag (disimpan dalam huruf kecil), kata berupa `!` diikuti prioritas yang dikenal mengatur prioritas, dan kata lainnya menjadi bagian judul. Jika tidak ada kata judul, ia menolak dengan error alih-alih membuat tugas kosong. Jika ada, tugas mendapat id berikutnya, penghitungnya naik, dan tugas disimpan dengan id itu. Id tidak pernah dipakai ulang, bahkan setelah `remove`, jadi satu nomor selalu berarti tugas yang sama.
+
+**Di PHP:** `Priority::tryFrom($rest)` mengubah string menjadi backed enum atau `null`, `$tags[] = ...` menambahkan item, dan `new Task(...)` memakai constructor property promotion dengan field `readonly`.
+
+### 2. Mencari tugas lewat id-nya: `TaskList::get(string $text)`
+
+Mengubah apa yang diketik pengguna setelah `done`, `undo`, atau `remove` menjadi sebuah tugas. Awalan `#` diperbolehkan (`done #3`), sisanya harus angka, dan id-nya harus ada. Semua kasus lain menjadi error yang sama, `no task …`, sehingga perintah yang memakainya tidak perlu mengulang pemeriksaan ini masing-masing.
+
+**Di PHP:** `ctype_digit($digits)` hanya menerima angka (jadi `"1.5"` dan `""` gagal) dan `isset($this->tasks[(int) $digits])` memeriksa apakah id-nya ada.
+
+### 3. Menampilkan tugas sebagai satu baris: `Task::line()`
+
+Mengubah satu tugas menjadi baris yang dicetak `list` dan `find`, misalnya `  1 [ ] ! Buy rice and eggs  #home`. Id diberi lebar tiga karakter agar kolomnya sejajar, kotaknya `[x]` untuk tugas selesai dan `[ ]` jika belum, tandanya `!` untuk prioritas high, spasi untuk normal, dan `.` untuk low, lalu tag menyusul setelah dua spasi, masing-masing dengan `#` dipasang kembali.
+
+**Di PHP:** `sprintf("%3d %s %s %s", ...)` menyusun barisnya; tandanya berasal dari method `mark()` milik enum itu sendiri.
+
+### 4. Urutan tampilan: `TaskList::sorted()`
+
+Mengembalikan tugas dengan kunci tiga bagian: yang belum selesai sebelum yang selesai, lalu high, normal, low, lalu berdasarkan id, yang juga urutan saat tugas ditambahkan. Setiap bagian baru menentukan jika semua bagian sebelumnya sama. `list`, `find`, dan `export` memakai urutan yang sama ini, jadi program tidak pernah menampilkan tugas yang sama dalam dua urutan berbeda.
+
+**Di PHP:** `usort` dengan operator spaceship pada array: `[$a->done, $a->priority->rank(), $a->id] <=> [...]` membandingkan item demi item.
+
+### 5. Mencari: `find in run()`
+
+Mengubah kata pencarian menjadi huruf kecil sekali saja, lalu menyimpan setiap tugas, sesuai urutan tampilan, yang judulnya (dalam huruf kecil) mengandung kata itu atau yang tag-nya sama persis dengan kata itu. Jadi `find rice` cocok dengan "Buy rice and eggs" dan `find home` cocok dengan tag `#home`, tetapi `find hom` tidak cocok dengan tag itu.
+
+**Di PHP:** `array_filter` dengan `str_contains(strtolower($t->title), $word) || $t->hasTag($word)`, lalu `array_values` untuk menomori ulang key-nya.
+
+### 6. Statistik: `TaskList::stats()`
+
+Menghitung semua tugas dan yang sudah selesai, lalu membulatkan persentasenya menjadi bilangan bulat (setengah dibulatkan ke atas, jadi 1 dari 8 menjadi 13%). Setelah itu ia menghitung berapa kali setiap tag muncul dan menampilkan tag dari yang paling sering ke yang paling jarang, dengan urutan abjad jika jumlahnya sama, sehingga hasilnya selalu sama.
+
+**Di PHP:** `intdiv(100 * $done + intdiv($total, 2), $total)` membulatkan dengan bilangan bulat, dan `uksort` dengan `[$counts[$b], $a] <=> [$counts[$a], $b]` mengurutkan berdasarkan jumlah menurun, lalu nama menaik.
+
+### 7. Ekspor sebagai JSON: `Task::json()`
+
+Menulis setiap tugas, sesuai urutan tampilan, sebagai satu baris JSON: objek dengan `id`, `title`, `priority`, `tags`, dan `done`. Tanda kutip dan backslash di dalam teks harus di-escape (`\"` dan `\\`), jika tidak, judul seperti `Say "hi"` akan mengakhiri string terlalu cepat dan merusak JSON-nya.
+
+**Di PHP:** `json_encode([...], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)` menulis array sebagai JSON dan meng-escape teksnya.
+
+### 8. Menjalankan satu perintah: `run(TaskList $tasks, string $command, array $args)`
+
+Bagian pengarah. Ia melihat kata perintahnya, memeriksa apakah perintah yang butuh argumen sudah mendapatkannya (`usage: done <id>`), memanggil method yang sesuai, lalu mengubah hasilnya menjadi baris-baris untuk dicetak, termasuk pesan untuk hasil kosong seperti `(no tasks)`. Hanya bagian ini yang tahu nama-nama perintah, jadi menambah perintah cukup dengan mengubah bagian ini.
+
+**Di PHP:** `switch` pada perintahnya; `$first = $args[0] ?? null` memberi `null` saat tidak ada argumen.
+
+### 9. Loop utama: `the loop at the bottom`
+
+Membaca satu baris, merapikannya, dan melewatinya jika kosong atau diawali `//`. Jika tidak, baris itu dicetak setelah `> ` agar output terbaca seperti transkrip, dipecah berdasarkan spasi menjadi perintah (dalam huruf kecil) dan argumennya, lalu dijalankan. Error tugas menjadi baris `error:` dan loop berlanjut ke baris berikutnya. Saat input habis, ia mencetak `bye`.
+
+**Di PHP:** `fgets(STDIN)` mengembalikan `false` di akhir, `preg_split('/\s+/', $line)` memecah berdasarkan spasi, dan `declare(strict_types=1)` di bagian atas mencegah PHP diam-diam mengubah tipe argumen.
+
 ## Tempat setiap pelajaran muncul
 
 | Di dalam kode | Pelajaran |

@@ -33,6 +33,64 @@ The program is split so that each part has one job:
 
 Keeping printing out of the task list means you could put a web page or a different interface on top of it without changing it, and you could test it directly (see the exercises below).
 
+## How each part works
+
+The program has the same nine parts in every language. For each part: what it does and how its logic works, then what JavaScript brings to it. The whole program is at the bottom of this page, so you can read the code next to the explanation.
+
+### 1. Adding a task: `TaskList#add(words)`
+
+Reads the words after `add` one at a time and puts each in one of three piles: a word that starts with `#` and has more after it is a tag (stored in lowercase), a word that is `!` followed by a known priority sets the priority, and every other word belongs to the title. If no title words are left it refuses with an error instead of creating an empty task. Otherwise the task gets the next id, the counter goes up, and the task is stored under its id. Ids are never reused, even after `remove`, so a number always means the same task.
+
+**In JavaScript:** `w.slice(1) in PRIORITIES` checks for a known priority, `this.#nextId++` hands out the id and moves the counter in one step, and `#tasks` is a private `Map`.
+
+### 2. Finding a task by its id: `TaskList#get(text)`
+
+Turns what the user typed after `done`, `undo` or `remove` into a task. A leading `#` is allowed (`done #3`), the rest must be digits, and the id must exist. Every other case becomes the same error, `no task …`, so the commands that use it do not each repeat these checks.
+
+**In JavaScript:** `Number(text.replace(/^#/, ""))` turns bad input into `NaN`, which is never a key in the map, so a single `if (!task)` covers both a bad number and a missing id.
+
+### 3. Showing a task as a row: `Task#line()`
+
+Turns one task into the row that `list` and `find` print, such as `  1 [ ] ! Buy rice and eggs  #home`. The id is padded to three characters so the columns line up, the box is `[x]` for a finished task and `[ ]` otherwise, the mark is `!` for high, a space for normal and `.` for low priority, and the tags follow after two spaces, each with its `#` put back.
+
+**In JavaScript:** A template literal builds the row and `String(this.id).padStart(3)` pads the id; `MARKS[this.priority]` looks up the mark.
+
+### 4. The display order: `TaskList#sorted()`
+
+Returns the tasks with a three-part key: unfinished before finished, then high, normal, low, then by id, which is also the order in which they were added. Each part only decides when all the parts before it are equal. `list`, `find` and `export` all use this one order, so the program never shows the same tasks in two different orders.
+
+**In JavaScript:** The compare function chains the three parts with `||`: `Number(a.done) - Number(b.done) || ...`, because a difference of 0 is falsy and moves on to the next part.
+
+### 5. Searching: `TaskList#find(word)`
+
+Lowercases the search word once, then keeps every task, in display order, whose lowercased title contains the word or whose tags include it exactly. So `find rice` matches "Buy rice and eggs" and `find home` matches the tag `#home`, but `find hom` does not match the tag.
+
+**In JavaScript:** `filter` with `includes` twice: on the lowercased title string and on the tags array.
+
+### 6. Statistics: `TaskList#stats()`
+
+Counts all tasks and the finished ones and rounds the percentage to a whole number (half rounds up, so 1 of 8 is 13%). Then it counts how often each tag appears and lists the tags from most to least used, with ties in alphabetical order, so the output is the same every time.
+
+**In JavaScript:** `Math.round` rounds the percentage. The tag counts are a `Map`, spread into an array and sorted with `m - n || a.localeCompare(b)`.
+
+### 7. Exporting as JSON: `export in run()`
+
+Writes each task, in display order, as one line of JSON: an object with `id`, `title`, `priority`, `tags` and `done`. Quotes and backslashes inside the text must be escaped (`\"` and `\\`), otherwise a title such as `Say "hi"` would end the string early and break the JSON.
+
+**In JavaScript:** `JSON.stringify(t)` writes the task's fields in the order the constructor set them and escapes the text itself.
+
+### 8. Carrying out one command: `run(tasks, command, args)`
+
+The dispatcher. It looks at the command word, checks that commands which need an argument got one (`usage: done <id>`), calls the matching method and turns the result into the lines to print, including the messages for an empty result such as `(no tasks)`. It is the only part that knows the command names, so adding a command means changing only this part.
+
+**In JavaScript:** A `switch` with a block per case; `const [first] = args` takes the first argument or `undefined`.
+
+### 9. The main loop: `main()`
+
+Reads a line, trims it, and skips it if it is empty or starts with `//`. Otherwise it prints the line after `> ` so the output reads like a transcript, splits it on whitespace into the command (lowercased) and its arguments, and runs it. A task error becomes an `error:` line and the loop goes on with the next line. When the input ends it prints `bye`.
+
+**In JavaScript:** `prompt()` returns one line, or `null` at the end of the input. `const [command, ...args] = line.split(/\s+/)` splits off the command, and the `catch` checks `instanceof TaskError` so real bugs are still thrown.
+
 ## Where each lesson appears
 
 | In the code | Lesson |

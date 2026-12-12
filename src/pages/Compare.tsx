@@ -1,5 +1,7 @@
+import { useEffect } from 'react';
 import LangDot from '../components/LangDot';
-import { CONCEPTS, referenceOf, TOPICS } from '../content';
+import { inlineMd } from '../components/Markdown';
+import { CONCEPTS, DIFFERENCES, referenceOf, TOPICS } from '../content';
 import { highlight } from '../highlight';
 import { t, useLocale } from '../i18n';
 import { LANGS } from '../langs';
@@ -7,10 +9,14 @@ import { ideLink } from '../share';
 
 export default function Compare({ concept }: { concept?: string }) {
   const locale = useLocale();
-  // a concept id (#/compare/map), or a topic slug that opens the topic's first concept (#/compare/loops)
+  // a concept id (#/difference/map), or a topic slug that opens the topic's first concept (#/difference/loops)
   const c = CONCEPTS.find((x) => x.id === concept) ?? CONCEPTS.find((x) => x.topic === concept) ?? CONCEPTS[0];
   const have = LANGS.filter((l) => referenceOf(l.id)[c.id]);
   const missing = LANGS.filter((l) => !referenceOf(l.id)[c.id]);
+  const diff = DIFFERENCES[c.id];
+  useEffect(() => {
+    document.title = `${c.title[locale]} · ${t('difference')} · codepedia`;
+  }, [c, locale]);
   return (
     <div className="compare">
       <header className="page-head">
@@ -18,7 +24,7 @@ export default function Compare({ concept }: { concept?: string }) {
         <p>{t('compareText')}</p>
       </header>
       <div className="compare-body">
-        <nav className="concepts" aria-label={t('compare')}>
+        <nav className="concepts" aria-label={t('difference')}>
           {TOPICS.map((tp) => {
             const list = CONCEPTS.filter((x) => x.topic === tp.slug);
             if (!list.length) return null;
@@ -28,7 +34,7 @@ export default function Compare({ concept }: { concept?: string }) {
                 <ul>
                   {list.map((x) => (
                     <li key={x.id}>
-                      <a href={`#/compare/${x.id}`} aria-current={x.id === c.id ? 'true' : undefined}>
+                      <a href={`#/difference/${x.id}`} aria-current={x.id === c.id ? 'true' : undefined}>
                         {x.title[locale]}
                       </a>
                     </li>
@@ -40,6 +46,49 @@ export default function Compare({ concept }: { concept?: string }) {
         </nav>
         <section className="compare-grid" aria-labelledby="cmp-h">
           <h2 id="cmp-h">{c.title[locale]}</h2>
+          {diff && (
+            <>
+              <div className="diff-intro">
+                <section className="diff-note" aria-labelledby="diff-note-h">
+                  <h3 id="diff-note-h">{t('keyDifferences')}</h3>
+                  <p dangerouslySetInnerHTML={{ __html: inlineMd(diff.note[locale]) }} />
+                </section>
+                <aside className="diff-fact" aria-labelledby="diff-fact-h">
+                  <h3 id="diff-fact-h">{t('funFact')}</h3>
+                  <p dangerouslySetInnerHTML={{ __html: inlineMd(diff.fact[locale]) }} />
+                </aside>
+              </div>
+              <div className="diff-table-wrap">
+                <table className="diff-table">
+                  <caption>{t('atAGlance', { what: diff.label[locale] })}</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">{t('language')}</th>
+                      <th scope="col">{diff.label[locale]}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {LANGS.map((l) => (
+                      <tr key={l.id} style={{ '--accent': l.color } as React.CSSProperties}>
+                        <th scope="row">
+                          <LangDot lang={l.id} />
+                          {l.name}
+                        </th>
+                        <td>
+                          {typeof diff.table[l.id] === 'string' ? (
+                            <code dangerouslySetInnerHTML={{ __html: highlight(diff.table[l.id] as string, l.id) }} />
+                          ) : (
+                            <span className="muted">{(diff.table[l.id] as { en: string; id: string })[locale]}</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <h3 className="diff-full">{t('fullExamples')}</h3>
+            </>
+          )}
           <div className="cards">
             {have.map((l) => {
               const code = referenceOf(l.id)[c.id];

@@ -1,4 +1,5 @@
-import { lessonInfo, projectOf, TOPICS } from '../content';
+import { LEVELS, levelKey, levelUnlocked, lessonInfo, projectOf, TOPICS } from '../content';
+import { CODING_COUNT, THEORY_COUNT } from './Exam';
 import { t, useLocale } from '../i18n';
 import { LANG, type LangId } from '../langs';
 import { usePassed, useRead } from '../store';
@@ -22,7 +23,7 @@ export default function LangPage({ lang }: { lang: LangId }) {
             {t('tryInIde', { lang: l.name })}
           </a>
           {available.length > 0 && (
-            <a className="btn ghost" href={`#/reference?langs=${lang}`}>
+            <a className="btn ghost" href={`#/reference/${lang}`}>
               {t('reference')}
             </a>
           )}
@@ -51,9 +52,17 @@ export default function LangPage({ lang }: { lang: LangId }) {
         </div>
       )}
       <div className="levels toc-levels">
-        {(['beginner', 'intermediate', 'advanced'] as const).map((lv) => (
-          <section key={lv} className="level-col" aria-labelledby={`lv-${lv}`}>
-            <h2 id={`lv-${lv}`}>{t(lv)}</h2>
+        {LEVELS.map((lv, li) => {
+          const open = levelUnlocked(passed, lang, lv);
+          const levelPassed = passed.has(levelKey(lang, lv));
+          return (
+          <section key={lv} className={`level-col ${open ? '' : 'is-locked'}`} aria-labelledby={`lv-${lv}`}>
+            <h2 id={`lv-${lv}`}>
+              {!open && <span aria-hidden="true">🔒 </span>}
+              {t(lv)}
+              {levelPassed && <span className="tick"> ✓</span>}
+            </h2>
+            {!open && <p className="muted small">{t('levelLockedShort', { before: t(LEVELS[li - 1]) })}</p>}
             <ol className="topic-list">
               {TOPICS.map((x, i) => ({ x, i }))
                 .filter(({ x }) => x.level === lv)
@@ -63,25 +72,40 @@ export default function LangPage({ lang }: { lang: LangId }) {
                   return (
                     <li key={x.slug} className={info ? '' : 'is-missing'}>
                       <span className="num">{String(i + 1).padStart(2, '0')}</span>
-                      {info ? (
+                      {info && open ? (
                         <a href={`#/${lang}/${x.slug}`}>
                           <span className="tl-title">{info.title}</span>
                           <span className="tl-sum">{info.summary}</span>
                           <span className="tl-meta">
                             {info.minutes} {t('minutes')} · {info.runnable} {t('examples')}
                             {isRead && <span className="tick"> · {t('done')}</span>}
-                            {passed.has(`${lang}/${x.slug}`) && <span className="tick"> · ✓ {t('examPassedShort')}</span>}
                           </span>
                         </a>
                       ) : (
-                        <span className="tl-title">{x.title[locale]}</span>
+                        <span className="tl-title">{info?.title ?? x.title[locale]}</span>
                       )}
                     </li>
                   );
                 })}
             </ol>
+            {available.length > 0 && (
+              <div className={`level-exam ${levelPassed ? 'is-passed' : ''}`}>
+                <p>
+                  <strong>{t('levelExamTitle', { level: t(lv) })}</strong>
+                  <span className="muted small"> · {t('levelExamCard', { q: THEORY_COUNT, k: CODING_COUNT })}</span>
+                </p>
+                {open ? (
+                  <a className={`btn small ${levelPassed ? 'ghost' : ''}`} href={`#/${lang}/level/${lv}`}>
+                    {levelPassed ? `✓ ${t('examPassed')}` : t('takeLevelExam', { level: t(lv) })}
+                  </a>
+                ) : (
+                  <span className="muted small">🔒 {t('locked')}</span>
+                )}
+              </div>
+            )}
           </section>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

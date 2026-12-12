@@ -33,6 +33,64 @@ The program is split so that each part has one job:
 
 Keeping printing out of the task list means you could put a web page or a different interface on top of it without changing it, and you could test it directly (see the exercises below).
 
+## How each part works
+
+The program has the same nine parts in every language. For each part: what it does and how its logic works, then what C# brings to it. The whole program is at the bottom of this page, so you can read the code next to the explanation.
+
+### 1. Adding a task: `TaskList.Add(words)`
+
+Reads the words after `add` one at a time and puts each in one of three piles: a word that starts with `#` and has more after it is a tag (stored in lowercase), a word that is `!` followed by a known priority sets the priority, and every other word belongs to the title. If no title words are left it refuses with an error instead of creating an empty task. Otherwise the task gets the next id, the counter goes up, and the task is stored under its id. Ids are never reused, even after `remove`, so a number always means the same task.
+
+**In C#:** `w[1..]` is a range that skips the first character, `rest is "high" or "normal" or "low"` is a pattern, and the priority is an `enum` whose declaration order is the sort order.
+
+### 2. Finding a task by its id: `TaskList.Get(text)`
+
+Turns what the user typed after `done`, `undo` or `remove` into a task. A leading `#` is allowed (`done #3`), the rest must be digits, and the id must exist. Every other case becomes the same error, `no task …`, so the commands that use it do not each repeat these checks.
+
+**In C#:** `digits.All(char.IsAsciiDigit) && int.TryParse(digits, out int id) && _tasks.TryGetValue(id, out var task)`: three checks in one condition, none of which throws.
+
+### 3. Showing a task as a row: `TodoTask.Line()`
+
+Turns one task into the row that `list` and `find` print, such as `  1 [ ] ! Buy rice and eggs  #home`. The id is padded to three characters so the columns line up, the box is `[x]` for a finished task and `[ ]` otherwise, the mark is `!` for high, a space for normal and `.` for low priority, and the tags follow after two spaces, each with its `#` put back.
+
+**In C#:** An interpolated string with alignment, `{Id,3}`, and a `switch` expression for the mark. The class is called `TodoTask` so it does not clash with .NET's own `System.Threading.Tasks.Task`.
+
+### 4. The display order: `TaskList.Sorted()`
+
+Returns the tasks with a three-part key: unfinished before finished, then high, normal, low, then by id, which is also the order in which they were added. Each part only decides when all the parts before it are equal. `list`, `find` and `export` all use this one order, so the program never shows the same tasks in two different orders.
+
+**In C#:** LINQ: `OrderBy(t => t.Done).ThenBy(t => t.Priority).ThenBy(t => t.Id)`.
+
+### 5. Searching: `find in Commands.Run()`
+
+Lowercases the search word once, then keeps every task, in display order, whose lowercased title contains the word or whose tags include it exactly. So `find rice` matches "Buy rice and eggs" and `find home` matches the tag `#home`, but `find hom` does not match the tag.
+
+**In C#:** `Where(t => t.Title.ToLowerInvariant().Contains(word) || t.HasTag(word))`.
+
+### 6. Statistics: `TaskList.Stats()`
+
+Counts all tasks and the finished ones and rounds the percentage to a whole number (half rounds up, so 1 of 8 is 13%). Then it counts how often each tag appears and lists the tags from most to least used, with ties in alphabetical order, so the output is the same every time.
+
+**In C#:** `(100 * done + total / 2) / total` rounds with whole numbers, a `SortedDictionary` with `StringComparer.Ordinal` keeps tags in a fixed order, and `OrderByDescending` (a stable sort) orders them by count.
+
+### 7. Exporting as JSON: `TodoTask.Json() and Text.Quote()`
+
+Writes each task, in display order, as one line of JSON: an object with `id`, `title`, `priority`, `tags` and `done`. Quotes and backslashes inside the text must be escaped (`\"` and `\\`), otherwise a title such as `Say "hi"` would end the string early and break the JSON.
+
+**In C#:** A raw string literal, `$$"""..."""`, lets the JSON braces stay as they are while `{{Id}}` inserts values.
+
+### 8. Carrying out one command: `Commands.Run(tasks, command, args)`
+
+The dispatcher. It looks at the command word, checks that commands which need an argument got one (`usage: done <id>`), calls the matching method and turns the result into the lines to print, including the messages for an empty result such as `(no tasks)`. It is the only part that knows the command names, so adding a command means changing only this part.
+
+**In C#:** A `switch` statement returning `IEnumerable<string>`, with collection expressions such as `["(no tasks)"]`.
+
+### 9. The main loop: `top-level statements`
+
+Reads a line, trims it, and skips it if it is empty or starts with `//`. Otherwise it prints the line after `> ` so the output reads like a transcript, splits it on whitespace into the command (lowercased) and its arguments, and runs it. A task error becomes an `error:` line and the loop goes on with the next line. When the input ends it prints `bye`.
+
+**In C#:** The file starts with plain statements instead of a `Main` method. `Console.ReadLine()` returns `null` at the end, and `Split(..., StringSplitOptions.RemoveEmptyEntries)` drops empty pieces.
+
 ## Where each lesson appears
 
 | In the code | Lesson |

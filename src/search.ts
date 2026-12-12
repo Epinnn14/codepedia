@@ -46,7 +46,7 @@ export function search(query: string, locale: Locale): Hit[] {
   }
   for (const c of CONCEPTS) {
     const title = norm(`${c.title.en} ${c.title.id}`);
-    if (words.every((w) => title.includes(w))) hits.push({ href: `#/compare/${c.id}`, title: c.title[locale], sub: locale === 'id' ? 'Bandingkan di semua bahasa' : 'Compare across languages', score: 4 });
+    if (words.every((w) => title.includes(w))) hits.push({ href: `#/difference/${c.id}`, title: c.title[locale], sub: locale === 'id' ? 'Perbedaan di semua bahasa' : 'Difference across languages', score: 4 });
   }
   return hits.sort((a, b) => b.score - a.score).slice(0, 30);
 }

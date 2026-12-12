@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-/** Hash routes: #/, #/python, #/python/loops, #/compare/map (a concept) or #/compare/loops (a topic), #/reference, #/project/python, #/ide?lang=go */
+/** Hash routes: #/, #/python, #/python/loops, #/difference/map (a concept) or #/difference/loops (a topic; #/compare/... still works), #/reference/python or #/reference?langs=go,rust, #/project/python, #/ide?lang=go */
 export interface Route {
   parts: string[];
   query: URLSearchParams;

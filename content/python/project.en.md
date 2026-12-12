@@ -33,6 +33,64 @@ The program is split so that each part has one job:
 
 Keeping printing out of `TaskList` means you could put a web page or a different interface on top of it without changing it, and you could test it directly (see the exercise below).
 
+## How each part works
+
+The program has the same nine parts in every language. For each part: what it does and how its logic works, then what Python brings to it. The whole program is at the bottom of this page, so you can read the code next to the explanation.
+
+### 1. Adding a task: `TaskList.add(words)`
+
+Reads the words after `add` one at a time and puts each in one of three piles: a word that starts with `#` and has more after it is a tag (stored in lowercase), a word that is `!` followed by a known priority sets the priority, and every other word belongs to the title. If no title words are left it refuses with an error instead of creating an empty task. Otherwise the task gets the next id, the counter goes up, and the task is stored under its id. Ids are never reused, even after `remove`, so a number always means the same task.
+
+**In Python:** The three piles are made in one line (`title, tags, priority = [], [], "normal"`), `w[1:]` slices off the first character, and `raise TaskError(...)` stops with the message.
+
+### 2. Finding a task by its id: `TaskList.get(text)`
+
+Turns what the user typed after `done`, `undo` or `remove` into a task. A leading `#` is allowed (`done #3`), the rest must be digits, and the id must exist. Every other case becomes the same error, `no task …`, so the commands that use it do not each repeat these checks.
+
+**In Python:** `int(text.lstrip("#"))` converts the text. A bad number (`ValueError`) and a missing id (`KeyError`) are caught by one `except`, and `raise ... from None` keeps the original error out of the message.
+
+### 3. Showing a task as a row: `Task.line()`
+
+Turns one task into the row that `list` and `find` print, such as `  1 [ ] ! Buy rice and eggs  #home`. The id is padded to three characters so the columns line up, the box is `[x]` for a finished task and `[ ]` otherwise, the mark is `!` for high, a space for normal and `.` for low priority, and the tags follow after two spaces, each with its `#` put back.
+
+**In Python:** An f-string does the layout: `{self.id:>3}` right-aligns the id in three characters, and a small dict maps each priority to its mark.
+
+### 4. The display order: `TaskList.sorted()`
+
+Returns the tasks with a three-part key: unfinished before finished, then high, normal, low, then by id, which is also the order in which they were added. Each part only decides when all the parts before it are equal. `list`, `find` and `export` all use this one order, so the program never shows the same tasks in two different orders.
+
+**In Python:** `sorted(..., key=lambda t: (t.done, PRIORITIES[t.priority], t.id))`: tuples compare item by item, and `False` sorts before `True`.
+
+### 5. Searching: `TaskList.find(word)`
+
+Lowercases the search word once, then keeps every task, in display order, whose lowercased title contains the word or whose tags include it exactly. So `find rice` matches "Buy rice and eggs" and `find home` matches the tag `#home`, but `find hom` does not match the tag.
+
+**In Python:** One list comprehension, with `in` doing both checks: text inside the title and membership in the tags list.
+
+### 6. Statistics: `TaskList.stats()`
+
+Counts all tasks and the finished ones and rounds the percentage to a whole number (half rounds up, so 1 of 8 is 13%). Then it counts how often each tag appears and lists the tags from most to least used, with ties in alphabetical order, so the output is the same every time.
+
+**In Python:** `sum(t.done for t in ...)` counts the finished tasks because `True` counts as 1, and `round()` rounds the percentage. The tag counts live in a dict (`tags.get(tag, 0) + 1`) sorted by the key `(-count, name)`.
+
+### 7. Exporting as JSON: `export in run()`
+
+Writes each task, in display order, as one line of JSON: an object with `id`, `title`, `priority`, `tags` and `done`. Quotes and backslashes inside the text must be escaped (`\"` and `\\`), otherwise a title such as `Say "hi"` would end the string early and break the JSON.
+
+**In Python:** `json.dumps(asdict(t))` turns the dataclass into a dict and then into JSON; the `json` module does the escaping.
+
+### 8. Carrying out one command: `run(tasks, command, args)`
+
+The dispatcher. It looks at the command word, checks that commands which need an argument got one (`usage: done <id>`), calls the matching method and turns the result into the lines to print, including the messages for an empty result such as `(no tasks)`. It is the only part that knows the command names, so adding a command means changing only this part.
+
+**In Python:** An `if` chain on the command name. `[...] or ["(no tasks)"]` uses the fact that an empty list counts as false to supply the empty message.
+
+### 9. The main loop: `main()`
+
+Reads a line, trims it, and skips it if it is empty or starts with `//`. Otherwise it prints the line after `> ` so the output reads like a transcript, splits it on whitespace into the command (lowercased) and its arguments, and runs it. A task error becomes an `error:` line and the loop goes on with the next line. When the input ends it prints `bye`.
+
+**In Python:** `for raw in sys.stdin` reads line by line, `command, *args = line.split()` unpacks the first word and the rest, and `if __name__ == "__main__"` runs `main()` only when the file is started directly.
+
 ## Where each lesson appears
 
 | In the code | Lesson |
