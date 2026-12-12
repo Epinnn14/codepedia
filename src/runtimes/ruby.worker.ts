@@ -2,6 +2,7 @@
 import { ConsoleStdout, File, OpenFile, PreopenDirectory, WASI } from '@bjorn3/browser_wasi_shim';
 import { RubyVM } from '@ruby/wasm-wasi';
 import { done, rtIn, type RunRequest, say } from './protocol';
+import { tidyRubyError } from './ruby-tidy';
 
 let modP: Promise<WebAssembly.Module> | null = null;
 
@@ -29,12 +30,7 @@ onmessage = async (e: MessageEvent<RunRequest>) => {
       vm.eval('$0 = "main.rb"; begin; load "/main.rb"; ensure; $stdout.flush; $stderr.flush; end');
     } catch (x) {
       ok = false;
-      const msg = String((x as Error)?.message ?? x)
-        .split('\n')
-        .filter((l) => !/^\s*(eval:\d+|-e:)/.test(l) && !/in '(Kernel[#.](eval|load))'/.test(l))
-        .map((l) => l.replaceAll('/main.rb', 'main.rb').replaceAll("'<top (required)>'", "'<main>'"))
-        .join('\n');
-      err += msg.trim() + '\n';
+      err += tidyRubyError(String((x as Error)?.message ?? x));
     }
     done({ stdout: out, stderr: err, ok });
   } catch (x) {
