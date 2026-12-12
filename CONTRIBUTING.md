@@ -1,0 +1,94 @@
+# Working on codepedia
+
+The technical side: how the languages run, how to build and test the site, and how lessons are written. For what codepedia is, see the [README](README.md).
+
+## Languages and engines
+
+| Language | Runs on | First download |
+| --- | --- | --- |
+| Python | CPython 3.14 (Pyodide) | about 13 MB |
+| JavaScript | your browser's own engine | none |
+| TypeScript | TypeScript 5.9 type checker + your browser | about 9 MB |
+| Go | Go 1.26 compiler (WebAssembly) | about 40 MB |
+| Java | javac + TeaVM | about 32 MB |
+| Rust | rustc 1.91 (WebAssembly) | about 84 MB |
+| C, C++ | Clang 22 + libc++ (WebAssembly) | about 54 MB |
+| C# | Roslyn + .NET (WebAssembly) | about 41 MB |
+| PHP | PHP 8.4 (WebAssembly) | about 20 MB |
+| Ruby | Ruby 3.4 (ruby.wasm) | about 30 MB |
+| Kotlin | JetBrains' compiler service (online) | none |
+
+A compiler is downloaded the first time you run code in its language and then kept by the browser, so later runs start quickly and work offline. Kotlin has no compiler that runs inside a browser yet, so Kotlin code goes to the service behind play.kotlinlang.org and needs an internet connection. That service takes no program input, so codepedia passes the input box to `System.in` itself; `readln()` and `Scanner` work as usual.
+
+Programs run with a 30-second time limit and a Stop button. Python in the browser cannot start threads, so the concurrency lesson runs `asyncio` examples and shows thread and process code to run on your own computer.
+
+## Develop
+
+Requires Node.js 24.18 or newer in the 24 line (the WebAssembly compilers ask for it). `.nvmrc` pins it for nvm and CI.
+
+```text
+npm install
+npm run dev        # http://localhost:5173, copies the runtimes into public/rt first
+npm run build      # checks the lessons, type-checks, builds into dist/
+npm test           # unit tests (Vitest)
+npm run check      # runs every lesson example and compares it with the expected output
+npm run e2e        # browser checks with Playwright against the build (add -- --online for Kotlin)
+```
+
+The pages need cross-origin isolation. The dev and preview servers send the headers; on hosts that cannot (GitHub Pages, a plain file server) the service worker in `public/sw.js` adds them and reloads the page once.
+
+## Writing a lesson
+
+Lessons live in `content/<language>/NN-topic.en.md` and `NN-topic.id.md`. The topic list is `content/topics.json`; the reference concepts are `content/concepts.json`.
+
+````markdown
+---
+title: Loops
+level: beginner
+minutes: 25
+summary: One sentence for the lesson list and search.
+---
+
+## A heading
+
+Text in Markdown.
+
+```python run stdin="3\n"
+n = int(input("How many? "))
+print("ok" * n)
+```
+```output
+How many? 3
+okokok
+```
+
+<!-- diagram: call-stack -->
+
+<!-- quiz -->
+1. A question?
+   - [ ] a wrong answer
+   - [x] the right answer
+   - [ ] another wrong answer
+   > Why the right answer is right.
+<!-- /quiz -->
+````
+
+- A code block marked `run` becomes an editable, runnable example. The `output` block after it is what the program prints (standard output, then errors). `npm run check -- python loops --update` fills it in from a real run; read the result before keeping it.
+- Diagrams are React components in `src/diagrams/`, registered in `index.tsx` and `names.json`.
+- `npm run build` refuses lessons with a missing translation, a wrong topic number, a runnable block without output, an unknown diagram, a quiz without exactly one right answer per question, or an em dash.
+
+## Project layout
+
+```text
+content/            lessons, reference sheets and projects, per language
+scripts/            content checks, example runner, e2e checks, runtime copying, serve.py
+src/runtimes/       one runner per language (workers for Python, JS, TS, Ruby, PHP)
+src/diagrams/       SVG diagrams with English and Indonesian labels
+src/pages/          home, language, lesson, level exam, difference (Compare.tsx), reference, project, IDE
+src/components/     editor (CodeMirror 6), runnable example, quiz, output, header
+public/sw.js        isolation headers and offline cache
+```
+
+## Deployment
+
+Every push to `main` builds the site and publishes it to GitHub Pages ([Deploy to GitHub Pages](.github/workflows/pages.yml)); the live site is [epinnn14.github.io/codepedia](https://epinnn14.github.io/codepedia/). [CI](.github/workflows/ci.yml) builds, runs the unit and browser tests, and runs every lesson example, exam solution and project in all twelve languages, one job per language. Pushing a tag such as `v1.0.0` runs [Release](.github/workflows/release.yml), which publishes the offline zip on the Releases page.
