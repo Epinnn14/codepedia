@@ -8,7 +8,7 @@
 // Python runs in Pyodide under Node. Every other language runs in a headless browser on the dev
 // server, through the site's own runtimes (window.__codepediaRun, enabled by ?harness).
 // Kotlin needs JetBrains' compiler service and is skipped when it cannot be reached.
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadPyodide } from 'pyodide';
@@ -65,6 +65,8 @@ async function browserPage() {
   let base = process.env.BASE_URL;
   if (!base) {
     const port = 4391;
+    // the dev server serves the compilers from public/rt/, which `npm run dev` fills through predev
+    execFileSync(process.execPath, [join(root, 'scripts', 'copy-runtimes.mjs')], { stdio: 'inherit' });
     server = spawn('npx', ['vite', '--port', String(port), '--strictPort'], { cwd: root, stdio: 'ignore' });
     base = `http://localhost:${port}/`;
     for (let i = 0; i < 120; i++) {
