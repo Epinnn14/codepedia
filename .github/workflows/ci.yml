@@ -17,7 +17,12 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Install the headless browser
-        run: npx playwright install --with-deps chromium
+        # Some runner images carry an extra apt repository that sometimes answers 403, which
+        # stops apt-get update. Chromium needs only Ubuntu packages, so drop those lists first.
+        run: |
+          sudo grep -rl packages.microsoft.com /etc/apt/sources.list.d/ 2>/dev/null | xargs -r sudo rm -f
+          for i in 1 2 3; do npx playwright install --with-deps chromium && exit 0; sleep 15; done
+          exit 1
       - name: Build (checks the lessons, type-checks, bundles)
         run: npm run build
       - name: Unit tests
@@ -43,6 +48,11 @@ jobs:
       - run: npm ci
       - name: Install the headless browser
         if: matrix.lang != 'python'
-        run: npx playwright install --with-deps chromium
+        # Some runner images carry an extra apt repository that sometimes answers 403, which
+        # stops apt-get update. Chromium needs only Ubuntu packages, so drop those lists first.
+        run: |
+          sudo grep -rl packages.microsoft.com /etc/apt/sources.list.d/ 2>/dev/null | xargs -r sudo rm -f
+          for i in 1 2 3; do npx playwright install --with-deps chromium && exit 0; sleep 15; done
+          exit 1
       - name: Check ${{ matrix.lang }}
         run: npm run check -- ${{ matrix.lang }}
