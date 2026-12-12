@@ -8,7 +8,9 @@
 [![CI](https://github.com/Epinnn14/codepedia/actions/workflows/ci.yml/badge.svg)](https://github.com/Epinnn14/codepedia/actions/workflows/ci.yml)
 [![MIT licence](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
-![A Python lesson: an example has just run and printed its output](docs/screenshots/lesson.png)
+![Editing a Python example on the page and running it: the new line is printed straight away](docs/screenshots/run-an-example.gif)
+
+*Change any example and press Run: the real interpreter or compiler runs it right on the page.*
 
 ## Learn on your own
 
@@ -21,11 +23,37 @@ codepedia is built for self-study. There is nothing to sign up for and no teache
 5. **Build the project.** *Task Notes* is the same to-do program in every language, explained part by part, with exercises to extend it.
 6. **Practise freely in the IDE**, and share what you wrote with a link.
 
-| Three levels, each opened by an exam | Every answer is explained |
+## Take a look
+
+**Read, run, change, run again.** Every chapter is full of examples that run with the real compiler, with the output right below.
+
+![A Python lesson about loops: an example has just run and printed its output](docs/screenshots/lesson.png)
+
+**Three levels, each opened by an exam.** Ten theory questions and three coding tasks. Every answer, right or wrong, is explained, with a link back to the chapter.
+
+| Your path through a language | The level exam |
 | --- | --- |
-| ![Python's chapters in three levels, Intermediate and Advanced still locked](docs/screenshots/levels.png) | ![The Beginner exam after checking: right and wrong answers, each with an explanation](docs/screenshots/level-exam.png) |
-| **What differs between languages** | **An IDE for twelve languages** |
-| ![The Difference page for maps: notes, a fun fact and one line per language](docs/screenshots/difference.png) | ![The IDE running a Rust program](docs/screenshots/ide.png) |
+| ![Python's twenty chapters in three levels; Intermediate and Advanced stay locked until their exam](docs/screenshots/levels.png) | ![The Beginner exam after checking: green for right, red for wrong, an explanation under every question](docs/screenshots/level-exam.png) |
+
+**See what really changes between languages.** Every concept comes with a note on what differs, a fun fact, one line per language and a full example in each. The reference puts up to three languages side by side.
+
+| Difference | Reference, side by side |
+| --- | --- |
+| ![The Difference page for maps: what differs, a fun fact and a one-line summary for all twelve languages](docs/screenshots/difference.png) | ![The loops section of the reference with Python, Go and Rust in labelled columns](docs/screenshots/reference.png) |
+
+**Build something real, then keep practising.** The Task Notes project is explained part by part in every language, and the IDE runs all twelve.
+
+| The project, explained | The IDE |
+| --- | --- |
+| ![The Kotlin project page explaining the display order, searching and statistics](docs/screenshots/project.png) | ![The IDE running a Rust program](docs/screenshots/ide.png) |
+
+**In English or Indonesian, light or dark, on a laptop or a phone.**
+
+| Bahasa Indonesia | Dark mode |
+| --- | --- |
+| ![The Python chapter on making decisions, fully in Indonesian](docs/screenshots/indonesian.png) | ![A Rust lesson in dark mode after running an example](docs/screenshots/dark-mode.png) |
+
+![codepedia on a phone: the home page, a lesson with its output, and the Difference page](docs/screenshots/phone.png)
 
 ## Belajar mandiri (Bahasa Indonesia)
 
