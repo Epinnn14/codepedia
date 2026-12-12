@@ -8,21 +8,41 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - name: Install the headless browser
+        run: npx playwright install --with-deps chromium
       - name: Build (checks the lessons, type-checks, bundles)
         run: npm run build
       - name: Unit tests
         run: npm test
-      - name: Every lesson example prints what the lesson says
-        run: npm run check
       - name: Browser checks
-        run: |
-          npx playwright install --with-deps chromium
-          npm run e2e
+        run: npm run e2e
+
+  # Every lesson example, exam solution and project prints what the content says.
+  # One job per language so they run side by side and a slow one cannot hold up the rest.
+  examples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [python, javascript, typescript, go, java, rust, c, cpp, csharp, kotlin, php, ruby]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Install the headless browser
+        if: matrix.lang != 'python'
+        run: npx playwright install --with-deps chromium
+      - name: Check ${{ matrix.lang }}
+        run: npm run check -- ${{ matrix.lang }}
