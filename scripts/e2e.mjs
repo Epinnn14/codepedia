@@ -150,6 +150,12 @@ try {
     ok((await ex.locator('img.out-figure').count()) === 1, 'data: a matplotlib example shows its chart');
     await open(open2, '#/python/data-project');
     ok((await open2.locator('.next-site').count()) === 1, 'data: the last data chapter ends with the ml-atlas card');
+    ok((await open2.locator('header a.site-jump[href*="ml-atlas"]').count()) === 1, 'sites: the header links to ml-atlas');
+    await open2.evaluate(() => localStorage.setItem('ml-atlas:progress', JSON.stringify({ passed: { 'a/b': 1, 'a/c': 2 }, levels: { 'level-1': 1 }, visited: { 'k-means': 5 } })));
+    await open2.reload();
+    await open2.waitForSelector('.next-site');
+    ok((await open2.locator('.next-site-status').innerText()).includes('2 exercises passed, 1 of 3'), 'sites: the ml-atlas card shows progress made in ml-atlas');
+    ok((await open2.locator('.next-site a.btn').first().getAttribute('href')).endsWith('#/lesson/k-means'), 'sites: the card continues at the last ml-atlas lesson');
     ok(page.errors.length === 0 && open2.errors.length === 0, `data: no console errors ${[...page.errors, ...open2.errors].join(' | ')}`);
   }
 

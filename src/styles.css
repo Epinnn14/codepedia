@@ -98,6 +98,8 @@ code { font-family: var(--mono); font-size: 0.88em; }
 .site-nav a { padding: 6px 10px; border-radius: var(--radius); color: var(--ink); text-decoration: none; font-weight: 500; }
 .site-nav a:hover { background: var(--paper-2); }
 .site-nav a[aria-current='page'] { box-shadow: inset 0 -2px 0 var(--ink); border-radius: 0; }
+/* the sister site: set apart from this site's own pages */
+.site-nav a.site-jump { margin-left: 8px; border-left: 1px solid var(--rule); border-radius: 0; padding-left: 16px; color: var(--link); font-style: italic; }
 .head-tools { margin-left: auto; display: flex; align-items: center; gap: 10px; }
 .search-btn {
   display: flex; align-items: center; gap: 18px; min-height: 38px; padding: 4px 8px 4px 12px; border: 1px solid var(--rule);
@@ -376,6 +378,7 @@ kbd { font: 0.8rem var(--mono); border: 1px solid var(--rule); border-radius: 4p
   .site-nav { display: none; order: 4; width: 100%; flex-direction: column; padding: 6px 0; }
   .site-nav.open { display: flex; }
   .site-nav a { padding: 10px 6px; }
+  .site-nav a.site-jump { margin: 6px 0 0; padding-left: 6px; border-left: 0; border-top: 1px solid var(--rule); }
   .search-btn span { display: none; }
   .search-btn { gap: 6px; padding: 4px 10px; }
   .search-ico { display: block; }
@@ -585,4 +588,5 @@ kbd { font: 0.8rem var(--mono); border: 1px solid var(--rule); border-radius: 4p
 .data-list { columns: 2 320px; column-gap: 32px; }
 .data-list li { break-inside: avoid; }
 .next-site { margin-top: 32px; border-style: dashed; border-color: var(--link); background: var(--card); }
+.next-site-status { font-weight: 600; }
 .next-site-tag { margin: 0 0 4px; font-size: 0.82rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--link); }

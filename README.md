@@ -85,7 +85,7 @@ It is for anyone who wants to learn on their own schedule: complete beginners wh
 - **Project**: *Task Notes*, a small to-do list app in every language, explained step by step.
 - **Editor**: write and run your own code in any of the twelve languages.
 - **Search**, progress tracking, light and dark themes, and a layout that works on phones.
-- **Your progress in a file**: save it and load it on another computer or browser. The home page shows where you left off.
+- **Your progress in a file**: save it and load it on another computer or browser. The same file also holds your ml-atlas progress, and either site can load it. The home page shows where you left off.
 - **Install it** on your phone or computer like an app, from the browser menu.
 - **Found a mistake?** Every page has a link to report it.
 

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { ML_ATLAS } from '../content';
 import { setLocale, t, useLocale } from '../i18n';
 import { useRoute } from '../router';
 import { type Hit, loadSearchText, search, type SearchText } from '../search';
@@ -54,6 +55,9 @@ export default function Header() {
             {t(n.key)}
           </a>
         ))}
+        <a className="site-jump" href={ML_ATLAS} aria-label={t('otherSite')}>
+          ml-atlas
+        </a>
       </nav>
       <div className="head-tools">
         <button type="button" className="search-btn" onClick={() => setOpen(true)} aria-haspopup="dialog">
