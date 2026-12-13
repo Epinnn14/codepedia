@@ -1,4 +1,4 @@
-"""Writes the chapter exams of the Python data track (content/python/exams/21..26), English and
+"""Writes the chapter exams of the Python data track (content/python/exams/28..33), English and
 Indonesian. Expected outputs are not typed in: every solution is run in Pyodide with NumPy, pandas
 and matplotlib (tools/content/run-python.mjs) and its output becomes the test. Run from the
 repository root after `npm run python-packages`:  python3 tools/content/datagen.py"""
@@ -22,8 +22,8 @@ def task(title, statement, starter, solution, inputs, explain):
     return dict(title=title, statement=statement, starter=starter, solution=solution, inputs=inputs, explain=explain)
 
 
-# ---------------------------------------------------------------- 21 NumPy arrays
-exam(21, 'numpy-arrays', ('Exam: NumPy arrays', 'Ujian: Array NumPy'), [
+# ---------------------------------------------------------------- 28 NumPy arrays
+exam(28, 'numpy-arrays', ('Exam: NumPy arrays', 'Ujian: Array NumPy'), [
     q(('What is `np.arange(2, 10, 3)`?', 'Apa hasil `np.arange(2, 10, 3)`?'),
       [('`[2 5 8]`', '`[2 5 8]`'), ('`[2 5 8 11]`', '`[2 5 8 11]`'), ('`[2 3 4 5 6 7 8 9]`', '`[2 3 4 5 6 7 8 9]`')], 0,
       ('Like `range`, `arange` starts at 2, steps by 3 and stops before 10.', 'Seperti `range`, `arange` mulai dari 2, melangkah 3, dan berhenti sebelum 10.')),
@@ -104,8 +104,8 @@ exam(21, 'numpy-arrays', ('Exam: NumPy arrays', 'Ujian: Array NumPy'), [
           '''))),
 ])
 
-# ---------------------------------------------------------------- 22 NumPy maths
-exam(22, 'numpy-math', ('Exam: Calculating with NumPy', 'Ujian: Berhitung dengan NumPy'), [
+# ---------------------------------------------------------------- 29 NumPy maths
+exam(29, 'numpy-math', ('Exam: Calculating with NumPy', 'Ujian: Berhitung dengan NumPy'), [
     q(('For a `(3, 4)` array `a`, what shape is `a.mean(axis=1)`?', 'Untuk array `a` ber-shape `(3, 4)`, apa shape `a.mean(axis=1)`?'),
       [('`(3,)`', '`(3,)`'), ('`(4,)`', '`(4,)`'), ('`(3, 4)`', '`(3, 4)`')], 0,
       ('The named axis disappears: averaging across the 4 columns leaves one value per row.', 'Axis yang disebut akan hilang: merata-ratakan 4 kolom menyisakan satu nilai per baris.')),
@@ -182,8 +182,8 @@ exam(22, 'numpy-math', ('Exam: Calculating with NumPy', 'Ujian: Berhitung dengan
           '''))),
 ])
 
-# ---------------------------------------------------------------- 23 pandas DataFrames
-exam(23, 'pandas-dataframes', ('Exam: pandas: tables of data', 'Ujian: pandas: tabel data'), [
+# ---------------------------------------------------------------- 30 pandas DataFrames
+exam(30, 'pandas-dataframes', ('Exam: pandas: tables of data', 'Ujian: pandas: tabel data'), [
     q(('What does `df["score"]` return?', 'Apa yang dikembalikan `df["score"]`?'),
       [('A Series', 'Sebuah Series'), ('A DataFrame', 'Sebuah DataFrame'), ('A list', 'Sebuah list')], 0,
       ('One column name gives a Series; a list of names, `df[["score"]]`, gives a DataFrame.', 'Satu nama kolom menghasilkan Series; list nama, `df[["score"]]`, menghasilkan DataFrame.')),
@@ -267,8 +267,8 @@ exam(23, 'pandas-dataframes', ('Exam: pandas: tables of data', 'Ujian: pandas: t
           '''))),
 ])
 
-# ---------------------------------------------------------------- 24 cleaning and summarising
-exam(24, 'pandas-analysis', ('Exam: Cleaning and summarising data', 'Ujian: Membersihkan dan merangkum data'), [
+# ---------------------------------------------------------------- 31 cleaning and summarising
+exam(31, 'pandas-analysis', ('Exam: Cleaning and summarising data', 'Ujian: Membersihkan dan merangkum data'), [
     q(('What does `df.dropna()` do by default?', 'Apa yang dilakukan `df.dropna()` secara bawaan?'),
       [('Removes every row that has at least one missing value', 'Menghapus setiap baris yang punya minimal satu nilai kosong'), ('Fills missing values with 0', 'Mengisi nilai kosong dengan 0'), ('Removes empty columns only', 'Hanya menghapus kolom kosong')], 0,
       ('It drops rows with any NaN. `subset=[...]` limits the check to some columns.', 'Fungsi itu membuang baris yang berisi NaN apa pun. `subset=[...]` membatasi pemeriksaan ke beberapa kolom.')),
@@ -353,8 +353,8 @@ exam(24, 'pandas-analysis', ('Exam: Cleaning and summarising data', 'Ujian: Memb
           '''))),
 ])
 
-# ---------------------------------------------------------------- 25 matplotlib
-exam(25, 'matplotlib', ('Exam: Charts with matplotlib', 'Ujian: Grafik dengan matplotlib'), [
+# ---------------------------------------------------------------- 32 matplotlib
+exam(32, 'matplotlib', ('Exam: Charts with matplotlib', 'Ujian: Grafik dengan matplotlib'), [
     q(('You want to see whether delivery time depends on distance. Which chart?', 'Kamu ingin melihat apakah waktu antar bergantung pada jarak. Grafik apa?'),
       [('A scatter plot', 'Scatter plot'), ('A pie chart', 'Pie chart'), ('A histogram of times', 'Histogram waktu')], 0,
       ('One number on each axis and one dot per delivery shows whether the two move together.', 'Satu angka di setiap sumbu dan satu titik per pengiriman memperlihatkan apakah keduanya bergerak bersama.')),
@@ -444,8 +444,8 @@ exam(25, 'matplotlib', ('Exam: Charts with matplotlib', 'Ujian: Grafik dengan ma
           '''))),
 ])
 
-# ---------------------------------------------------------------- 26 data project
-exam(26, 'data-project', ('Exam: From data to an answer', 'Ujian: Dari data menjadi jawaban'), [
+# ---------------------------------------------------------------- 33 data project
+exam(33, 'data-project', ('Exam: From data to an answer', 'Ujian: Dari data menjadi jawaban'), [
     q(('What comes first in an analysis?', 'Apa yang datang pertama dalam sebuah analisis?'),
       [('A question the data should answer', 'Pertanyaan yang harus dijawab data'), ('A machine learning model', 'Model machine learning'), ('A chart', 'Grafik')], 0,
       ('The question decides what to load, how to clean it and what to summarise.', 'Pertanyaan menentukan apa yang dimuat, bagaimana membersihkannya, dan apa yang dirangkum.')),

@@ -57,7 +57,7 @@ export function workerRuntime(make: () => Worker, opts: { base?: () => Record<st
         let timer = setTimeout(() => cancel?.('timeout'), 10 * 60_000);
         w.addEventListener('message', onMessage);
         w.addEventListener('error', onError);
-        w.postMessage({ code, stdin, base: document.baseURI, limit: TIME_LIMIT_MS, echo: runOpts.echoInput ?? true, ...(opts.base?.() ?? {}) });
+        w.postMessage({ code, stdin, base: document.baseURI, limit: TIME_LIMIT_MS, echo: runOpts.echoInput ?? true, trace: runOpts.trace ?? false, ...(opts.base?.() ?? {}) });
       });
     },
     stop() {

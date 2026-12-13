@@ -1,1 +1,1 @@
-["how-code-runs", "names-objects", "call-stack", "list-index", "hash-buckets", "class-instances", "exception-flow", "pipeline", "shallow-copy", "event-loop", "numpy-shape", "broadcasting", "groupby"]
+["how-code-runs", "names-objects", "call-stack", "list-index", "hash-buckets", "class-instances", "exception-flow", "pipeline", "shallow-copy", "event-loop", "numpy-shape", "broadcasting", "groupby", "binary-search", "merge-sort", "bst", "bfs"]

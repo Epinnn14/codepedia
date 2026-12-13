@@ -12,6 +12,10 @@ import ShallowCopy from './ShallowCopy';
 import NumpyShape from './NumpyShape';
 import Broadcasting from './Broadcasting';
 import GroupBy from './GroupBy';
+import BinarySearch from './BinarySearch';
+import MergeSort from './MergeSort';
+import Bst from './Bst';
+import Bfs from './Bfs';
 
 const ALL: Record<string, (p: { l: 'en' | 'id' }) => JSX.Element> = {
   'how-code-runs': HowCodeRuns,
@@ -27,6 +31,10 @@ const ALL: Record<string, (p: { l: 'en' | 'id' }) => JSX.Element> = {
   'numpy-shape': NumpyShape,
   broadcasting: Broadcasting,
   groupby: GroupBy,
+  'binary-search': BinarySearch,
+  'merge-sort': MergeSort,
+  bst: Bst,
+  bfs: Bfs,
 };
 
 export default function Diagram({ name }: { name: string }) {

@@ -1,6 +1,8 @@
 /// <reference lib="webworker" />
 import { done, rtIn, type RunRequest, say } from './protocol';
 import { PYTHON_PRELUDE, tidyTraceback as tidy } from './python-tidy';
+import TRACE from './trace.py?raw';
+import type { Trace } from './types';
 
 interface Pyodide {
   runPython(code: string, opts?: { globals?: unknown; filename?: string }): unknown;
@@ -43,7 +45,7 @@ function load(base: string) {
 }
 
 onmessage = async (e: MessageEvent<RunRequest>) => {
-  const { code, stdin, base, echo = true } = e.data;
+  const { code, stdin, base, echo = true, trace = false } = e.data;
   try {
     const p = await (py ??= load(base));
     let out = '';
@@ -72,6 +74,14 @@ onmessage = async (e: MessageEvent<RunRequest>) => {
       p.runPython(PYTHON_PRELUDE, { filename: '<codepedia>' });
       p.runPython(`import builtins; builtins.input.echo = ${echo ? 'True' : 'False'}`);
       p.runPython(FIGURES_BEFORE);
+      if (trace) {
+        p.runPython(TRACE, { filename: '<codepedia>' });
+        const t = JSON.parse(p.globals.get('__codepedia_trace')(code, globals) as string) as Trace;
+        p.runPython('import sys; sys.stdout.flush()');
+        if (t.error) err += tidy(t.error.message) + '\n';
+        done({ stdout: out, stderr: err, ok: !t.error, trace: t });
+        return;
+      }
       p.runPython(code, { globals, filename: '/home/pyodide/main.py' });
       p.runPython('import sys; sys.stdout.flush(); sys.stderr.flush()');
       const figs = p.runPython(FIGURES_AFTER) as { toJs(): string[]; destroy(): void } | undefined;

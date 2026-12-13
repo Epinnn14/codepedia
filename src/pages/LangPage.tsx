@@ -1,4 +1,4 @@
-import { CODING_COUNT, LEVELS, topicsOf, levelKey, levelUnlocked, lessonInfo, miniInfo, miniKey, projectOf, THEORY_COUNT, TOPICS } from '../content';
+import { CODING_COUNT, LEVELS, TRACKS, topicsOf, levelKey, levelUnlocked, lessonInfo, miniInfo, miniKey, projectOf, THEORY_COUNT, TOPICS } from '../content';
 import { t, useLocale } from '../i18n';
 import { LANG, type LangId } from '../langs';
 import { usePassed, useRead } from '../store';
@@ -11,9 +11,8 @@ export default function LangPage({ lang }: { lang: LangId }) {
   const passed = usePassed();
   const available = TOPICS.filter((x) => lessonInfo(lang, x.slug, locale));
   const done = available.filter((x) => read.has(`${lang}/${x.slug}`)).length;
-  // Python only: NumPy, pandas and matplotlib after the three levels, then the way on to ml-atlas
-  const dataTopics = topicsOf('data').filter((x) => lessonInfo(lang, x.slug, locale));
-  const dataOpen = levelUnlocked(passed, lang, 'data');
+  // Python only: data structures and algorithms, then NumPy, pandas and matplotlib, then the way on to ml-atlas
+  const tracks = TRACKS.map((tr) => ({ tr, topics: topicsOf(tr).filter((x) => lessonInfo(lang, x.slug, locale)), open: levelUnlocked(passed, lang, tr) })).filter((x) => x.topics.length > 0);
   return (
     <div className="lang-page" style={{ '--accent': l.color } as React.CSSProperties}>
       <header className="vol-head">
@@ -134,15 +133,15 @@ export default function LangPage({ lang }: { lang: LangId }) {
           );
         })}
       </div>
-      {dataTopics.length > 0 && (
-        <section className={`data-track ${dataOpen ? '' : 'is-locked'}`} aria-labelledby="lv-data">
-          <h2 id="lv-data">
+      {tracks.map(({ tr, topics, open: dataOpen }) => (
+        <section key={tr} className={`data-track ${dataOpen ? '' : 'is-locked'}`} aria-labelledby={`lv-${tr}`}>
+          <h2 id={`lv-${tr}`}>
             {!dataOpen && <span aria-hidden="true">🔒 </span>}
-            {t('data')}
+            {t(tr)}
           </h2>
-          <p className="muted">{t('dataTrackText')}</p>
+          <p className="muted">{t(tr === 'data' ? 'dataTrackText' : 'dsaTrackText')}</p>
           <ol className="topic-list data-list">
-            {dataTopics.map((x) => {
+            {topics.map((x) => {
               const info = lessonInfo(lang, x.slug, locale)!;
               const i = TOPICS.indexOf(x);
               return (
@@ -166,8 +165,8 @@ export default function LangPage({ lang }: { lang: LangId }) {
             })}
           </ol>
         </section>
-      )}
-      {dataTopics.length > 0 && <MlAtlasCard />}
+      ))}
+      {tracks.some((x) => x.tr === 'data') && <MlAtlasCard />}
     </div>
   );
 }

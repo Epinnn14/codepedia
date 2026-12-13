@@ -131,18 +131,47 @@ try {
     ok(page.errors.length === 0, `lessons: no console errors ${page.errors.join(' | ')}`);
   }
 
+  // ---------- Step through: a Python example runs line by line with its variables
+  {
+    const page = await newPage({}, 'en', true);
+    await open(page, '#/python/searching');
+    ok((await page.locator('figure.diagram svg').count()) === 1, 'dsa: the searching chapter shows its binary search diagram');
+    const ex = page.locator('figure.example').nth(1);
+    await ex.getByRole('button', { name: 'Step through' }).click();
+    const st = ex.locator('.stepper');
+    await st.waitFor({ timeout: 90_000 });
+    ok((await st.locator('.st-now').innerText()).includes('Line 1 runs next'), 'step through: it starts before the first line');
+    await st.getByRole('button', { name: /Last step/ }).click();
+    ok((await st.locator('.st-now').innerText()).includes('The program finished'), 'step through: the last step says the program finished');
+    ok((await st.locator('.st-out pre').innerText()).trim() === '5\n-1', 'step through: the last step shows the whole output');
+    await st.locator('input[type=range]').fill('12');
+    const vars = await st.locator('.st-frame th').allInnerTexts();
+    ok(vars.includes('lo') && vars.includes('hi') && vars.includes('mid'), `step through: inside binary_search the variables lo, mid and hi are shown (${vars.join(', ')})`);
+    await open(page, '#/python/linked-trees');
+    const ll = page.locator('figure.example').first();
+    await ll.getByRole('button', { name: 'Step through' }).click();
+    await ll.locator('.stepper').waitFor({ timeout: 90_000 });
+    for (let i = 0; i < 40 && (await ll.locator('.st-ref.is-shared').count()) === 0; i++) await ll.getByRole('button', { name: /Next/ }).click();
+    ok((await ll.locator('.st-ref.is-shared').count()) === 2 && (await ll.locator('.st-now').innerText()).includes('Line 10'), 'step through: head and node share one number while they point at the same node');
+    await ll.locator('.cm-content').click();
+    await page.keyboard.type('#');
+    ok((await ll.locator('.stepper').count()) === 0, 'step through: editing the code closes the step view');
+    ok(page.errors.length === 0, `step through: no console errors ${page.errors.join(' | ')}`);
+  }
+
   // ---------- Python for data: locked until Intermediate, draws charts, then points to ml-atlas
   {
     const page = await newPage();
     await open(page, '#/python');
-    ok((await page.locator('section.data-track.is-locked').count()) === 1, 'data: the Python for data track is shown, locked before the Intermediate exam');
+    ok((await page.locator('section.data-track.is-locked').count()) === 2, 'tracks: data structures and algorithms and Python for data are shown, locked before the Intermediate exam');
     ok((await page.locator('.next-site a[href*="ml-atlas"]').count()) === 1, 'data: the language page points to ml-atlas');
     await open(page, '#/javascript');
     ok((await page.locator('section.data-track, .next-site').count()) === 0, 'data: other languages have no data track');
 
     const open2 = await newPage({}, 'en', true);
     await open(open2, '#/python');
-    ok((await open2.locator('section.data-track:not(.is-locked) .data-list a').count()) === 6, 'data: after Intermediate the six data chapters open');
+    ok((await open2.locator('section[aria-labelledby="lv-data"]:not(.is-locked) .data-list a').count()) === 6, 'data: after Intermediate the six data chapters open');
+    ok((await open2.locator('section[aria-labelledby="lv-dsa"]:not(.is-locked) .data-list a').count()) === 7, 'dsa: after Intermediate the seven algorithm chapters open');
     await open(open2, '#/python/matplotlib');
     const ex = open2.locator('figure.example').first();
     await ex.locator('.btn.run').click();

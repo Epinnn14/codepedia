@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Editor, { type EditorOptions } from '../components/Editor';
 import LangDot from '../components/LangDot';
 import Output from '../components/Output';
+import Stepper from '../components/Stepper';
 import { t } from '../i18n';
 import { isLang, LANG, LANGS, type LangId } from '../langs';
 import { useRoute } from '../router';
@@ -58,7 +59,22 @@ export default function Ide() {
     return () => clearTimeout(id);
   }, [toast]);
 
-  const go = () => !runner.running && runner.run(code, stdin);
+  const [stepping, setStepping] = useState(false);
+  const go = () => {
+    if (runner.running) return;
+    setStepping(false);
+    runner.run(code, stdin);
+  };
+  const step = () => {
+    if (runner.running) return;
+    setStepping(true);
+    runner.run(code, stdin, { trace: true });
+  };
+  const unstep = () => {
+    if (!stepping) return;
+    setStepping(false);
+    runner.clear();
+  };
   const set = <K extends keyof Settings>(k: K, v: Settings[K]) => setSettings((s) => ({ ...s, [k]: v }));
   const share = async () => {
     const url = `${location.href.split('#')[0]}${ideLink(lang, code, stdin)}`;
@@ -86,7 +102,7 @@ export default function Ide() {
         <label className="lang-pick">
           <LangDot lang={lang} />
           <span className="sr-only">{t('language')}</span>
-          <select value={lang} onChange={(e) => (runner.clear(), setLang(e.target.value as LangId))}>
+          <select value={lang} onChange={(e) => (runner.clear(), setStepping(false), setLang(e.target.value as LangId))}>
             {LANGS.map((x) => (
               <option key={x.id} value={x.id}>
                 {x.name}
@@ -101,9 +117,16 @@ export default function Ide() {
             {t('stop')}
           </button>
         ) : (
-          <button type="button" className="btn run" onClick={go} title={t('runShortcut')}>
-            ▶ {t('run')}
-          </button>
+          <>
+            {lang === 'python' && (
+              <button type="button" className="btn ghost" onClick={step} title={t('stepThroughTitle')}>
+                {t('stepThrough')}
+              </button>
+            )}
+            <button type="button" className="btn run" onClick={go} title={t('runShortcut')}>
+              ▶ {t('run')}
+            </button>
+          </>
         )}
         <button type="button" className="btn ghost" onClick={share}>
           {t('share')}
@@ -171,7 +194,7 @@ export default function Ide() {
         <Editor
           value={code}
           lang={lang}
-          onChange={(v) => setCodes((all) => ({ ...all, [lang]: v }))}
+          onChange={(v) => (unstep(), setCodes((all) => ({ ...all, [lang]: v })))}
           onRun={go}
           label={`${l.name} ${t('ideTitle')}`}
           fill
@@ -187,7 +210,11 @@ export default function Ide() {
           </label>
           <div className="ide-out">
             <span className="io-label">{t('output')}</span>
-            <Output running={runner.running} status={runner.status} result={runner.result} lang={lang} />
+            {stepping && runner.result?.trace ? (
+              <Stepper code={code} trace={runner.result.trace} onClose={unstep} />
+            ) : (
+              <Output running={runner.running} status={stepping && runner.running ? runner.status || t('stepRecording') : runner.status} result={runner.result} lang={lang} />
+            )}
           </div>
         </div>
       </div>

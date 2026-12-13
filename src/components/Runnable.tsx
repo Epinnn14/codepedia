@@ -5,6 +5,7 @@ import { ideLink } from '../share';
 import { useRun } from '../useRun';
 import Editor from './Editor';
 import Output from './Output';
+import Stepper from './Stepper';
 
 interface Props {
   lang: LangId;
@@ -22,7 +23,24 @@ export default function Runnable({ lang, code: source, stdin: stdinOriginal, exp
   const [stdin, setStdin] = useState(stdinOriginal);
   const { running, status, result, run, stop, clear } = useRun(lang);
   const changed = code !== original || stdin !== stdinOriginal;
-  const go = () => (running ? undefined : run(code, stdin));
+  const [stepping, setStepping] = useState(false);
+  const go = () => {
+    if (running) return;
+    setStepping(false);
+    run(code, stdin);
+  };
+  const step = () => {
+    if (running) return;
+    setStepping(true);
+    run(code, stdin, { trace: true });
+  };
+  const edit = (c: string) => {
+    setCode(c);
+    if (stepping) {
+      setStepping(false);
+      clear();
+    }
+  };
   const id = `ex-${index}`;
   return (
     <figure className="example" aria-labelledby={`${id}-title`}>
@@ -39,6 +57,7 @@ export default function Runnable({ lang, code: source, stdin: stdinOriginal, exp
               onClick={() => {
                 setCode(original);
                 setStdin(stdinOriginal);
+                setStepping(false);
                 clear();
               }}
             >
@@ -53,20 +72,31 @@ export default function Runnable({ lang, code: source, stdin: stdinOriginal, exp
               {t('stop')}
             </button>
           ) : (
-            <button type="button" className="btn small run" onClick={go} title={t('runShortcut')}>
-              {t('run')}
-            </button>
+            <>
+              {lang === 'python' && (
+                <button type="button" className="btn ghost small" onClick={step} title={t('stepThroughTitle')}>
+                  {t('stepThrough')}
+                </button>
+              )}
+              <button type="button" className="btn small run" onClick={go} title={t('runShortcut')}>
+                {t('run')}
+              </button>
+            </>
           )}
         </span>
       </figcaption>
-      <Editor value={code} lang={lang} onChange={setCode} onRun={go} label={`${title ?? 'Example'}: ${t('editHint')}`} lineNumbers={code.split('\n').length > 4} />
+      <Editor value={code} lang={lang} onChange={edit} onRun={go} label={`${title ?? 'Example'}: ${t('editHint')}`} lineNumbers={code.split('\n').length > 4} />
       {stdinOriginal !== '' && (
         <label className="ex-stdin">
           <span>{t('input')}</span>
           <textarea value={stdin} rows={Math.min(4, stdin.split('\n').length)} onChange={(e) => setStdin(e.target.value)} spellCheck={false} />
         </label>
       )}
-      <Output running={running} status={status} result={result} expected={expected} className="ex-out" lang={lang} />
+      {stepping && result?.trace ? (
+        <Stepper code={code} trace={result.trace} onClose={() => { setStepping(false); clear(); }} />
+      ) : (
+        <Output running={running} status={stepping && running ? status || t('stepRecording') : status} result={stepping ? (result?.trace ? null : result) : result} expected={stepping ? undefined : expected} className="ex-out" lang={lang} />
+      )}
     </figure>
   );
 }

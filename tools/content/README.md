@@ -8,7 +8,8 @@ Run every script from the repository root, for example `python3 tools/content/ko
 | --- | --- |
 | `<lang>/l1.py` … `l5.py` | lessons `content/<lang>/NN-topic.{en,id}.md` (via `lgen.py`); existing `output` blocks are kept |
 | `<lang>/e1.py` … `e5.py`, `py_a.py` … `py_d.py` (Python) | chapter exam pools `content/<lang>/exams/` (via `gen.py`; `ctests.py` reuses C++ test cases) |
-| `datagen.py` | Python for data exams `content/python/exams/21…26-*.{en,id}.md`; every expected output comes from running the model solution with `run-python.mjs` (needs `npm run python-packages`) |
+| `dsagen.py` | Data structures and algorithms exams `content/python/exams/21…27-*.{en,id}.md`; expected outputs come from running the model solution with `run-python.mjs` |
+| `datagen.py` | Python for data exams `content/python/exams/28…33-*.{en,id}.md`; every expected output comes from running the model solution with `run-python.mjs` (needs `npm run python-packages`) |
 | `<lang>/ref.py` | `content/<lang>/reference.md` |
 | `<lang>/proj.py` | `content/<lang>/project.{en,id}.md` (via `pgen.py`, which also calls `projfn.py`) |
 | `projfn.py` | the "How each part works" section of every project doc (`projfn_generic.py`, `projfn_a.py`, `projfn_b.py`) |

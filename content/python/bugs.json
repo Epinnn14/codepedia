@@ -99,6 +99,41 @@
   "line": 4,
   "code": "names = input().split()\nscores = [int(x) for x in input().split()]\nranked = sorted(zip(names, scores, strict=True), key=lambda p: (-p[1], p[0]))\nfor rank, (name, score) in enumerate(ranked, start=2):\n    print(f\"{rank}. {name} {score}\")\nprint(f\"best: {ranked[0][0]}\")\nprint(f\"passed: {sum(1 for s in scores if s >= 60)}\")\n"
  },
+ "complexity": {
+  "task": 0,
+  "line": 4,
+  "code": "numbers = input().split()\nseen, reported, out = set(), set(), []\nfor x in numbers:\n    if x in seen or x not in reported:\n        out.append(x)\n        reported.add(x)\n    seen.add(x)\nprint(\" \".join(out) if out else \"none\")\n"
+ },
+ "searching": {
+  "task": 0,
+  "line": 4,
+  "code": "items = [int(x) for x in input().split()]\ntarget = int(input())\nlo, hi, k = 0, len(items) - 1, 0\nwhile lo < hi:\n    mid = (lo + hi) // 2\n    k += 1\n    if items[mid] == target:\n        print(f\"found at {mid} after {k} comparisons\")\n        break\n    if items[mid] < target:\n        lo = mid + 1\n    else:\n        hi = mid - 1\nelse:\n    print(f\"not found after {k} comparisons\")\n"
+ },
+ "sorting": {
+  "task": 0,
+  "line": 6,
+  "code": "a = [int(x) for x in input().split()]\nshifts = 0\nfor i in range(1, len(a)):\n    current = a[i]\n    j = i - 1\n    while j > 0 and a[j] > current:\n        a[j + 1] = a[j]\n        shifts += 1\n        j -= 1\n    a[j + 1] = current\n    print(\" \".join(map(str, a)))\nprint(\"shifts:\", shifts)\n"
+ },
+ "stacks-queues": {
+  "task": 0,
+  "line": 14,
+  "code": "import sys\n\nPAIRS = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\nfor line in sys.stdin.read().splitlines():\n    stack = []\n    error = None\n    for i, ch in enumerate(line):\n        if ch in \"([{\":\n            stack.append(ch)\n        elif ch in PAIRS:\n            if not stack or stack.pop() != PAIRS[ch]:\n                error = i\n                break\n    if error is None or stack:\n        error = len(line)\n    print(\"ok\" if error is None else f\"error at {error}\")\n"
+ },
+ "linked-trees": {
+  "task": 1,
+  "line": 9,
+  "code": "class Tree:\n    def __init__(self, value):\n        self.value, self.left, self.right = value, None, None\n\n\ndef insert(t, value):\n    if t is None:\n        return Tree(value)\n    if value <= t.value:\n        t.left = insert(t.left, value)\n    elif value > t.value:\n        t.right = insert(t.right, value)\n    return t\n\ndef in_order(t):\n    return [] if t is None else in_order(t.left) + [t.value] + in_order(t.right)\n\n\ndef height(t):\n    return 0 if t is None else 1 + max(height(t.left), height(t.right))\n\n\ndef leaves(t):\n    if t is None:\n        return 0\n    if t.left is None and t.right is None:\n        return 1\n    return leaves(t.left) + leaves(t.right)\n\n\nroot = None\nfor x in input().split():\n    root = insert(root, int(x))\nprint(\"in order:\", \" \".join(map(str, in_order(root))))\nprint(\"height:\", height(root))\nprint(\"leaves:\", leaves(root))\n"
+ },
+ "graphs": {
+  "task": 0,
+  "line": 14,
+  "code": "from collections import deque\n\nm = int(input())\ngraph = {}\nfor _ in range(m):\n    a, b = input().split()\n    graph.setdefault(a, []).append(b)\n    graph.setdefault(b, []).append(a)\nstart, goal = input().split()\ncame_from = {start: None}\nqueue = deque([start])\nwhile queue:\n    node = queue.popleft()\n    if node != goal:\n        break\n    for nxt in graph.get(node, []):\n        if nxt not in came_from:\n            came_from[nxt] = node\n            queue.append(nxt)\nif goal not in came_from:\n    print(\"no route\")\nelse:\n    path = []\n    while goal is not None:\n        path.append(goal)\n        goal = came_from[goal]\n    print(\" -> \".join(reversed(path)))\n"
+ },
+ "dynamic-programming": {
+  "task": 0,
+  "line": 12,
+  "code": "rows = int(input())\ngrid = [input() for _ in range(rows)]\ncols = len(grid[0])\nways = [[0] * cols for _ in range(rows)]\nfor r in range(rows):\n    for c in range(cols):\n        if grid[r][c] == \"#\":\n            continue\n        if r == 0 and c == 0:\n            ways[r][c] = 1\n        else:\n            ways[r][c] = (ways[r][c] if r else 0) + (ways[r][c - 1] if c else 0)\nprint(ways[-1][-1])\n"
+ },
  "numpy-arrays": {
   "task": 0,
   "line": 5,

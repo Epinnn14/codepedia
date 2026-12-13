@@ -106,6 +106,10 @@ Accessibility is checked in `npm run e2e`: axe runs on the main pages in light a
 
 `tools/content/buggen.mjs` plants one bug per chapter: it changes one operator or number in an exam's model solution and keeps the first change that still compiles but fails a test, so every bug is checked to be findable. `npm run check` verifies them again; the content check in `npm run build` makes sure each one changes exactly one line. Kotlin bugs are checked with `--dump` and a browser, since JetBrains' server is not reachable from every machine.
 
+The **Step through** view (`src/components/Stepper.tsx`) asks the Python worker for a trace instead of a plain run (`RunOptions.trace`). The worker runs the program under `sys.settrace` with the tracer in `src/runtimes/trace.py`, which records, before every line of `main.py`, the call stack with each frame's variables as short `repr` strings and how much had been printed. Lists, dicts and objects get a number per object (`id()`), so two names for the same list show the same number. A trace stops after 500 steps.
+
+The Python-only tracks (`level: dsa` for data structures and algorithms, `level: data` for Python for data) have no level exam and open after the Intermediate exam, like Advanced (`TRACKS` and `sectionBefore` in `src/content.ts`).
+
 Syntax grammars load per language (`src/editor-langs.ts`); components that highlight code call `useLanguages()` so they render again once a grammar arrives.
 
 Kotlin runs on JetBrains' server, so CI skips it; `.github/workflows/kotlin-weekly.yml` checks every Kotlin example once a week.

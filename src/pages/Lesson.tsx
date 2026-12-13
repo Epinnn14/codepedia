@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import LessonBody from '../components/LessonBody';
 import LangDot from '../components/LangDot';
-import { CODING_COUNT, examInfo, LEVELS, levelKey, levelOfTopic, levelUnlocked, lessonInfo, loadLesson, miniInfo, THEORY_COUNT, TOPICS, topicNumber, topicsOf } from '../content';
+import { CODING_COUNT, examInfo, isTrack, LEVELS, levelKey, levelOfTopic, levelUnlocked, lessonInfo, loadLesson, miniInfo, THEORY_COUNT, TOPICS, topicNumber, topicsOf } from '../content';
 import Review from '../components/Review';
 import MlAtlasCard from '../components/MlAtlasCard';
 import { practiceKey } from './Practice';
@@ -86,8 +86,8 @@ export default function Lesson({ lang, slug }: { lang: LangId; slug: string }) {
             </p>
           </section>
         )}
-        {level === 'data' ? (
-          !next && <MlAtlasCard />
+        {isTrack(level) ? (
+          level === 'data' && !next && <MlAtlasCard />
         ) : (
           <LevelExamCard lang={lang} level={level} passed={passedSet.has(levelKey(lang, level))} last={topicsOf(level).at(-1)?.slug === slug} />
         )}
@@ -134,7 +134,7 @@ export default function Lesson({ lang, slug }: { lang: LangId; slug: string }) {
             </ol>
           </nav>
         )}
-        {level !== 'data' && (
+        {!isTrack(level) && (
           <nav aria-labelledby="other-h" className="other-langs">
             <h2 id="other-h">{t('sameTopic')}</h2>
             <ul>

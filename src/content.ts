@@ -7,8 +7,11 @@ import index from './generated/content-index.json';
 
 /** The three levels with an exam each. */
 export type Level = 'beginner' | 'intermediate' | 'advanced';
-/** A level, or an extra track for one language (Python for data), which has no level exam. */
-export type Section = Level | 'data';
+/** A level, or an extra track for one language (Python: data structures and algorithms, and Python for data), which has no level exam. */
+export type Section = Level | 'dsa' | 'data';
+/** the extra tracks, in the order they are shown */
+export const TRACKS = ['dsa', 'data'] as const;
+export const isTrack = (s: string): s is 'dsa' | 'data' => s === 'dsa' || s === 'data';
 export interface Topic {
   slug: string;
   level: Section;
@@ -29,15 +32,15 @@ export const TOPICS = topics as Topic[];
 export const LEVELS: Level[] = ['beginner', 'intermediate', 'advanced'];
 export const topicsOf = (level: Section) => TOPICS.filter((x) => x.level === level);
 export const levelOfTopic = (slug: string): Section => TOPICS.find((x) => x.slug === slug)?.level ?? 'beginner';
-/** the section a locked section waits for: the level before it, or Intermediate for the data track */
-export const sectionBefore = (s: Section): Level | undefined => (s === 'data' ? 'intermediate' : LEVELS[LEVELS.indexOf(s) - 1]);
+/** the section a locked section waits for: the level before it, or Intermediate for an extra track */
+export const sectionBefore = (s: Section): Level | undefined => (isTrack(s) ? 'intermediate' : LEVELS[LEVELS.indexOf(s) - 1]);
 /** a level exam asks this many theory questions and coding tasks */
 export const THEORY_COUNT = 10;
 export const CODING_COUNT = 3;
 /** progress key for a passed level exam: "python/level/beginner" */
 export const levelKey = (lang: LangId, level: Level) => `${lang}/level/${level}`;
 /** Beginner is always open; every next level opens when the level exam before it is passed with 100%.
- * The Python data track opens with Advanced, after the Intermediate exam. */
+ * The Python tracks open with Advanced, after the Intermediate exam. */
 export const levelUnlocked = (passed: Set<string>, lang: LangId, level: Section) => {
   const before = sectionBefore(level);
   return !before || passed.has(levelKey(lang, before));
