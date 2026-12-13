@@ -30,6 +30,8 @@ jobs:
           exit 1
       - name: Build (checks the lessons, type-checks, bundles)
         run: npm run build
+      - name: Size budget
+        run: npm run size
       - name: Unit tests
         run: npm test
       - name: Browser checks

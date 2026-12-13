@@ -1,0 +1,29 @@
+name: Mistake in a lesson or exam
+description: A wrong explanation, a wrong answer, a typo, or an example that prints something else
+labels: [content]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: The address of the page, for example https://epinnn14.github.io/codepedia/#/python/loops
+    validations:
+      required: true
+  - type: dropdown
+    id: locale
+    attributes:
+      label: Language of the page
+      options: [English, Bahasa Indonesia]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong
+      description: Quote the sentence, question or code if you can.
+    validations:
+      required: true
+  - type: textarea
+    id: fix
+    attributes:
+      label: What it should say (optional)
