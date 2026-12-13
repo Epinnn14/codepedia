@@ -42,8 +42,8 @@ const TEXT = {
   startPython: { en: 'Start with Python', id: 'Mulai dengan Python' },
   atlasTitle: { en: 'The full course: ml-atlas', id: 'Kursus lengkapnya: ml-atlas' },
   atlasText: {
-    en: 'ml-atlas is a separate site made in the same way as codepedia: short lessons with diagrams and visuals you can play with, quizzes with explanations, and Python exercises that run and are tested in your browser. It is written in English.',
-    id: 'ml-atlas adalah situs terpisah yang dibuat dengan cara yang sama seperti codepedia: pelajaran singkat dengan diagram dan visual yang bisa dicoba, kuis dengan pembahasan, dan latihan Python yang dijalankan dan dites di browser. Situsnya berbahasa Inggris.',
+    en: 'ml-atlas is a separate site made in the same way as codepedia: short lessons with diagrams and visuals you can play with, quizzes with explanations, and Python exercises that run and are tested in your browser. It is written in English and Indonesian.',
+    id: 'ml-atlas adalah situs terpisah yang dibuat dengan cara yang sama seperti codepedia: pelajaran singkat dengan diagram dan visual yang bisa dicoba, kuis dengan pembahasan, dan latihan Python yang dijalankan dan dites di browser. Tersedia dalam bahasa Inggris dan Indonesia.',
   },
   open: { en: 'Open ml-atlas', id: 'Buka ml-atlas' },
   lessons: { en: 'lessons', id: 'pelajaran' },
