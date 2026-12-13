@@ -4,3 +4,4 @@ public/rt/
 *.zip
 .vite/
 tsconfig.tsbuildinfo
+__pycache__/
