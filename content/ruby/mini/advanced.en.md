@@ -1,0 +1,308 @@
+---
+title: Mini project: a ledger with undo
+---
+
+A complete program that uses what the Advanced chapters teach: functions as values, references and copies, and keeping data correct when something goes wrong. There is no score here: the tests show what is still wrong, hints are there when you are stuck, and the explanation and a model solution appear when you are done.
+
+<!-- task -->
+## Ledger with undo
+
+Keep the accounts of a small shop and answer commands, one per line (empty lines are ignored). Every account is a list of signed changes; its balance is their sum.
+
+**Commands.**
+
+- `open <name> <amount>` opens an account whose first change is `+amount`.
+- `deposit <name> <amount>` adds `+amount`; `withdraw <name> <amount>` adds `-amount`.
+- `transfer <from> <to> <amount>` adds `-amount` to the first account and `+amount` to the second.
+- `undo` takes back the last command that changed something and prints `undone <that command>`, its words joined by single spaces. Several `undo` in a row go further back.
+- `history <name>` prints `<name>: ` and the changes with their sign, joined by `, `, for example `sari: +100, -30, +20`.
+- `report` prints `<name> <balance>` for every account, highest balance first and equal balances in alphabetical order, then `total <sum of all balances>`. With no accounts it prints `(no accounts)`.
+
+The changing commands (open, deposit, withdraw, transfer) print nothing. After the last command print `accounts <how many>`.
+
+**Errors** print one line, change nothing, and cannot be undone. Check in this order:
+
+1. `error: unknown command <word>`,
+2. `error: usage: <command and its words>` when the number of words is wrong, for example `usage: transfer <from> <to> <amount>` or `usage: undo`,
+3. `error: bad amount <x>` when the amount is not a whole number from 1 to 999999 written with digits only,
+4. `error: account exists <name>` (open), `error: no account <name>` (every other command, the first name first),
+5. `error: same account` when a transfer names one account twice,
+6. `error: insufficient funds <name>` when a withdraw or transfer would make a balance negative,
+7. `error: nothing to undo`.
+
+Build `undo` from snapshots: before a command changes anything, keep a copy of all accounts together with the command, and `undo` puts the last copy back. The copy must be deep (copy the lists, not only the map), or later changes will leak into it. Use your language's functional tools (map, filter, sum, sort with a key) for `history` and `report`.
+
+```ruby starter
+class LedgerError < StandardError; end
+
+COMMANDS = {
+  'open' => ['open <name> <amount>', 2],
+  'deposit' => ['deposit <name> <amount>', 2],
+  'withdraw' => ['withdraw <name> <amount>', 2],
+  'transfer' => ['transfer <from> <to> <amount>', 3],
+  'undo' => ['undo', 0],
+  'history' => ['history <name>', 1],
+  'report' => ['report', 0]
+}.freeze
+
+# A whole number from 1 to 999999, written with digits only.
+def amount(text)
+  # your code here
+  0
+end
+
+class Ledger
+  attr_accessor :accounts
+  attr_reader :undo
+
+  def initialize
+    @accounts = {} # name -> array of signed changes
+    @undo = [] # [command line, accounts before it]
+  end
+
+  # A deep copy: the arrays are copied too, so later changes cannot reach it.
+  def snapshot
+    # your code here
+    @accounts
+  end
+
+  def balance(name)
+    # your code here
+    0
+  end
+
+  def ranking
+    # your code here
+    []
+  end
+end
+
+# Carries out one command and returns the lines to print.
+def run(ledger, words)
+  # your code here
+  []
+end
+
+ledger = Ledger.new
+$stdin.each_line do |raw|
+  words = raw.split
+  next if words.empty?
+
+  begin
+    run(ledger, words).each { |line| puts line }
+  rescue LedgerError => e
+    puts "error: #{e.message}"
+  end
+end
+puts "accounts #{ledger.accounts.size}"
+```
+
+```ruby solution
+class LedgerError < StandardError; end
+
+COMMANDS = {
+  'open' => ['open <name> <amount>', 2],
+  'deposit' => ['deposit <name> <amount>', 2],
+  'withdraw' => ['withdraw <name> <amount>', 2],
+  'transfer' => ['transfer <from> <to> <amount>', 3],
+  'undo' => ['undo', 0],
+  'history' => ['history <name>', 1],
+  'report' => ['report', 0]
+}.freeze
+
+# A whole number from 1 to 999999, written with digits only.
+def amount(text)
+  raise LedgerError, "bad amount #{text}" unless text.match?(/\A[0-9]{1,6}\z/) && text.to_i >= 1
+
+  text.to_i
+end
+
+class Ledger
+  attr_accessor :accounts
+  attr_reader :undo
+
+  def initialize
+    @accounts = {} # name -> array of signed changes
+    @undo = [] # [command line, accounts before it]
+  end
+
+  # A deep copy: the arrays are copied too, so later changes cannot reach it.
+  def snapshot
+    @accounts.transform_values(&:dup)
+  end
+
+  def balance(name)
+    @accounts.fetch(name).sum
+  end
+
+  def changes(name)
+    @accounts.fetch(name) { raise LedgerError, "no account #{name}" }
+  end
+
+  def ranking
+    @accounts.keys.sort_by { |n| [-balance(n), n] }
+  end
+end
+
+# Carries out one command and returns the lines to print.
+def run(ledger, words)
+  command, *args = words
+  usage, size = COMMANDS.fetch(command) { raise LedgerError, "unknown command #{command}" }
+  raise LedgerError, "usage: #{usage}" unless args.size == size
+
+  acc = ledger.accounts
+  case command
+  when 'undo'
+    line, before = ledger.undo.pop
+    raise LedgerError, 'nothing to undo' unless line
+
+    ledger.accounts = before
+    return ["undone #{line}"]
+  when 'history'
+    return ["#{args[0]}: " + ledger.changes(args[0]).map { |c| c.positive? ? "+#{c}" : c.to_s }.join(', ')]
+  when 'report'
+    return ['(no accounts)'] if acc.empty?
+
+    return ledger.ranking.map { |n| "#{n} #{ledger.balance(n)}" } + ["total #{acc.keys.sum { |n| ledger.balance(n) }}"]
+  end
+  a = amount(args.last)
+  before = ledger.snapshot
+  case command
+  when 'open'
+    raise LedgerError, "account exists #{args[0]}" if acc.key?(args[0])
+
+    acc[args[0]] = [a]
+  when 'deposit'
+    ledger.changes(args[0]) << a
+  when 'withdraw'
+    c = ledger.changes(args[0])
+    raise LedgerError, "insufficient funds #{args[0]}" if ledger.balance(args[0]) < a
+
+    c << -a
+  else
+    from = ledger.changes(args[0])
+    to = ledger.changes(args[1])
+    raise LedgerError, 'same account' if args[0] == args[1]
+    raise LedgerError, "insufficient funds #{args[0]}" if ledger.balance(args[0]) < a
+
+    from << -a
+    to << a
+  end
+  ledger.undo << [words.join(' '), before]
+  []
+end
+
+ledger = Ledger.new
+$stdin.each_line do |raw|
+  words = raw.split
+  next if words.empty?
+
+  begin
+    run(ledger, words).each { |line| puts line }
+  rescue LedgerError => e
+    puts "error: #{e.message}"
+  end
+end
+puts "accounts #{ledger.accounts.size}"
+```
+
+```tests
+in:
+open sari 100
+open budi 50
+deposit budi 70
+withdraw sari 30
+transfer budi sari 20
+history sari
+history budi
+report
+out:
+sari: +100, -30, +20
+budi: +50, +70, -20
+budi 100
+sari 90
+total 190
+accounts 2
+---
+in:
+open ana 10
+withdraw ana 11
+transfer ana ana 5
+transfer ana zed 5
+deposit zed 1
+open ana 5
+deposit ana -3
+deposit ana 0
+withdraw  ana  4
+history ana
+fly away
+out:
+error: insufficient funds ana
+error: same account
+error: no account zed
+error: no account zed
+error: account exists ana
+error: bad amount -3
+error: bad amount 0
+ana: +10, -4
+error: unknown command fly
+accounts 1
+---
+in:
+undo
+open x 5
+open y 5
+deposit x 10
+undo
+undo
+report
+history y
+undo
+report
+undo
+out:
+error: nothing to undo
+undone deposit x 10
+undone open y 5
+x 5
+total 5
+error: no account y
+undone open x 5
+(no accounts)
+error: nothing to undo
+accounts 0
+---
+in:
+open a 7
+open b 9
+open c 7
+transfer b c 2
+report
+undo extra
+report now
+history
+transfer a b
+undo
+report
+out:
+c 9
+a 7
+b 7
+total 23
+error: usage: undo
+error: usage: report
+error: usage: history <name>
+error: usage: transfer <from> <to> <amount>
+undone transfer b c 2
+b 9
+a 7
+c 7
+total 23
+accounts 3
+```
+
+<!-- explain -->
+**Theory.** `undo` works because every change is preceded by a snapshot of the whole ledger, and a snapshot is only safe when it shares nothing with the live data. A map holds references to its lists: copying only the map gives a new map that points at the same lists, so the next deposit would change the "old" copy too, and `undo` would bring back a state that already contains the change. A deep copy copies every list as well. (In C the arrays live inside the struct, so copying the struct is already deep; in PHP arrays are copied when assigned; in Rust `clone` copies everything it owns.) The second idea is to check everything before changing anything: a transfer that fails half way would leave money missing, so every check runs first and the two changes happen together at the end.
+
+**Practice.** Keep the order of the checks exactly as listed; the tests depend on it, and it is the order a reader expects (is this a command, is it complete, is the amount sensible, do the accounts exist, does the money cover it). Take the snapshot before the first change but push it only after the command succeeded, so a failed command can never be undone. A balance is `sum` over the changes, `history` is a `map` from each change to its signed text joined with `, `, and the ranking is one sort with two keys: the negative balance, then the name.
+<!-- /task -->

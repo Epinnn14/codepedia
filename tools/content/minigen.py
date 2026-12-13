@@ -3,7 +3,7 @@ in the same format as the chapter exams (without the quiz). Run from the reposit
 import os, sys, textwrap
 sys.path.insert(0, 'tools/content')
 sys.path.insert(0, 'tools/content/mini')
-import receipt, gradebook
+import receipt, gradebook, ledger
 
 FENCE = {'python': 'python', 'javascript': 'javascript', 'typescript': 'typescript', 'go': 'go', 'java': 'java', 'rust': 'rust',
          'c': 'c', 'cpp': 'cpp', 'csharp': 'csharp', 'kotlin': 'kotlin', 'php': 'php', 'ruby': 'ruby'}
@@ -177,6 +177,84 @@ PROJECTS = {
    **Teori.** Setiap bagian punya satu tugas. Siswa tahu nilai-nilainya sendiri dan cara mendeskripsikan dirinya, jadi aturan pembulatan rata-rata hanya ada di satu method. Buku nilai memiliki map dari nama ke siswa: menambah berarti mencari atau membuat siswanya, menghapus berarti memeriksa namanya ada, dan peringkat adalah pengurutan dengan dua kunci (rata-rata menurun, lalu nama menaik). `run` adalah satu-satunya bagian yang tahu kata-kata perintah, dan ia tidak pernah mencetak error sendiri: ia melaporkannya, lalu loop utama mengubah setiap error menjadi baris `error:`. Karena itu satu perintah yang salah tidak pernah menghentikan program.
 
    **Praktik.** Periksa banyaknya kata sebelum memakainya, dan pastikan nilai hanya berisi angka sebelum diubah menjadi bilangan, supaya `abc` atau `-5` menjadi error yang rapi, bukan crash. Simpan rata-rata sebagai bilangan bulat `a10` sampai saat dicetak; membagi dengan desimal lalu memformatnya membulatkan secara berbeda di tiap bahasa. Untuk peringkat, urutkan berdasarkan rata-rata yang dinegatifkan (atau bandingkan rata-ratanya dengan urutan terbalik), lalu berdasarkan nama.
+   ''')), 'advanced': dict(
+  module=ledger,
+  title=('Mini project: a ledger with undo', 'Proyek mini: buku kas dengan undo'),
+  task=('Ledger with undo', 'Buku kas dengan undo'),
+  intro=('''
+   A complete program that uses what the Advanced chapters teach: functions as values, references and copies, and keeping data correct when something goes wrong. There is no score here: the tests show what is still wrong, hints are there when you are stuck, and the explanation and a model solution appear when you are done.
+   ''', '''
+   Program lengkap yang memakai isi bab-bab Mahir: fungsi sebagai nilai, referensi dan salinan, serta menjaga data tetap benar saat ada yang gagal. Tidak ada nilai di sini: tes menunjukkan apa yang masih salah, petunjuk tersedia saat kamu buntu, dan pembahasan beserta contoh jawaban muncul setelah selesai.
+   '''),
+  statement=('''
+   Keep the accounts of a small shop and answer commands, one per line (empty lines are ignored). Every account is a list of signed changes; its balance is their sum.
+
+   **Commands.**
+
+   - `open <name> <amount>` opens an account whose first change is `+amount`.
+   - `deposit <name> <amount>` adds `+amount`; `withdraw <name> <amount>` adds `-amount`.
+   - `transfer <from> <to> <amount>` adds `-amount` to the first account and `+amount` to the second.
+   - `undo` takes back the last command that changed something and prints `undone <that command>`, its words joined by single spaces. Several `undo` in a row go further back.
+   - `history <name>` prints `<name>: ` and the changes with their sign, joined by `, `, for example `sari: +100, -30, +20`.
+   - `report` prints `<name> <balance>` for every account, highest balance first and equal balances in alphabetical order, then `total <sum of all balances>`. With no accounts it prints `(no accounts)`.
+
+   The changing commands (open, deposit, withdraw, transfer) print nothing. After the last command print `accounts <how many>`.
+
+   **Errors** print one line, change nothing, and cannot be undone. Check in this order:
+
+   1. `error: unknown command <word>`,
+   2. `error: usage: <command and its words>` when the number of words is wrong, for example `usage: transfer <from> <to> <amount>` or `usage: undo`,
+   3. `error: bad amount <x>` when the amount is not a whole number from 1 to 999999 written with digits only,
+   4. `error: account exists <name>` (open), `error: no account <name>` (every other command, the first name first),
+   5. `error: same account` when a transfer names one account twice,
+   6. `error: insufficient funds <name>` when a withdraw or transfer would make a balance negative,
+   7. `error: nothing to undo`.
+
+   Build `undo` from snapshots: before a command changes anything, keep a copy of all accounts together with the command, and `undo` puts the last copy back. The copy must be deep (copy the lists, not only the map), or later changes will leak into it. Use your language's functional tools (map, filter, sum, sort with a key) for `history` and `report`.
+   ''', '''
+   Kelola rekening sebuah toko kecil dan jawab perintah, satu per baris (baris kosong diabaikan). Setiap rekening adalah list perubahan bertanda; saldonya adalah jumlah semua perubahan itu.
+
+   **Perintah.**
+
+   - `open <nama> <jumlah>` membuka rekening dengan perubahan pertama `+jumlah`.
+   - `deposit <nama> <jumlah>` menambahkan `+jumlah`; `withdraw <nama> <jumlah>` menambahkan `-jumlah`.
+   - `transfer <dari> <ke> <jumlah>` menambahkan `-jumlah` ke rekening pertama dan `+jumlah` ke rekening kedua.
+   - `undo` membatalkan perintah terakhir yang mengubah sesuatu dan mencetak `undone <perintah itu>`, kata-katanya digabung dengan satu spasi. Beberapa `undo` berturut-turut mundur lebih jauh.
+   - `history <nama>` mencetak `<nama>: ` lalu perubahan beserta tandanya, digabung dengan `, `, misalnya `sari: +100, -30, +20`.
+   - `report` mencetak `<nama> <saldo>` untuk setiap rekening, saldo tertinggi lebih dulu dan saldo yang sama diurutkan menurut abjad, lalu `total <jumlah semua saldo>`. Jika belum ada rekening, cetak `(no accounts)`.
+
+   Perintah yang mengubah data (open, deposit, withdraw, transfer) tidak mencetak apa pun. Setelah perintah terakhir, cetak `accounts <banyak rekening>`.
+
+   **Error** mencetak satu baris, tidak mengubah apa pun, dan tidak bisa di-undo. Periksa dengan urutan ini:
+
+   1. `error: unknown command <kata>`,
+   2. `error: usage: <perintah dan kata-katanya>` jika banyaknya kata salah, misalnya `usage: transfer <from> <to> <amount>` atau `usage: undo`,
+   3. `error: bad amount <x>` jika jumlahnya bukan bilangan bulat 1 sampai 999999 yang hanya ditulis dengan angka,
+   4. `error: account exists <nama>` (open), `error: no account <nama>` (perintah lainnya, nama pertama lebih dulu),
+   5. `error: same account` jika transfer menyebut rekening yang sama dua kali,
+   6. `error: insufficient funds <nama>` jika withdraw atau transfer membuat saldo menjadi negatif,
+   7. `error: nothing to undo`.
+
+   Bangun `undo` dari snapshot: sebelum sebuah perintah mengubah apa pun, simpan salinan semua rekening bersama perintahnya, lalu `undo` mengembalikan salinan terakhir. Salinannya harus dalam (salin list-nya juga, bukan hanya map-nya), kalau tidak perubahan berikutnya ikut masuk ke salinan. Pakai alat fungsional bahasamu (map, filter, sum, sort dengan key) untuk `history` dan `report`.
+   '''),
+  tests=[
+   ('open sari 100\nopen budi 50\ndeposit budi 70\nwithdraw sari 30\ntransfer budi sari 20\nhistory sari\nhistory budi\nreport\n',
+    'sari: +100, -30, +20\nbudi: +50, +70, -20\nbudi 100\nsari 90\ntotal 190\naccounts 2\n'),
+   ('open ana 10\nwithdraw ana 11\ntransfer ana ana 5\ntransfer ana zed 5\ndeposit zed 1\nopen ana 5\ndeposit ana -3\ndeposit ana 0\nwithdraw  ana  4\nhistory ana\nfly away\n',
+    'error: insufficient funds ana\nerror: same account\nerror: no account zed\nerror: no account zed\nerror: account exists ana\nerror: bad amount -3\nerror: bad amount 0\nana: +10, -4\nerror: unknown command fly\naccounts 1\n'),
+   ('undo\nopen x 5\nopen y 5\ndeposit x 10\nundo\nundo\nreport\nhistory y\nundo\nreport\nundo\n',
+    'error: nothing to undo\nundone deposit x 10\nundone open y 5\nx 5\ntotal 5\nerror: no account y\nundone open x 5\n(no accounts)\nerror: nothing to undo\naccounts 0\n'),
+   ('open a 7\nopen b 9\nopen c 7\ntransfer b c 2\nreport\nundo extra\nreport now\nhistory\ntransfer a b\nundo\nreport\n',
+    'c 9\na 7\nb 7\ntotal 23\nerror: usage: undo\nerror: usage: report\nerror: usage: history <name>\nerror: usage: transfer <from> <to> <amount>\nundone transfer b c 2\nb 9\na 7\nc 7\ntotal 23\naccounts 3\n'),
+  ],
+  explain=('''
+   **Theory.** `undo` works because every change is preceded by a snapshot of the whole ledger, and a snapshot is only safe when it shares nothing with the live data. A map holds references to its lists: copying only the map gives a new map that points at the same lists, so the next deposit would change the "old" copy too, and `undo` would bring back a state that already contains the change. A deep copy copies every list as well. (In C the arrays live inside the struct, so copying the struct is already deep; in PHP arrays are copied when assigned; in Rust `clone` copies everything it owns.) The second idea is to check everything before changing anything: a transfer that fails half way would leave money missing, so every check runs first and the two changes happen together at the end.
+
+   **Practice.** Keep the order of the checks exactly as listed; the tests depend on it, and it is the order a reader expects (is this a command, is it complete, is the amount sensible, do the accounts exist, does the money cover it). Take the snapshot before the first change but push it only after the command succeeded, so a failed command can never be undone. A balance is `sum` over the changes, `history` is a `map` from each change to its signed text joined with `, `, and the ranking is one sort with two keys: the negative balance, then the name.
+   ''', '''
+   **Teori.** `undo` bisa bekerja karena setiap perubahan didahului snapshot seluruh buku kas, dan snapshot hanya aman jika tidak berbagi apa pun dengan data yang sedang dipakai. Map menyimpan referensi ke list-listnya: menyalin map saja menghasilkan map baru yang menunjuk ke list yang sama, sehingga deposit berikutnya ikut mengubah salinan "lama", dan `undo` mengembalikan keadaan yang sudah berisi perubahan itu. Salinan dalam (deep copy) juga menyalin setiap list. (Di C array berada di dalam struct, jadi menyalin struct sudah merupakan salinan dalam; di PHP array disalin saat di-assign; di Rust `clone` menyalin semua yang dimilikinya.) Ide kedua adalah memeriksa semuanya sebelum mengubah apa pun: transfer yang gagal di tengah jalan akan membuat uang hilang, jadi semua pemeriksaan dijalankan dulu dan kedua perubahan terjadi bersamaan di akhir.
+
+   **Praktik.** Ikuti urutan pemeriksaan persis seperti di daftar; tes bergantung padanya, dan itu urutan yang diharapkan pembaca (apakah ini perintah, apakah lengkap, apakah jumlahnya masuk akal, apakah rekeningnya ada, apakah uangnya cukup). Ambil snapshot sebelum perubahan pertama, tetapi simpan ke tumpukan undo hanya setelah perintahnya berhasil, supaya perintah yang gagal tidak pernah bisa di-undo. Saldo adalah `sum` dari perubahan, `history` adalah `map` dari setiap perubahan ke teks bertanda yang digabung dengan `, `, dan peringkat adalah satu pengurutan dengan dua kunci: saldo yang dinegatifkan, lalu nama.
    ''')),
 }
 
