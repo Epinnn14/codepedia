@@ -9,12 +9,10 @@
 // Python runs in Pyodide under Node. Every other language runs in a headless browser on the dev
 // server, through the site's own runtimes (window.__codepediaRun, enabled by ?harness).
 // Kotlin needs JetBrains' compiler service and is skipped when it cannot be reached.
-import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { loadPyodide } from 'pyodide';
 import { normalizeOutput, parseExam, parseLesson } from '../src/lib/lesson.ts';
-import { PYTHON_PRELUDE, tidyTraceback } from '../src/runtimes/python-tidy.ts';
+import { closeRunners, kotlinReachable, run, shown } from './runners.mjs';
 
 const root = new URL('..', import.meta.url).pathname;
 const args = process.argv.slice(2);
@@ -23,107 +21,6 @@ const skipAt = args.indexOf('--skip');
 const skip = new Set(skipAt >= 0 ? args[skipAt + 1].split(',') : []);
 const [onlyLang, onlySlug] = args.filter((a, i) => !a.startsWith('--') && (skipAt < 0 || i !== skipAt + 1));
 const LANGS = ['python', 'javascript', 'typescript', 'go', 'java', 'rust', 'c', 'cpp', 'csharp', 'kotlin', 'php', 'ruby'];
-
-// ---------- Python in Node
-let py;
-async function runPython(code, stdin, echo = true) {
-  py ??= await loadPyodide({ stdout: () => {}, stderr: () => {} });
-  let out = '';
-  let err = '';
-  const d1 = new TextDecoder();
-  const d2 = new TextDecoder();
-  py.setStdout({ write: (b) => ((out += d1.decode(b, { stream: true })), b.length) });
-  py.setStderr({ write: (b) => ((err += d2.decode(b, { stream: true })), b.length) });
-  const lines = stdin.split('\n');
-  if (lines.at(-1) === '') lines.pop();
-  let i = 0;
-  py.setStdin({ stdin: () => (i < lines.length ? lines[i++] + '\n' : undefined) });
-  py.FS.mkdirTree('/home/pyodide');
-  py.FS.writeFile('/home/pyodide/main.py', code);
-  const globals = py.globals.get('dict')();
-  globals.set('__name__', '__main__');
-  globals.set('__file__', '/home/pyodide/main.py');
-  py.runPython('import linecache, os; linecache.checkcache(); os.chdir("/home/pyodide")', { globals });
-  py.runPython(PYTHON_PRELUDE, { filename: '<codepedia>' });
-  py.runPython(`import builtins; builtins.input.echo = ${echo ? 'True' : 'False'}`);
-  let ok = true;
-  try {
-    py.runPython(code, { globals, filename: '/home/pyodide/main.py' });
-    py.runPython('import sys; sys.stdout.flush(); sys.stderr.flush()');
-  } catch (x) {
-    ok = false;
-    err += tidyTraceback(String(x.message ?? x)) + '\n';
-  }
-  return { stdout: out, stderr: err, ok };
-}
-
-// ---------- everything else in a browser
-let browser;
-let page;
-let server;
-async function browserPage() {
-  if (page) return page;
-  let base = process.env.BASE_URL;
-  if (!base) {
-    const port = 4391;
-    // the dev server serves the compilers from public/rt/, which `npm run dev` fills through predev
-    execFileSync(process.execPath, [join(root, 'scripts', 'copy-runtimes.mjs')], { stdio: 'inherit' });
-    server = spawn('npx', ['vite', '--port', String(port), '--strictPort'], { cwd: root, stdio: 'ignore' });
-    base = `http://localhost:${port}/`;
-    for (let i = 0; i < 120; i++) {
-      try {
-        if ((await fetch(base)).ok) break;
-      } catch {
-        /* starting */
-      }
-      await new Promise((r) => setTimeout(r, 250));
-    }
-  }
-  const { chromium } = await import('playwright');
-  browser = await chromium.launch();
-  page = await browser.newPage();
-  await page.goto(base + '?harness');
-  await page.waitForFunction(() => typeof window.__codepediaRun === 'function' && crossOriginIsolated, null, { timeout: 120_000 });
-  return page;
-}
-let runs = 0;
-async function freshPage() {
-  await page?.close().catch(() => {});
-  page = await browser.newPage();
-  await page.goto(page.url() === 'about:blank' ? (process.env.BASE_URL ?? 'http://localhost:4391/') + '?harness' : page.url());
-  await page.waitForFunction(() => typeof window.__codepediaRun === 'function' && crossOriginIsolated, null, { timeout: 120_000 });
-  return page;
-}
-async function runInBrowser(lang, code, stdin, echo = true) {
-  let p = await browserPage();
-  // compilers built to WebAssembly keep memory between runs; start a clean page now and then
-  if (++runs % 60 === 0) p = await freshPage();
-  for (let attempt = 0; ; attempt++) {
-    try {
-      return await p.evaluate(([l, c, s, e]) => window.__codepediaRun(l, c, s, { echoInput: e }), [lang, code, stdin, echo]);
-    } catch (x) {
-      if (attempt > 1) throw x;
-      if (/crashed/i.test(String(x))) {
-        p = await freshPage();
-        continue;
-      }
-      // the dev server reloads the page once after it optimises dependencies on first use
-      if (!/context was destroyed|navigation|__codepediaRun/.test(String(x))) throw x;
-      await p.waitForFunction(() => typeof window.__codepediaRun === 'function' && crossOriginIsolated, null, { timeout: 120_000 });
-    }
-  }
-}
-async function kotlinReachable() {
-  try {
-    return (await fetch('https://api.kotlinlang.org/versions', { signal: AbortSignal.timeout(8000) })).ok;
-  } catch {
-    return false;
-  }
-}
-
-const run = (lang, code, stdin, echo) => (lang === 'python' ? runPython(code, stdin, echo) : runInBrowser(lang, code, stdin, echo));
-/** what a lesson's ```output block shows: stdout, then stderr or the compile error */
-const shown = (r) => (r.stdout + (r.compileError ? r.compileError.replace(/\n?$/, '\n') : r.stderr) + (r.stopped ? `[stopped: ${r.stopped}]\n` : '')).replace(/([^\n])$/, '$1\n');
 
 let failed = 0;
 let passed = 0;
@@ -172,6 +69,7 @@ try {
 
     // exams: the model solution must pass every test; the starter must compile and run
     const exams = join(dir, 'exams');
+    const bugs = existsSync(join(dir, 'bugs.json')) ? JSON.parse(readFileSync(join(dir, 'bugs.json'), 'utf8')) : {};
     if (existsSync(exams)) {
       for (const f of readdirSync(exams).filter((x) => x.endsWith('.md') && wanted(x)).sort()) {
         const exam = parseExam(readFileSync(join(exams, f), 'utf8'));
@@ -184,6 +82,24 @@ try {
           const s = await run(lang, task.starter, task.tests[0]?.input ?? '', false);
           if (s.compileError) fail(`${lang}/exams/${f} task ${ti + 1} starter compiles`, '(compiles)', s.compileError);
           else passed++;
+        }
+        // the planted bug compiles and fails at least one test
+        const slug = f.replace(/^\d\d-|\.(en|id)\.md$/g, '');
+        const bug = f.endsWith('.en.md') ? bugs[slug] : null;
+        const bugTask = bug && exam.tasks[bug.task];
+        if (bugTask) {
+          let caught = false;
+          let broken = null;
+          for (const test of bugTask.tests) {
+            const r = await run(lang, bug.code, test.input, false);
+            if (r.compileError) broken = r.compileError;
+            if (broken || !r.ok || normalizeOutput(r.stdout) !== normalizeOutput(test.output)) {
+              caught = true;
+              break;
+            }
+          }
+          if (caught && !broken) passed++;
+          else fail(`${lang}/bugs.json ${slug}`, 'compiles and fails a test', broken ?? 'passes every test');
         }
       }
     }
@@ -222,8 +138,7 @@ try {
     }
   }
 } finally {
-  await browser?.close();
-  server?.kill();
+  await closeRunners();
 }
 
 console.log(`\n${passed} check(s) pass${failed ? `, ${failed} do not` : ''}.`);

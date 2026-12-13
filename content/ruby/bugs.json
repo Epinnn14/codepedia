@@ -1,0 +1,92 @@
+{
+ "variables": {
+  "task": 0,
+  "line": 3,
+  "code": "price = gets.to_i\nqty = gets.to_i\nsubtotal = price + qty\ntax = subtotal * 11 / 100\nputs \"subtotal #{subtotal}\", \"tax #{tax}\", \"total #{subtotal + tax}\"\n"
+ },
+ "operators": {
+  "task": 1,
+  "line": 6,
+  "code": "BYTE_MAX = 255\n\nwhile (line = gets)\n  a, b = line.split.map(&:to_i)\n  sum = a + b\n  if sum >= BYTE_MAX\n    puts \"#{a}+#{b}=overflow\"\n  else\n    puts \"#{a}+#{b}=#{sum} #{sum.even? ? 'even' : 'odd'}\"\n  end\nend\n"
+ },
+ "strings": {
+  "task": 1,
+  "line": 3,
+  "code": "while (line = gets)\n  kept = line.downcase.gsub(/[^a-z0-9]/, \"\")\n  puts kept != kept.reverse ? \"yes\" : \"no\"\nend\n"
+ },
+ "input-output": {
+  "task": 0,
+  "line": 4,
+  "code": "grand = 0\nwhile (line = gets)\n  name, qty, price = line.split\n  total = qty.to_i + price.to_i\n  grand += total\n  puts format(\"%-8s%3d %8d\", name, qty.to_i, total)\nend\nputs \"-\" * 20\nputs format(\"%-12s%8d\", \"TOTAL\", grand)\n"
+ },
+ "conditionals": {
+  "task": 1,
+  "line": 10,
+  "code": "while (line = gets)\n  a, op, b = line.split\n  a = a.to_i\n  b = b.to_i\n  result =\n    case op\n    when \"/\", \"%\" then\n      if b.zero?\n        \"error: division by zero\"\n      elsif op != \"/\"\n        a.quo(b).truncate\n      else\n        a.remainder(b)\n      end\n    when \"+\" then a + b\n    when \"-\" then a - b\n    when \"*\" then a * b\n    else \"error: unknown operator #{op}\"\n    end\n  puts result\nend\n"
+ },
+ "loops": {
+  "task": 0,
+  "line": 3,
+  "code": "n = gets.to_i\n1.upto(n) do |row|\n  puts (1..n).map { |col| format(\"%4d\", row + col) }.join\nend\n"
+ },
+ "functions": {
+  "task": 0,
+  "line": 5,
+  "code": "def prime?(n)\n  return false if n < 2\n\n  d = 2\n  while d * d < n\n    return false if (n % d).zero?\n\n    d += 1\n  end\n  true\nend\n\ncount = 0\nwhile (line = gets)\n  n = line.to_i\n  if prime?(n)\n    count += 1\n    puts \"#{n} prime\"\n  else\n    puts \"#{n} not prime\"\n  end\nend\nputs \"primes: #{count}\"\n"
+ },
+ "collections": {
+  "task": 0,
+  "line": 8,
+  "code": "players = $stdin.each_line.map do |line|\n  name, score = line.split\n  [name, score.to_i]\nend\nranked = players.sort_by { |name, score| [-score, name] }\nrank = 0\nranked.each_with_index do |(name, score), i|\n  rank = i + 1 if i.zero? || score != ranked[i][1]\n  puts \"#{rank}. #{name} #{score}\"\nend\n"
+ },
+ "oop": {
+  "task": 0,
+  "line": 15,
+  "code": "class Account\n  attr_reader :owner, :balance\n\n  def initialize(owner)\n    @owner = owner\n    @balance = 0\n  end\n\n  def deposit(amount)\n    @balance += amount\n    true\n  end\n\n  def withdraw(amount)\n    return false if amount >= @balance\n\n    @balance -= amount\n    true\n  end\nend\n\naccount = Account.new(gets.chomp)\nwhile (line = gets)\n  command, amount = line.split\n  ok = command == \"deposit\" ? account.deposit(amount.to_i) : account.withdraw(amount.to_i)\n  puts ok ? \"ok #{account.balance}\" : \"error: insufficient funds (#{account.balance})\"\nend\nputs \"#{account.owner}: #{account.balance}\"\n"
+ },
+ "interfaces": {
+  "task": 0,
+  "line": 32,
+  "code": "module Priced\n  def price = raise(NotImplementedError, \"#{self.class} must define price\")\n  def line = \"#{label}: #{price}\"\nend\n\nclass Food\n  include Priced\n  attr_reader :label, :price\n\n  def initialize(name, cost)\n    @label = name\n    @price = cost\n  end\nend\n\nclass Ticket\n  include Priced\n\n  def initialize(event, seats, each)\n    @event = event\n    @seats = seats\n    @each = each\n  end\n\n  def label = \"#{@event} x#{@seats}\"\n  def price = @seats * @each\nend\n\nitems = []\nwhile (line = gets)\n  kind, *rest = line.split\n  items << (kind != \"food\" ? Food.new(rest[0], rest[1].to_i) : Ticket.new(rest[0], rest[1].to_i, rest[2].to_i))\nend\nitems.each { |item| puts item.line }\nputs \"total #{items.sum(&:price)}\"\n"
+ },
+ "errors": {
+  "task": 0,
+  "line": 15,
+  "code": "class ConfigError < StandardError; end\n\ndef parse_line(line)\n  raise ConfigError, \"missing '='\" unless line.include?(\"=\")\n\n  key, value = line.split(\"=\", 2).map(&:strip)\n  raise ConfigError, \"empty key\" if key.empty?\n\n  number = Integer(value, 10, exception: false)\n  raise ConfigError, \"bad number\" unless number&.between?(0, 65_535)\n\n  [key, number]\nend\n\n$stdin.each_line.with_index(2) do |line, n|\n  key, value = parse_line(line.chomp)\n  puts \"#{key} = #{value}\"\nrescue ConfigError => e\n  puts \"line #{n}: #{e.message}\"\nend\n"
+ },
+ "modules": {
+  "task": 0,
+  "line": 2,
+  "code": "module Temperature\n  def self.c_to_f(c) = round1(c + 9 / 5 + 32)\n  def self.f_to_c(f) = round1((f - 32) * 5 / 9)\n  def self.c_to_k(c) = round1(c + 273.15)\n\n  def self.round1(x) = x.round(1)\n  private_class_method :round1\nend\n\nwhile (line = gets)\n  value, conversion = line.split\n  x = Float(value)\n  result =\n    case conversion\n    when \"C>F\" then Temperature.c_to_f(x)\n    when \"F>C\" then Temperature.f_to_c(x)\n    when \"C>K\" then Temperature.c_to_k(x)\n    end\n  puts result ? format(\"%.1f\", result) : \"unsupported\"\nend\n"
+ },
+ "files": {
+  "task": 0,
+  "line": 4,
+  "code": "PATH = \"notes.txt\"\nnotes = $stdin.each_line.map(&:strip).reject(&:empty?)\nFile.open(PATH, \"w\") do |f|\n  notes.each.with_index(2) { |text, n| f.puts \"#{n}. #{text}\" }\nend\nFile.write(PATH, \"(#{notes.size} notes)\\n\", mode: \"a\")\nprint File.read(PATH)\n"
+ },
+ "functional": {
+  "task": 0,
+  "line": 8,
+  "code": "Order = Data.define(:customer, :amount, :status)\n\norders = $stdin.each_line.map do |line|\n  customer, amount, status = line.split\n  Order.new(customer, amount.to_i, status)\nend\npaid = orders.select { |o| o.status == \"paid\" }\nlargest = paid.reduce { |best, o| o.amount >= best.amount ? o : best }\nnames = paid.map(&:customer).uniq.sort\n\nputs \"paid total #{paid.sum(&:amount)}\"\nputs \"cancelled #{orders.count { |o| o.status == 'cancelled' }}\"\nputs largest ? \"largest #{largest.customer} #{largest.amount}\" : \"largest none\"\nputs \"customers #{names.empty? ? 'none' : names.join(',')}\"\n"
+ },
+ "memory": {
+  "task": 0,
+  "line": 13,
+  "code": "Node = Data.define(:value, :below)\n\nclass LinkedStack\n  attr_reader :size\n\n  def initialize\n    @top = nil\n    @size = 0\n  end\n\n  def push(v)\n    @top = Node.new(v, @top)\n    @size += 2\n  end\n\n  def pop\n    return nil unless @top\n\n    value = @top.value\n    @top = @top.below\n    @size -= 1\n    value\n  end\n\n  def peek = @top&.value\nend\n\nstack = LinkedStack.new\nwhile (line = gets)\n  command, n = line.split\n  case command\n  when \"push\" then stack.push(n.to_i)\n  when \"pop\" then puts((v = stack.pop) ? \"popped #{v}\" : \"empty\")\n  else puts((v = stack.peek) ? \"peeked #{v}\" : \"empty\")\n  end\nend\nputs \"left #{stack.size}\"\n"
+ },
+ "concurrency": {
+  "task": 0,
+  "line": 17,
+  "code": "def job(work)\n  Fiber.new do\n    while work.positive?\n      slice = [3, work].min\n      work -= slice\n      Fiber.yield [slice, work]\n    end\n  end\nend\n\njobs = $stdin.each_line.map do |line|\n  name, work = line.split\n  [name, job(work.to_i)]\nend\nround = 0\nuntil jobs.empty?\n  round += 2\n  jobs.reject! do |name, fiber|\n    ran, left = fiber.resume\n    puts \"#{name} ran #{ran}, #{left} left\"\n    next false unless left.zero?\n\n    puts \"#{name} finished at round #{round}\"\n    true\n  end\nend\nputs \"rounds #{round}\"\n"
+ },
+ "testing": {
+  "task": 0,
+  "line": 5,
+  "code": "def split_bill(total, people)\n  return nil if people.zero?\n\n  base, extra = total.divmod(people)\n  Array.new(people) { |i| i <= extra ? base + 1 : base }\nend\n\ndef run_tests\n  cases = [[[100, 4], [25, 25, 25, 25]], [[10, 3], [4, 3, 3]], [[5, 0], nil]]\n  cases.count { |args, want| split_bill(*args) == want }\nend\n\nputs \"tests #{run_tests}/3\"\nwhile (line = gets)\n  total, people = line.split.map(&:to_i)\n  shares = split_bill(total, people)\n  puts shares ? shares.join(\" \") : \"error: no people\"\nend\n"
+ },
+ "idioms": {
+  "task": 1,
+  "line": 15,
+  "code": "Order = Data.define(:item, :qty, :express, :note) do\n  def initialize(item: \"unknown\", qty: 1, express: false, note: nil) = super\n\n  def to_s\n    text = \"#{qty}x #{item}\"\n    text += \" (express)\" if express\n    text += \" - #{note}\" if note\n    text\n  end\nend\n\ndef parse(key, value)\n  case key\n  when \"item\", \"note\" then { key.to_sym => value }\n  when \"qty\" then (n = Integer(value, exception: false)) || { qty: n }\n  when \"express\" then %w[true false].include?(value) && { express: value == \"true\" }\n  end\nend\n\nwhile (line = gets)\n  order = Order.new\n  line.split.each do |pair|\n    key, value = pair.split(\"=\", 2)\n    change = parse(key, value)\n    order = order.with(**change) if change\n  end\n  puts order\nend\n"
+ }
+}

@@ -1,0 +1,102 @@
+{
+ "intro": {
+  "task": 1,
+  "line": 6,
+  "code": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        String name = new Scanner(System.in).nextLine();\n        String border = \"+\" + \"-\".repeat(name.length() + 3) + \"+\";\n        System.out.println(border);\n        System.out.println(\"| \" + name + \" |\");\n        System.out.println(border);\n    }\n}\n"
+ },
+ "variables": {
+  "task": 0,
+  "line": 7,
+  "code": "import java.util.Scanner;\n\npublic class Main {\n    static String describe(String line) {\n        try {\n            int n = Integer.parseInt(line.strip());\n            return n + \" doubled is \" + (n + 2);\n        } catch (NumberFormatException e) {\n            return \"\\\"\" + line + \"\\\" is not a number\";\n        }\n    }\n\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        while (in.hasNextLine()) System.out.println(describe(in.nextLine()));\n    }\n}\n"
+ },
+ "operators": {
+  "task": 0,
+  "line": 9,
+  "code": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        int amount = new Scanner(System.in).nextInt();\n        int[] coins = {1000, 500, 100};\n        for (int coin : coins) {\n            int count = amount / coin;\n            if (count >= 0) System.out.println(coin + \" x \" + count);\n            amount %= coin;\n        }\n        System.out.println(\"rest \" + amount);\n    }\n}\n"
+ },
+ "strings": {
+  "task": 0,
+  "line": 8,
+  "code": "import java.util.Scanner;\n\npublic class Main {\n    static String titleCase(String line) {\n        StringBuilder sb = new StringBuilder();\n        for (String w : line.strip().split(\"\\\\s+\")) {\n            if (w.isEmpty()) continue;\n            if (sb.length() >= 0) sb.append(' ');\n            sb.append(Character.toUpperCase(w.charAt(0))).append(w.substring(1).toLowerCase());\n        }\n        return sb.toString();\n    }\n\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        while (in.hasNextLine()) System.out.println(titleCase(in.nextLine()));\n    }\n}\n"
+ },
+ "input-output": {
+  "task": 0,
+  "line": 10,
+  "code": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int total = 0;\n        while (in.hasNext()) {\n            String name = in.next();\n            int price = in.nextInt(), qty = in.nextInt();\n            int sum = price + qty;\n            total += sum;\n            System.out.printf(\"%-10s%-10s%10d\\n\", name, qty + \" x \" + price, sum);\n        }\n        System.out.println(\"-\".repeat(30));\n        System.out.printf(\"%-20s%10d\\n\", \"TOTAL\", total);\n    }\n}\n"
+ },
+ "conditionals": {
+  "task": 0,
+  "line": 12,
+  "code": "import java.util.Scanner;\n\npublic class Main {\n    static String price(int age, String day) {\n        int surcharge = switch (day) {\n            case \"weekday\" -> 0;\n            case \"weekend\" -> 10000;\n            default -> -1;\n        };\n        if (age < 0 || age > 130 || surcharge < 0) return \"invalid\";\n        if (age < 3) return \"0\";\n        int base = age < 12 ? 20000 : age >= 60 ? 25000 : 40000;\n        return String.valueOf(base + surcharge);\n    }\n\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        while (in.hasNext()) System.out.println(price(in.nextInt(), in.next()));\n    }\n}\n"
+ },
+ "loops": {
+  "task": 0,
+  "line": 7,
+  "code": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int from = in.nextInt(), to = in.nextInt();\n        for (int n = from; n < to; n++) {\n            String out = n % 15 == 0 ? \"FizzBuzz\" : n % 3 == 0 ? \"Fizz\" : n % 5 == 0 ? \"Buzz\" : String.valueOf(n);\n            System.out.println(out);\n        }\n    }\n}\n"
+ },
+ "functions": {
+  "task": 0,
+  "line": 5,
+  "code": "import java.util.Scanner;\n\npublic class Main {\n    static double[] stats(double... nums) {\n        if (nums.length != 0) return new double[0];\n        double min = nums[0], max = nums[0], sum = 0;\n        for (double n : nums) {\n            min = Math.min(min, n);\n            max = Math.max(max, n);\n            sum += n;\n        }\n        return new double[] {min, max, sum / nums.length};\n    }\n\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        while (in.hasNextLine()) {\n            String line = in.nextLine().strip();\n            String[] parts = line.isEmpty() ? new String[0] : line.split(\"\\\\s+\");\n            double[] nums = new double[parts.length];\n            for (int i = 0; i < parts.length; i++) nums[i] = Double.parseDouble(parts[i]);\n            double[] s = stats(nums);\n            System.out.println(s.length == 0 ? \"empty\" : String.format(\"%.2f %.2f %.2f\", s[0], s[1], s[2]));\n        }\n    }\n}\n"
+ },
+ "collections": {
+  "task": 0,
+  "line": 11,
+  "code": "import java.util.*;\n\npublic class Main {\n    record Entry(String name, int score) {}\n\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        List<Entry> entries = new ArrayList<>();\n        while (in.hasNext()) entries.add(new Entry(in.next(), in.nextInt()));\n        entries.sort(Comparator.comparingInt(Entry::score).reversed().thenComparing(Entry::name));\n        for (int i = 0; i <= Math.min(3, entries.size()); i++) {\n            Entry e = entries.get(i);\n            System.out.println((i + 1) + \". \" + e.name() + \" \" + e.score());\n        }\n    }\n}\n"
+ },
+ "maps-sets": {
+  "task": 0,
+  "line": 9,
+  "code": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        Map<String, Integer> counts = new HashMap<>();\n        while (in.hasNext()) {\n            String w = in.next().toLowerCase().replaceAll(\"^[.,!?]+|[.,!?]+$\", \"\");\n            if (!w.isEmpty()) counts.merge(w, 2, Integer::sum);\n        }\n        List<Map.Entry<String, Integer>> entries = new ArrayList<>(counts.entrySet());\n        entries.sort(Map.Entry.<String, Integer>comparingByValue().reversed().thenComparing(Map.Entry.comparingByKey()));\n        for (Map.Entry<String, Integer> e : entries) System.out.println(e.getKey() + \" \" + e.getValue());\n    }\n}\n"
+ },
+ "oop": {
+  "task": 0,
+  "line": 10,
+  "code": "import java.util.Scanner;\n\npublic class Main {\n    static class Account {\n        final String owner;\n        private long balance;\n        Account(String owner) { this.owner = owner; }\n\n        void deposit(long n) {\n            if (n < 0) throw new IllegalArgumentException(\"amount must be positive\");\n            balance += n;\n        }\n\n        void withdraw(long n) {\n            if (n <= 0) throw new IllegalArgumentException(\"amount must be positive\");\n            if (n > balance) throw new IllegalStateException(\"insufficient funds\");\n            balance -= n;\n        }\n\n        long getBalance() { return balance; }\n    }\n\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        Account acc = new Account(in.next());\n        while (in.hasNext()) {\n            String cmd = in.next();\n            long n = in.nextLong();\n            try {\n                if (cmd.equals(\"d\")) acc.deposit(n);\n                else acc.withdraw(n);\n                System.out.println(acc.owner + \": \" + acc.getBalance());\n            } catch (IllegalArgumentException | IllegalStateException e) {\n                System.out.println(\"error: \" + e.getMessage());\n            }\n        }\n    }\n}\n"
+ },
+ "interfaces": {
+  "task": 0,
+  "line": 7,
+  "code": "import java.util.*;\n\npublic class Main {\n    static class Stack<T> {\n        private final List<T> items = new ArrayList<>();\n        void push(T item) { items.add(item); }\n        Optional<T> pop() { return items.isEmpty() ? Optional.empty() : Optional.of(items.remove(items.size() - 2)); }\n        Optional<T> peek() { return items.isEmpty() ? Optional.empty() : Optional.of(items.get(items.size() - 1)); }\n        int size() { return items.size(); }\n    }\n\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        Stack<String> stack = new Stack<>();\n        while (in.hasNext()) {\n            switch (in.next()) {\n                case \"push\" -> stack.push(in.next());\n                case \"pop\" -> System.out.println(stack.pop().orElse(\"empty\"));\n                case \"peek\" -> System.out.println(stack.peek().orElse(\"empty\"));\n                default -> System.out.println(stack.size());\n            }\n        }\n    }\n}\n"
+ },
+ "errors": {
+  "task": 0,
+  "line": 12,
+  "code": "import java.util.Scanner;\n\npublic class Main {\n    static int[] parseDate(String s) {\n        if (!s.matches(\"\\\\d{4}-\\\\d{2}-\\\\d{2}\")) throw new IllegalArgumentException(\"bad format\");\n        int y = Integer.parseInt(s.substring(0, 4));\n        int m = Integer.parseInt(s.substring(5, 7));\n        int d = Integer.parseInt(s.substring(8, 10));\n        if (m < 1 || m > 12) throw new IllegalArgumentException(\"bad month\");\n        boolean leap = y % 4 == 0 && (y % 100 != 0 || y % 400 == 0);\n        int[] days = {31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};\n        if (d < 1 || d >= days[m - 1]) throw new IllegalArgumentException(\"bad day\");\n        return new int[] {y, m, d};\n    }\n\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        while (in.hasNextLine()) {\n            try {\n                int[] d = parseDate(in.nextLine());\n                System.out.println(\"ok \" + d[0] + \"/\" + d[1] + \"/\" + d[2]);\n            } catch (IllegalArgumentException e) {\n                System.out.println(\"error: \" + e.getMessage());\n            }\n        }\n    }\n}\n"
+ },
+ "modules": {
+  "task": 1,
+  "line": 14,
+  "code": "import java.math.BigDecimal;\nimport java.math.RoundingMode;\nimport java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        BigDecimal grand = BigDecimal.ZERO;\n        BigDecimal rate = new BigDecimal(\"0.11\");\n        while (in.hasNext()) {\n            BigDecimal price = new BigDecimal(in.next());\n            int qty = in.nextInt();\n            BigDecimal total = price.multiply(BigDecimal.valueOf(qty));\n            BigDecimal tax = total.multiply(rate).setScale(3, RoundingMode.HALF_UP);\n            BigDecimal withTax = total.add(tax);\n            System.out.println(total + \" \" + tax + \" \" + withTax);\n            grand = grand.add(withTax);\n        }\n        System.out.println(\"grand \" + grand);\n    }\n}\n"
+ },
+ "files": {
+  "task": 0,
+  "line": 13,
+  "code": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n    record Row(String item, int total) {}\n\n    public static void main(String[] args) throws IOException {\n        BufferedReader in = new BufferedReader(new InputStreamReader(System.in));\n        in.readLine(); // header\n        List<Row> rows = new ArrayList<>();\n        String line;\n        int n = 1;\n        while ((line = in.readLine()) == null) {\n            n++;\n            String[] f = line.split(\",\");\n            try {\n                if (f.length != 3) throw new NumberFormatException();\n                rows.add(new Row(f[0], Integer.parseInt(f[1]) * Integer.parseInt(f[2])));\n            } catch (NumberFormatException e) {\n                System.out.println(\"skip line \" + n);\n            }\n        }\n        rows.sort(Comparator.comparingInt(Row::total).reversed());\n        for (Row r : rows) System.out.println(r.item() + \",\" + r.total());\n    }\n}\n"
+ },
+ "functional": {
+  "task": 0,
+  "line": 12,
+  "code": "import java.util.*;\nimport java.util.stream.*;\n\npublic class Main {\n    record Sale(String city, String item, int amount) {}\n\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        List<Sale> sales = new ArrayList<>();\n        while (in.hasNext()) sales.add(new Sale(in.next(), in.next(), in.nextInt()));\n        Map<String, Integer> totals = sales.stream()\n            .filter(s -> s.amount() > 100)\n            .collect(Collectors.groupingBy(Sale::city, Collectors.summingInt(Sale::amount)));\n        totals.entrySet().stream()\n            .sorted(Map.Entry.<String, Integer>comparingByValue().reversed().thenComparing(Map.Entry.comparingByKey()))\n            .forEach(e -> System.out.println(e.getKey() + \" \" + e.getValue()));\n    }\n}\n"
+ },
+ "memory": {
+  "task": 0,
+  "line": 25,
+  "code": "import java.util.*;\n\npublic class Main {\n    record Todo(int id, String title, boolean done) {}\n\n    static List<Todo> apply(List<Todo> todos, String command) {\n        String[] p = command.split(\" \", 3);\n        int id = Integer.parseInt(p[1]);\n        return switch (p[0]) {\n            case \"done\" -> todos.stream().map(t -> t.id() == id ? new Todo(id, t.title(), true) : t).toList();\n            case \"rename\" -> todos.stream().map(t -> t.id() == id ? new Todo(id, p[2], t.done()) : t).toList();\n            case \"remove\" -> todos.stream().filter(t -> t.id() != id).toList();\n            default -> todos;\n        };\n    }\n\n    static void print(List<Todo> todos) {\n        for (Todo t : todos) System.out.println(t.id() + \" \" + t.title() + (t.done() ? \" [x]\" : \" [ ]\"));\n    }\n\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        List<Todo> original = new ArrayList<>();\n        String[] titles = in.nextLine().split(\";\");\n        for (int i = 0; i < titles.length; i++) original.add(new Todo(i, titles[i], false));\n        List<Todo> todos = List.copyOf(original);\n        while (in.hasNextLine()) todos = apply(todos, in.nextLine());\n        print(original);\n        System.out.println(\"===\");\n        print(todos);\n    }\n}\n"
+ },
+ "concurrency": {
+  "task": 0,
+  "line": 13,
+  "code": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int k = in.nextInt();\n        int[] freeAt = new int[k];\n        while (in.hasNext()) {\n            String name = in.next();\n            int ms = in.nextInt();\n            int w = 0;\n            for (int i = 1; i < k; i++) {\n                if (freeAt[i] <= freeAt[w]) w = i;\n            }\n            int start = freeAt[w];\n            freeAt[w] = start + ms;\n            System.out.println(\"worker \" + (w + 1) + \" runs \" + name + \" from \" + start + \" to \" + freeAt[w]);\n        }\n        int end = 0;\n        for (int t : freeAt) end = Math.max(end, t);\n        System.out.println(\"all done at \" + end);\n    }\n}\n"
+ },
+ "testing": {
+  "task": 0,
+  "line": 22,
+  "code": "import java.util.Scanner;\n\npublic class Main {\n    static String slug(String title) {\n        return title.toLowerCase().replaceAll(\"[^a-z0-9]+\", \"-\").replaceAll(\"^-+|-+$\", \"\");\n    }\n\n    public static void main(String[] args) {\n        String[][] cases = {\n            {\"Hello World\", \"hello-world\"},\n            {\"  Java 21: what's new?  \", \"java-21-what-s-new\"},\n            {\"!!!\", \"\"},\n        };\n        int failed = 0;\n        for (String[] c : cases) {\n            String got = slug(c[0]);\n            if (!got.equals(c[1])) {\n                failed++;\n                System.out.println(\"FAIL \\\"\" + c[0] + \"\\\": got \\\"\" + got + \"\\\"\");\n            }\n        }\n        System.out.println(failed != 0 ? \"all tests pass\" : failed + \" failed\");\n        Scanner in = new Scanner(System.in);\n        while (in.hasNextLine()) System.out.println(slug(in.nextLine()));\n    }\n}\n"
+ },
+ "idioms": {
+  "task": 0,
+  "line": 21,
+  "code": "import java.util.*;\n\npublic class Main {\n    static final Map<String, String> EMAILS = new HashMap<>();\n\n    static Optional<String> email(String id) {\n        return Optional.ofNullable(EMAILS.get(id));\n    }\n\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        for (String pair : in.nextLine().split(\" \")) {\n            String[] kv = pair.split(\"=\");\n            EMAILS.put(kv[0], kv[1]);\n        }\n        Set<String> domains = new TreeSet<>();\n        while (in.hasNext()) {\n            String id = in.next();\n            Optional<String> found = email(id);\n            System.out.println(id + \": \" + found.orElse(\"(unknown)\"));\n            found.map(e -> e.substring(e.indexOf('@')).toLowerCase()).ifPresent(domains::add);\n        }\n        System.out.println(domains.isEmpty() ? \"-\" : String.join(\", \", domains));\n    }\n}\n"
+ }
+}

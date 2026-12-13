@@ -128,6 +128,30 @@ for (const lang of LANGS) {
   for (const slug of Object.keys(index.lessons[lang] ?? {})) {
     for (const l of LOCALES) if (!index.exams[lang]?.[slug]?.[l]) err(`${lang}/${slug}`, `missing the ${l === 'en' ? 'English' : 'Indonesian'} chapter exam (content/${lang}/exams/)`);
   }
+  // fix-the-bug tasks: content/<lang>/bugs.json, one exam solution per chapter with one line changed
+  const bugsFile = join(dir, 'bugs.json');
+  if (existsSync(bugsFile)) {
+    const bugs = JSON.parse(readFileSync(bugsFile, 'utf8'));
+    for (const [slug, bug] of Object.entries(bugs)) {
+      const what = `${lang}/bugs.json ${slug}`;
+      const n = String(slugs.indexOf(slug) + 1).padStart(2, '0');
+      const examFile = join(exams, `${n}-${slug}.en.md`);
+      if (!existsSync(examFile)) {
+        err(what, 'no chapter exam with this slug');
+        continue;
+      }
+      const tasks = parseExam(readFileSync(examFile, 'utf8')).tasks;
+      const sol = tasks[bug.task]?.solution;
+      if (!sol) {
+        err(what, `task ${bug.task + 1} does not exist`);
+        continue;
+      }
+      const a = sol.split('\n');
+      const b = String(bug.code ?? '').split('\n');
+      const changed = a.map((l, i) => (l !== b[i] ? i + 1 : 0)).filter(Boolean);
+      if (a.length !== b.length || changed.length !== 1 || changed[0] !== bug.line) err(what, `the bug must change exactly line ${bug.line} of the model solution`);
+    }
+  }
   // mini projects: content/<lang>/mini/<level>.<locale>.md, one coding task in the exam format
   const minis = join(dir, 'mini');
   if (existsSync(minis)) {
@@ -221,6 +245,9 @@ for (const [lang, lessons] of Object.entries(index.lessons))
       searchText[`${lang}/${slug}/${loc}`] = info.text;
       delete info.text;
     }
+// the reference sheets are only needed by the Reference and Difference pages, which load on demand
+writeFileSync(join(root, 'src/generated/reference.json'), JSON.stringify(index.reference));
+delete index.reference;
 writeFileSync(join(root, 'src/generated/content-index.json'), JSON.stringify(index));
 writeFileSync(join(root, 'src/generated/search-text.json'), JSON.stringify(searchText));
 const n = Object.values(index.lessons).reduce((a, l) => a + Object.keys(l).length, 0);

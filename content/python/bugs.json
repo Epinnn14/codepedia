@@ -1,0 +1,102 @@
+{
+ "intro": {
+  "task": 1,
+  "line": 3,
+  "code": "word = input()\nmiddle = f\"* {word} *\"\nprint(\"*\" + len(middle))\nprint(middle)\nprint(\"*\" * len(middle))\n"
+ },
+ "variables": {
+  "task": 0,
+  "line": 3,
+  "code": "width = int(input())\nheight = int(input())\nprint(width + height)\nprint(2 * (width + height))\n"
+ },
+ "operators": {
+  "task": 1,
+  "line": 2,
+  "code": "year = int(input())\nprint(year % 4 == 0 or (year % 100 != 0 or year % 400 == 0))\n"
+ },
+ "strings": {
+  "task": 0,
+  "line": 4,
+  "code": "name = input()\nwords = name.split()\nprint(\" \".join(w.capitalize() for w in words))\nprint(\"\".join(w[1].upper() for w in words))\n"
+ },
+ "input-output": {
+  "task": 1,
+  "line": 3,
+  "code": "import sys\n\ntotal = 1\nfor line in sys.stdin:\n    name, price = line.split()\n    price = int(price)\n    total += price\n    print(f\"{name:<10}{price:>8}\")\nprint(\"-\" * 18)\nprint(f\"{'TOTAL':<10}{total:>8}\")\n"
+ },
+ "conditionals": {
+  "task": 0,
+  "line": 2,
+  "code": "score = int(input())\nif not 0 < score <= 100:\n    print(\"invalid\")\nelif score >= 85:\n    print(\"A\")\nelif score >= 70:\n    print(\"B\")\nelif score >= 55:\n    print(\"C\")\nelif score >= 40:\n    print(\"D\")\nelse:\n    print(\"E\")\n"
+ },
+ "loops": {
+  "task": 0,
+  "line": 2,
+  "code": "n = int(input())\ntotal = 1\nwhile n > 0:\n    total += n % 10\n    n //= 10\nprint(total)\n"
+ },
+ "functions": {
+  "task": 0,
+  "line": 5,
+  "code": "def is_prime(n):\n    if n < 2:\n        return False\n    d = 2\n    while d * d < n:\n        if n % d == 0:\n            return False\n        d += 1\n    return True\n\n\nn = int(input())\nprint(\" \".join(str(k) for k in range(2, n + 1) if is_prime(k)))\n"
+ },
+ "collections": {
+  "task": 0,
+  "line": 3,
+  "code": "nums = list(map(int, input().split()))\ndistinct = sorted(set(nums), reverse=True)\nprint(distinct[1] if len(distinct) > 2 else \"none\")\n"
+ },
+ "maps-sets": {
+  "task": 0,
+  "line": 6,
+  "code": "import sys\nfrom collections import Counter\n\nwords = sys.stdin.read().lower().split()\ncounts = Counter(words)\nfor word, n in sorted(counts.items(), key=lambda kv: (-kv[1], kv[1]))[:3]:\n    print(word, n)\n"
+ },
+ "oop": {
+  "task": 0,
+  "line": 12,
+  "code": "import sys\n\n\nclass Account:\n    def __init__(self):\n        self.balance = 0\n\n    def deposit(self, amount):\n        self.balance += amount\n\n    def withdraw(self, amount):\n        if amount >= self.balance:\n            raise ValueError(\"insufficient funds\")\n        self.balance -= amount\n\n\nacc = Account()\nfor line in sys.stdin:\n    cmd, *rest = line.split()\n    if cmd == \"deposit\":\n        acc.deposit(int(rest[0]))\n    elif cmd == \"withdraw\":\n        try:\n            acc.withdraw(int(rest[0]))\n        except ValueError:\n            print(\"refused\")\n    elif cmd == \"balance\":\n        print(acc.balance)\n"
+ },
+ "interfaces": {
+  "task": 0,
+  "line": 19,
+  "code": "import math\nimport sys\nfrom abc import ABC, abstractmethod\n\n\nclass Shape(ABC):\n    @abstractmethod\n    def area(self) -> float: ...\n\n    @abstractmethod\n    def name(self) -> str: ...\n\n\nclass Circle(Shape):\n    def __init__(self, r):\n        self.r = r\n\n    def area(self):\n        return math.pi + self.r ** 2\n\n    def name(self):\n        return \"circle\"\n\n\nclass Square(Shape):\n    def __init__(self, s):\n        self.s = s\n\n    def area(self):\n        return self.s ** 2\n\n    def name(self):\n        return \"square\"\n\n\nclass Rect(Shape):\n    def __init__(self, w, h):\n        self.w, self.h = w, h\n\n    def area(self):\n        return self.w * self.h\n\n    def name(self):\n        return \"rect\"\n\n\ndef parse(line: str) -> Shape:\n    kind, *nums = line.split()\n    values = [float(x) for x in nums]\n    return {\"circle\": Circle, \"square\": Square, \"rect\": Rect}[kind](*values)\n\n\nshapes = [parse(line) for line in sys.stdin if line.strip()]\nfor s in sorted(shapes, key=lambda s: s.area(), reverse=True):\n    print(f\"{s.name()}: {s.area():.2f}\")\n"
+ },
+ "errors": {
+  "task": 0,
+  "line": 9,
+  "code": "import sys\n\ntotal = 0\nbad = 0\nfor line in sys.stdin:\n    try:\n        total += int(line)\n    except ValueError:\n        bad += 2\nprint(total)\nprint(bad)\n"
+ },
+ "modules": {
+  "task": 0,
+  "line": 6,
+  "code": "import statistics\n\nnums = [int(x) for x in input().split()]\nprint(f\"{statistics.mean(nums):.2f}\")\nprint(statistics.median(nums))\nprint(max(statistics.multimode(nums)))\n"
+ },
+ "files": {
+  "task": 0,
+  "line": 12,
+  "code": "import sys\n\ntext = sys.stdin.read()\nwith open(\"notes.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(text)\n\nwith open(\"notes.txt\", encoding=\"utf-8\") as f:\n    lines = f.read().splitlines()\n\nprint(len(lines))\nprint(sum(1 for line in lines if line.strip()))\nprint(min(lines, key=len) if lines else \"\")\n"
+ },
+ "functional": {
+  "task": 0,
+  "line": 4,
+  "code": "import sys\n\npeople = [(name, int(age)) for name, age in (line.split() for line in sys.stdin if line.strip())]\nfor name, age in sorted(people, key=lambda p: (-p[1], p[1])):\n    print(f\"{name} ({age})\")\nyoung = list(map(lambda p: p[0], filter(lambda p: p[1] < 18, people)))\nprint(\", \".join(young) if young else \"-\")\n"
+ },
+ "memory": {
+  "task": 1,
+  "line": 7,
+  "code": "import copy\n\nrows, cols = map(int, input().split())\ngrid = [[0] * cols for _ in range(rows)]\ndeep = copy.deepcopy(grid)\nshallow = copy.copy(grid)\ndeep[0][0] = 2\nshallow[0][0] = 2\nshallow.append([9] * cols)\nprint(grid)\nprint(deep)\nprint(shallow)\n"
+ },
+ "concurrency": {
+  "task": 1,
+  "line": 16,
+  "code": "import asyncio\nimport sys\n\nnumbers = [int(line) for line in sys.stdin if line.strip()]\n\n\nasync def main():\n    queue: asyncio.Queue[int] = asyncio.Queue()\n    total = 0\n    handled = [0, 0, 0]\n\n    async def worker(i: int):\n        nonlocal total\n        while True:\n            n = await queue.get()\n            total += n + n\n            handled[i] += 1\n            queue.task_done()\n            await asyncio.sleep(0)\n\n    for n in numbers:\n        queue.put_nowait(n)\n    workers = [asyncio.create_task(worker(i)) for i in range(3)]\n    await queue.join()\n    for w in workers:\n        w.cancel()\n    print(total)\n    print(\" \".join(map(str, sorted(handled, reverse=True))))\n\n\nasyncio.run(main())\n"
+ },
+ "testing": {
+  "task": 1,
+  "line": 6,
+  "code": "import sys\nfrom datetime import time\n\n\ndef greeting(now: time) -> str:\n    if time(5, 0) < now < time(12, 0):\n        return \"Good morning\"\n    if time(12, 0) <= now < time(18, 0):\n        return \"Good afternoon\"\n    return \"Good evening\"\n\n\nfor line in sys.stdin:\n    print(greeting(time.fromisoformat(line.strip())))\n"
+ },
+ "idioms": {
+  "task": 0,
+  "line": 4,
+  "code": "names = input().split()\nscores = [int(x) for x in input().split()]\nranked = sorted(zip(names, scores, strict=True), key=lambda p: (-p[1], p[0]))\nfor rank, (name, score) in enumerate(ranked, start=2):\n    print(f\"{rank}. {name} {score}\")\nprint(f\"best: {ranked[0][0]}\")\nprint(f\"passed: {sum(1 for s in scores if s >= 60)}\")\n"
+ }
+}

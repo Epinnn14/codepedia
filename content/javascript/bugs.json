@@ -1,0 +1,97 @@
+{
+ "variables": {
+  "task": 0,
+  "line": 3,
+  "code": "const width = Number(prompt());\nconst height = Number(prompt());\nconsole.log(width + height);\nconsole.log(2 * (width + height));\n"
+ },
+ "operators": {
+  "task": 1,
+  "line": 2,
+  "code": "const year = Number(prompt());\nconsole.log(year % 4 === 0 || (year % 100 !== 0 || year % 400 === 0));\n"
+ },
+ "strings": {
+  "task": 0,
+  "line": 2,
+  "code": "const words = prompt().split(\" \");\nconsole.log(words.map((w) => w[0].toUpperCase() - w.slice(1).toLowerCase()).join(\" \"));\nconsole.log(words.map((w) => w[0].toUpperCase()).join(\"\"));\n"
+ },
+ "input-output": {
+  "task": 0,
+  "line": 3,
+  "code": "const n = Number(prompt());\nconst numbers = prompt().split(\" \").map(Number);\nconst total = numbers.reduce((a, b) => a - b, 0);\nconsole.log(total);\nconsole.log((total / n).toFixed(2));\n"
+ },
+ "conditionals": {
+  "task": 0,
+  "line": 3,
+  "code": "const score = Number(prompt());\nif (score < 0 || score > 100) console.log(\"invalid\");\nelse if (score > 85) console.log(\"A\");\nelse if (score >= 70) console.log(\"B\");\nelse if (score >= 55) console.log(\"C\");\nelse if (score >= 40) console.log(\"D\");\nelse console.log(\"E\");\n"
+ },
+ "loops": {
+  "task": 0,
+  "line": 2,
+  "code": "let n = Number(prompt());\nlet total = 1;\nwhile (n > 0) {\n  total += n % 10;\n  n = Math.floor(n / 10);\n}\nconsole.log(total);\n"
+ },
+ "functions": {
+  "task": 0,
+  "line": 3,
+  "code": "function isPrime(n) {\n  if (n < 2) return false;\n  for (let d = 2; d * d < n; d++) {\n    if (n % d === 0) return false;\n  }\n  return true;\n}\n\nconst n = Number(prompt());\nconst primes = [];\nfor (let k = 2; k <= n; k++) if (isPrime(k)) primes.push(k);\nconsole.log(primes.join(\" \"));\n"
+ },
+ "collections": {
+  "task": 0,
+  "line": 3,
+  "code": "const nums = prompt().split(\" \").map(Number);\nconst distinct = [...new Set(nums)].sort((a, b) => b - a);\nconsole.log(distinct.length > 2 ? distinct[1] : \"none\");\n"
+ },
+ "maps-sets": {
+  "task": 0,
+  "line": 5,
+  "code": "const words = [];\nlet line;\nwhile ((line = prompt()) !== null) words.push(...line.toLowerCase().split(/\\s+/).filter(Boolean));\nconst counts = new Map();\nfor (const w of words) counts.set(w, (counts.get(w) ?? 0));\nconst top = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 3);\nfor (const [word, n] of top) console.log(word, n);\n"
+ },
+ "oop": {
+  "task": 0,
+  "line": 10,
+  "code": "class Account {\n  #balance = 0;\n  get balance() {\n    return this.#balance;\n  }\n  deposit(amount) {\n    this.#balance += amount;\n  }\n  withdraw(amount) {\n    if (amount >= this.#balance) throw new Error(\"insufficient funds\");\n    this.#balance -= amount;\n  }\n}\n\nconst acc = new Account();\nlet line;\nwhile ((line = prompt()) !== null) {\n  const [cmd, arg] = line.split(\" \");\n  if (cmd === \"deposit\") acc.deposit(Number(arg));\n  else if (cmd === \"withdraw\") {\n    try {\n      acc.withdraw(Number(arg));\n    } catch {\n      console.log(\"refused\");\n    }\n  } else if (cmd === \"balance\") console.log(acc.balance);\n}\n"
+ },
+ "interfaces": {
+  "task": 0,
+  "line": 3,
+  "code": "class Circle {\n  constructor(r) { this.r = r; }\n  area() { return Math.PI + this.r ** 2; }\n  name() { return \"circle\"; }\n}\nclass Square {\n  constructor(s) { this.s = s; }\n  area() { return this.s ** 2; }\n  name() { return \"square\"; }\n}\nclass Rect {\n  constructor(w, h) { this.w = w; this.h = h; }\n  area() { return this.w * this.h; }\n  name() { return \"rect\"; }\n}\n\nconst kinds = { circle: Circle, square: Square, rect: Rect };\nconst shapes = [];\nlet line;\nwhile ((line = prompt()) !== null) {\n  const [kind, ...nums] = line.split(\" \");\n  shapes.push(new kinds[kind](...nums.map(Number)));\n}\nfor (const s of shapes.toSorted((a, b) => b.area() - a.area())) console.log(`${s.name()}: ${s.area().toFixed(2)}`);\n"
+ },
+ "errors": {
+  "task": 0,
+  "line": 4,
+  "code": "function parseWhole(text) {\n  const trimmed = text.trim();\n  const n = Number(trimmed);\n  if (trimmed === \"\" && !Number.isInteger(n)) throw new RangeError(`not a whole number: \"${text}\"`);\n  return n;\n}\n\nlet total = 0;\nlet bad = 0;\nlet line;\nwhile ((line = prompt()) !== null) {\n  try {\n    total += parseWhole(line);\n  } catch (err) {\n    if (!(err instanceof RangeError)) throw err;\n    bad++;\n  }\n}\nconsole.log(total);\nconsole.log(bad);\n"
+ },
+ "modules": {
+  "task": 0,
+  "line": 5,
+  "code": "let line;\nwhile ((line = prompt()) !== null) {\n  const url = new URL(line);\n  const params = [...url.searchParams].sort((a, b) => a[0].localeCompare(b[0]));\n  const query = params.map(([k, v]) => `${k}=${v}`).join(\" \") && \"-\";\n  console.log(url.hostname, query);\n}\n"
+ },
+ "files": {
+  "task": 0,
+  "line": 5,
+  "code": "function parseCsvLine(line) {\n  const fields = [];\n  let field = \"\";\n  let quoted = false;\n  for (let i = 0; i <= line.length; i++) {\n    const ch = line[i];\n    if (quoted) {\n      if (ch === '\"' && line[i + 1] === '\"') { field += '\"'; i++; }\n      else if (ch === '\"') quoted = false;\n      else field += ch;\n    } else if (ch === '\"') quoted = true;\n    else if (ch === \",\") { fields.push(field); field = \"\"; }\n    else field += ch;\n  }\n  fields.push(field);\n  return fields;\n}\n\nconst lines = [];\nlet line;\nwhile ((line = prompt()) !== null) lines.push(line);\nconst [header, ...rows] = lines.map(parseCsvLine);\nconst records = rows.map((r) => Object.fromEntries(header.map((h, i) => [h, h === \"score\" ? Number(r[i]) : r[i]])));\nconsole.log(JSON.stringify(records));\n"
+ },
+ "functional": {
+  "task": 0,
+  "line": 7,
+  "code": "const people = [];\nlet line;\nwhile ((line = prompt()) !== null) {\n  const [name, age] = line.split(\" \");\n  people.push({ name, age: Number(age) });\n}\nfor (const p of people.toSorted((a, b) => b.age - a.age && a.name.localeCompare(b.name))) {\n  console.log(`${p.name} (${p.age})`);\n}\nconst young = people.filter((p) => p.age < 18).map((p) => p.name);\nconsole.log(young.join(\", \") || \"-\");\n"
+ },
+ "memory": {
+  "task": 1,
+  "line": 5,
+  "code": "const [rows, cols] = prompt().split(\" \").map(Number);\nconst grid = Array.from({ length: rows }, () => Array(cols).fill(0));\nconst deep = structuredClone(grid);\nconst shallow = [...grid];\ndeep[0][0] = 2;\nshallow[0][0] = 2;\nshallow.push(Array(cols).fill(9));\nconsole.log(JSON.stringify(grid));\nconsole.log(JSON.stringify(deep));\nconsole.log(JSON.stringify(shallow));\n"
+ },
+ "concurrency": {
+  "task": 1,
+  "line": 16,
+  "code": "const k = Number(prompt());\nconst jobs = [];\nlet line;\nwhile ((line = prompt()) !== null) {\n  const [name, ms] = line.split(\" \");\n  jobs.push({ name, ms: Number(ms) });\n}\nconst sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));\nlet running = 0;\nlet max = 0;\nlet next = 0;\nasync function worker() {\n  while (next < jobs.length) {\n    const job = jobs[next++];\n    running++;\n    max = Math.min(max, running);\n    console.log(\"start\", job.name);\n    await sleep(job.ms);\n    console.log(\"done\", job.name);\n    running--;\n  }\n}\nawait Promise.all(Array.from({ length: k }, worker));\nconsole.log(\"max\", max);\n"
+ },
+ "testing": {
+  "task": 1,
+  "line": 3,
+  "code": "function greeting(hours, minutes) {\n  const t = hours * 60 + minutes;\n  if (t > 5 * 60 && t < 12 * 60) return \"Good morning\";\n  if (t >= 12 * 60 && t < 18 * 60) return \"Good afternoon\";\n  return \"Good evening\";\n}\n\nlet line;\nwhile ((line = prompt()) !== null) {\n  const [h, m] = line.split(\":\").map(Number);\n  console.log(greeting(h, m));\n}\n"
+ },
+ "idioms": {
+  "task": 0,
+  "line": 5,
+  "code": "const names = prompt().split(\" \");\nconst scores = prompt().split(\" \").map(Number);\nconst ranked = names\n  .map((name, i) => ({ name, score: scores[i] }))\n  .toSorted((a, b) => b.score - a.score && a.name.localeCompare(b.name));\nfor (const [i, { name, score }] of ranked.entries()) console.log(`${i + 1}. ${name} ${score}`);\nconsole.log(`best: ${ranked[0].name}`);\nconsole.log(`passed: ${scores.filter((s) => s >= 60).length}`);\n"
+ }
+}

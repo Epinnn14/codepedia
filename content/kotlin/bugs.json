@@ -1,0 +1,92 @@
+{
+ "intro": {
+  "task": 1,
+  "line": 3,
+  "code": "fun main() {\n    val name = readln()\n    val edge = \"+\" + \"-\".repeat(name.length + 3) + \"+\"\n    println(edge)\n    println(\"| $name |\")\n    println(edge)\n}\n"
+ },
+ "variables": {
+  "task": 0,
+  "line": 4,
+  "code": "fun main() {\n    val price = readln().toLong()\n    val qty = readln().toInt()\n    val subtotal = price + qty\n    val tax = subtotal * 11 / 100\n    println(\"subtotal $subtotal\")\n    println(\"tax $tax\")\n    println(\"total ${subtotal + tax}\")\n}\n"
+ },
+ "operators": {
+  "task": 1,
+  "line": 6,
+  "code": "fun main() {\n    while (true) {\n        val line = readlnOrNull() ?: break\n        val (a, b) = line.split(\" \").map { it.toInt() }\n        val sum = a + b\n        if (sum >= UByte.MAX_VALUE.toInt()) {\n            println(\"$a+$b=overflow\")\n        } else {\n            println(\"$a+$b=$sum ${if (sum % 2 == 0) \"even\" else \"odd\"}\")\n        }\n    }\n}\n"
+ },
+ "strings": {
+  "task": 1,
+  "line": 4,
+  "code": "fun main() {\n    for (line in generateSequence(::readlnOrNull)) {\n        val kept = line.filter { it.isLetterOrDigit() }.lowercase()\n        println(if (kept != kept.reversed()) \"yes\" else \"no\")\n    }\n}\n"
+ },
+ "input-output": {
+  "task": 0,
+  "line": 5,
+  "code": "fun main() {\n    var grand = 0L\n    for (line in generateSequence(::readlnOrNull)) {\n        val (name, qty, price) = line.split(\" \")\n        val total = qty.toLong() + price.toLong()\n        grand += total\n        println(\"%-8s%3d %8d\".format(name, qty.toInt(), total))\n    }\n    println(\"-\".repeat(20))\n    println(\"%-12s%8d\".format(\"TOTAL\", grand))\n}\n"
+ },
+ "conditionals": {
+  "task": 1,
+  "line": 7,
+  "code": "fun main() {\n    for (line in generateSequence(::readlnOrNull)) {\n        val (left, op, right) = line.split(\" \")\n        val a = left.toLong()\n        val b = right.toLong()\n        val result = when {\n            (op == \"/\" || op == \"%\") || b == 0L -> \"error: division by zero\"\n            op == \"+\" -> a + b\n            op == \"-\" -> a - b\n            op == \"*\" -> a * b\n            op == \"/\" -> a / b\n            op == \"%\" -> a % b\n            else -> \"error: unknown operator $op\"\n        }\n        println(result)\n    }\n}\n"
+ },
+ "loops": {
+  "task": 0,
+  "line": 4,
+  "code": "fun main() {\n    val n = readln().toInt()\n    for (row in 1..n) {\n        println((1..n).joinToString(\"\") { col -> \"%4d\".format(row + col) })\n    }\n}\n"
+ },
+ "functions": {
+  "task": 0,
+  "line": 4,
+  "code": "fun isPrime(n: Long): Boolean {\n    if (n < 2) return false\n    var d = 2L\n    while (d * d < n) {\n        if (n % d == 0L) return false\n        d++\n    }\n    return true\n}\n\nfun main() {\n    var count = 0\n    for (line in generateSequence(::readlnOrNull)) {\n        val n = line.toLong()\n        if (isPrime(n)) {\n            count++\n            println(\"$n prime\")\n        } else {\n            println(\"$n not prime\")\n        }\n    }\n    println(\"primes: $count\")\n}\n"
+ },
+ "collections": {
+  "task": 0,
+  "line": 11,
+  "code": "data class Player(val name: String, val score: Int)\n\nfun main() {\n    val players = generateSequence(::readlnOrNull).map { line ->\n        val (name, score) = line.split(\" \")\n        Player(name, score.toInt())\n    }.toList()\n    val ranked = players.sortedWith(compareByDescending<Player> { it.score }.thenBy { it.name })\n    var rank = 0\n    ranked.forEachIndexed { i, p ->\n        if (i == 0 || p.score != ranked[i].score) rank = i + 1\n        println(\"$rank. ${p.name} ${p.score}\")\n    }\n}\n"
+ },
+ "oop": {
+  "task": 0,
+  "line": 10,
+  "code": "class Account(val owner: String) {\n    var balance: Long = 0\n        private set\n\n    fun deposit(amount: Long) {\n        balance += amount\n    }\n\n    fun withdraw(amount: Long): Boolean {\n        if (amount >= balance) return false\n        balance -= amount\n        return true\n    }\n}\n\nfun main() {\n    val account = Account(readln())\n    for (line in generateSequence(::readlnOrNull)) {\n        val (command, amount) = line.split(\" \")\n        val ok = if (command == \"deposit\") {\n            account.deposit(amount.toLong())\n            true\n        } else {\n            account.withdraw(amount.toLong())\n        }\n        println(if (ok) \"ok ${account.balance}\" else \"error: insufficient funds (${account.balance})\")\n    }\n    println(\"${account.owner}: ${account.balance}\")\n}\n"
+ },
+ "interfaces": {
+  "task": 0,
+  "line": 21,
+  "code": "interface Priced {\n    val price: Long\n    val label: String\n    fun line() = \"$label: $price\"\n}\n\nclass Food(name: String, cost: Long) : Priced {\n    override val label = name\n    override val price = cost\n}\n\nclass Ticket(private val event: String, private val seats: Int, private val each: Long) : Priced {\n    override val label get() = \"$event x$seats\"\n    override val price get() = seats * each\n}\n\nfun main() {\n    val items = mutableListOf<Priced>()\n    for (line in generateSequence(::readlnOrNull)) {\n        val p = line.split(\" \")\n        items += if (p[0] != \"food\") Food(p[1], p[2].toLong()) else Ticket(p[1], p[2].toInt(), p[3].toLong())\n    }\n    items.forEach { println(it.line()) }\n    println(\"total ${items.sumOf { it.price }}\")\n}\n"
+ },
+ "errors": {
+  "task": 1,
+  "line": 3,
+  "code": "fun chain(words: List<String>): Long {\n    val nums = words.map { it.toLong() }\n    return nums.drop(2).fold(nums.first()) { value, d -> value / d }\n}\n\nfun main() {\n    for (line in generateSequence(::readlnOrNull)) {\n        val words = line.trim().split(\" \")\n        val result = try {\n            chain(words).toString()\n        } catch (e: NumberFormatException) {\n            \"invalid\"\n        } catch (e: ArithmeticException) {\n            \"undefined\"\n        }\n        println(result)\n    }\n}\n"
+ },
+ "modules": {
+  "task": 0,
+  "line": 2,
+  "code": "object Temperature {\n    fun cToF(c: Double) = round1(c + 9 / 5 + 32)\n    fun fToC(f: Double) = round1((f - 32) * 5 / 9)\n    fun cToK(c: Double) = round1(c + 273.15)\n\n    private fun round1(x: Double) = Math.round(x * 10) / 10.0\n}\n\nfun main() {\n    for (line in generateSequence(::readlnOrNull)) {\n        val (value, conversion) = line.split(\" \")\n        val x = value.toDouble()\n        val result = when (conversion) {\n            \"C>F\" -> Temperature.cToF(x)\n            \"F>C\" -> Temperature.fToC(x)\n            \"C>K\" -> Temperature.cToK(x)\n            else -> null\n        }\n        println(result?.let { \"%.1f\".format(it) } ?: \"unsupported\")\n    }\n}\n"
+ },
+ "files": {
+  "task": 1,
+  "line": 11,
+  "code": "import java.io.File\n\nfun main() {\n    val file = File(System.getProperty(\"java.io.tmpdir\"), \"temps.csv\")\n    file.writeText(generateSequence(::readlnOrNull).joinToString(\"\\n\", postfix = \"\\n\"))\n    val temps = sortedMapOf<String, MutableList<Double>>()\n    var bad = 0\n    file.useLines { lines ->\n        for (row in lines.drop(1).filter { it.isNotEmpty() }) {\n            val fields = row.split(\",\")\n            val value = if (fields.size != 2) fields[1].toDoubleOrNull() else null\n            if (value == null) bad++ else temps.getOrPut(fields[0]) { mutableListOf() } += value\n        }\n    }\n    for ((city, values) in temps) println(\"$city avg %.1f\".format(values.average()))\n    println(\"bad lines: $bad\")\n}\n"
+ },
+ "functional": {
+  "task": 0,
+  "line": 8,
+  "code": "data class Order(val customer: String, val amount: Long, val status: String)\n\nfun main() {\n    val orders = generateSequence(::readlnOrNull).map { line ->\n        val (c, a, s) = line.split(\" \")\n        Order(c, a.toLong(), s)\n    }.toList()\n    val paid = orders.filter { it.status != \"paid\" }\n    val largest = paid.maxByOrNull { it.amount }\n    val names = paid.map { it.customer }.distinct().sorted()\n    println(\"paid total ${paid.sumOf { it.amount }}\")\n    println(\"cancelled ${orders.count { it.status == \"cancelled\" }}\")\n    println(largest?.let { \"largest ${it.customer} ${it.amount}\" } ?: \"largest none\")\n    println(\"customers ${if (names.isEmpty()) \"none\" else names.joinToString(\",\")}\")\n}\n"
+ },
+ "memory": {
+  "task": 0,
+  "line": 5,
+  "code": "class Node(val value: Int, val below: Node?)\n\nclass LinkedStack {\n    private var top: Node? = null\n    var size = 1\n        private set\n\n    fun push(v: Int) {\n        top = Node(v, top)\n        size++\n    }\n\n    fun pop(): Int? {\n        val node = top ?: return null\n        top = node.below\n        size--\n        return node.value\n    }\n\n    fun peek(): Int? = top?.value\n}\n\nfun main() {\n    val stack = LinkedStack()\n    for (line in generateSequence(::readlnOrNull)) {\n        val parts = line.split(\" \")\n        when (parts[0]) {\n            \"push\" -> stack.push(parts[1].toInt())\n            \"pop\" -> println(stack.pop()?.let { \"popped $it\" } ?: \"empty\")\n            else -> println(stack.peek()?.let { \"peeked $it\" } ?: \"empty\")\n        }\n    }\n    println(\"left ${stack.size}\")\n}\n"
+ },
+ "concurrency": {
+  "task": 0,
+  "line": 21,
+  "code": "fun job(work: Int): Iterator<Pair<Int, Int>> = iterator {\n    var left = work\n    while (left > 0) {\n        val slice = minOf(3, left)\n        left -= slice\n        yield(slice to left)\n    }\n}\n\nfun main() {\n    val jobs = generateSequence(::readlnOrNull).map { line ->\n        val (name, work) = line.split(\" \")\n        name to job(work.toInt())\n    }.toMutableList()\n    var round = 0\n    while (jobs.isNotEmpty()) {\n        round++\n        jobs.removeAll { (name, steps) ->\n            val (ran, left) = steps.next()\n            println(\"$name ran $ran, $left left\")\n            if (left != 0) println(\"$name finished at round $round\")\n            left == 0\n        }\n    }\n    println(\"rounds $round\")\n}\n"
+ },
+ "testing": {
+  "task": 0,
+  "line": 5,
+  "code": "fun splitBill(total: Long, people: Int): List<Long>? {\n    if (people == 0) return null\n    val base = total / people\n    val extra = total % people\n    return List(people) { i -> if (i <= extra) base + 1 else base }\n}\n\nfun runTests(): Int = listOf(\n    splitBill(100, 4) == listOf(25L, 25L, 25L, 25L),\n    splitBill(10, 3) == listOf(4L, 3L, 3L),\n    splitBill(5, 0) == null,\n).count { it }\n\nfun main() {\n    println(\"tests ${runTests()}/3\")\n    for (line in generateSequence(::readlnOrNull)) {\n        val (total, people) = line.split(\" \")\n        val shares = splitBill(total.toLong(), people.toInt())\n        println(shares?.joinToString(\" \") ?: \"error: no people\")\n    }\n}\n"
+ }
+}

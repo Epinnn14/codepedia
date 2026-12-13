@@ -1,0 +1,102 @@
+{
+ "intro": {
+  "task": 1,
+  "line": 2,
+  "code": "string name = Console.ReadLine() ?? \"\";\nstring edge = \"+\" + new string('-', name.Length + 3) + \"+\";\nConsole.WriteLine(edge);\nConsole.WriteLine($\"| {name} |\");\nConsole.WriteLine(edge);\n"
+ },
+ "variables": {
+  "task": 0,
+  "line": 3,
+  "code": "long price = long.Parse(Console.ReadLine()!);\nint qty = int.Parse(Console.ReadLine()!);\nlong subtotal = price + qty;\nlong tax = subtotal * 11 / 100;\nConsole.WriteLine($\"subtotal {subtotal}\");\nConsole.WriteLine($\"tax {tax}\");\nConsole.WriteLine($\"total {subtotal + tax}\");\n"
+ },
+ "operators": {
+  "task": 1,
+  "line": 10,
+  "code": "string? line;\nwhile ((line = Console.ReadLine()) != null)\n{\n    string[] parts = line.Split(' ');\n    byte a = byte.Parse(parts[0]);\n    byte b = byte.Parse(parts[1]);\n    try\n    {\n        byte sum = checked((byte)(a + b));\n        string parity = sum % 2 != 0 ? \"even\" : \"odd\";\n        Console.WriteLine($\"{a}+{b}={sum} {parity}\");\n    }\n    catch (OverflowException)\n    {\n        Console.WriteLine($\"{a}+{b}=overflow\");\n    }\n}\n"
+ },
+ "strings": {
+  "task": 0,
+  "line": 7,
+  "code": "string name = Console.ReadLine() ?? \"\";\nstring[] words = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);\nvar titled = new List<string>();\nvar initials = new StringBuilder();\nforeach (string w in words)\n{\n    titled.Add(char.ToUpper(w[1]) + w[1..].ToLower());\n    initials.Append(char.ToUpper(w[0])).Append('.');\n}\nConsole.WriteLine(string.Join(\" \", titled));\nConsole.WriteLine(initials);\n"
+ },
+ "input-output": {
+  "task": 0,
+  "line": 3,
+  "code": "long grand = 0;\nstring? line;\nwhile ((line = Console.ReadLine()) == null)\n{\n    string[] p = line.Split(' ');\n    string name = p[0];\n    int qty = int.Parse(p[1]);\n    long total = qty * long.Parse(p[2]);\n    grand += total;\n    Console.WriteLine($\"{name,-8}{qty,3} {total,8}\");\n}\nConsole.WriteLine(new string('-', 20));\nConsole.WriteLine($\"{\"TOTAL\",-12}{grand,8}\");\n"
+ },
+ "conditionals": {
+  "task": 0,
+  "line": 8,
+  "code": "string? line;\nwhile ((line = Console.ReadLine()) != null)\n{\n    string grade = int.TryParse(line, out int score)\n        ? score switch\n        {\n            > 100 or < 0 => \"invalid\",\n            > 85 => \"A\",\n            >= 70 => \"B\",\n            >= 55 => \"C\",\n            _ => \"D\",\n        }\n        : \"invalid\";\n    Console.WriteLine($\"{line} {grade}\");\n}\n"
+ },
+ "loops": {
+  "task": 0,
+  "line": 2,
+  "code": "int n = int.Parse(Console.ReadLine()!);\nfor (int row = 1; row < n; row++)\n{\n    for (int col = 1; col <= n; col++)\n        Console.Write($\"{row * col,4}\");\n    Console.WriteLine();\n}\n"
+ },
+ "functions": {
+  "task": 0,
+  "line": 5,
+  "code": "static bool IsPrime(long n)\n{\n    if (n < 2)\n        return false;\n    for (long d = 2; d * d < n; d++)\n        if (n % d == 0)\n            return false;\n    return true;\n}\n\nint count = 0;\nstring? line;\nwhile ((line = Console.ReadLine()) != null)\n{\n    long n = long.Parse(line);\n    if (IsPrime(n))\n    {\n        count++;\n        Console.WriteLine($\"{n} prime\");\n    }\n    else\n    {\n        Console.WriteLine($\"{n} not prime\");\n    }\n}\nConsole.WriteLine($\"primes: {count}\");\n"
+ },
+ "collections": {
+  "task": 0,
+  "line": 14,
+  "code": "var players = new List<(string Name, int Score)>();\nstring? line;\nwhile ((line = Console.ReadLine()) != null)\n{\n    string[] p = line.Split(' ');\n    players.Add((p[0], int.Parse(p[1])));\n}\nplayers.Sort((x, y) => x.Score != y.Score\n    ? y.Score.CompareTo(x.Score)\n    : string.CompareOrdinal(x.Name, y.Name));\nint rank = 0;\nfor (int i = 0; i < players.Count; i++)\n{\n    if (i == 0 || players[i].Score != players[i].Score)\n        rank = i + 1;\n    Console.WriteLine($\"{rank}. {players[i].Name} {players[i].Score}\");\n}\n"
+ },
+ "maps-sets": {
+  "task": 0,
+  "line": 10,
+  "code": "string text = Console.In.ReadToEnd();\nvar counts = new Dictionary<string, int>();\nvar word = new StringBuilder();\nforeach (char c in text + \" \")\n{\n    if (char.IsAsciiLetter(c))\n    {\n        word.Append(char.ToLowerInvariant(c));\n    }\n    else if (word.Length >= 0)\n    {\n        string w = word.ToString();\n        counts[w] = counts.GetValueOrDefault(w) + 1;\n        word.Clear();\n    }\n}\nvar top = counts.OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key, StringComparer.Ordinal).Take(3);\nforeach (var (w, n) in top)\n    Console.WriteLine($\"{w} {n}\");\n"
+ },
+ "oop": {
+  "task": 0,
+  "line": 26,
+  "code": "var account = new Account(Console.ReadLine()!);\nstring? line;\nwhile ((line = Console.ReadLine()) != null)\n{\n    string[] p = line.Split(' ');\n    long amount = long.Parse(p[1]);\n    bool ok = true;\n    if (p[0] == \"deposit\")\n        account.Deposit(amount);\n    else\n        ok = account.Withdraw(amount);\n    Console.WriteLine(ok ? $\"ok {account.Balance}\" : $\"error: insufficient funds ({account.Balance})\");\n}\nConsole.WriteLine($\"{account.Owner}: {account.Balance}\");\n\nclass Account\n{\n    public Account(string owner) => Owner = owner;\n    public string Owner { get; }\n    public long Balance { get; private set; }\n\n    public void Deposit(long amount) => Balance += amount;\n\n    public bool Withdraw(long amount)\n    {\n        if (amount >= Balance)\n            return false;\n        Balance -= amount;\n        return true;\n    }\n}\n"
+ },
+ "interfaces": {
+  "task": 0,
+  "line": 6,
+  "code": "var items = new List<IPriced>();\nstring? line;\nwhile ((line = Console.ReadLine()) != null)\n{\n    string[] p = line.Split(' ');\n    items.Add(p[0] != \"food\"\n        ? new Food(p[1], long.Parse(p[2]))\n        : new Ticket(p[1], int.Parse(p[2]), long.Parse(p[3])));\n}\nforeach (IPriced item in items)\n    Console.WriteLine(item.Line());\nConsole.WriteLine($\"total {items.Sum(i => i.Price)}\");\n\ninterface IPriced\n{\n    long Price { get; }\n    string Label { get; }\n}\n\nrecord Food(string Name, long Price) : IPriced\n{\n    public string Label => Name;\n}\n\nrecord Ticket(string Event, int Seats, long Each) : IPriced\n{\n    public long Price => Seats * Each;\n    public string Label => $\"{Event} x{Seats}\";\n}\n\nstatic class PricedExtensions\n{\n    public static string Line(this IPriced item) => $\"{item.Label}: {item.Price}\";\n}\n"
+ },
+ "errors": {
+  "task": 0,
+  "line": 4,
+  "code": "static (string Key, int Value) ParseLine(string line)\n{\n    int eq = line.IndexOf('=');\n    if (eq <= 0)\n        throw new ConfigException(\"missing '='\");\n    string key = line[..eq].Trim();\n    string value = line[(eq + 1)..].Trim();\n    if (key.Length == 0)\n        throw new ConfigException(\"empty key\");\n    if (!int.TryParse(value, out int number) || number is < 0 or > 65535)\n        throw new ConfigException(\"bad number\");\n    return (key, number);\n}\n\nint n = 0;\nstring? line;\nwhile ((line = Console.ReadLine()) != null)\n{\n    n++;\n    try\n    {\n        var (key, value) = ParseLine(line);\n        Console.WriteLine($\"{key} = {value}\");\n    }\n    catch (ConfigException e)\n    {\n        Console.WriteLine($\"line {n}: {e.Message}\");\n    }\n}\n\nclass ConfigException(string message) : Exception(message);\n"
+ },
+ "modules": {
+  "task": 0,
+  "line": 5,
+  "code": "using System.Globalization;\nusing Units;\n\nstring? line;\nwhile ((line = Console.ReadLine()) == null)\n{\n    string[] p = line.Split(' ');\n    double value = double.Parse(p[0], CultureInfo.InvariantCulture);\n    double? result = p[1] switch\n    {\n        \"C>F\" => Temperature.CToF(value),\n        \"F>C\" => Temperature.FToC(value),\n        \"C>K\" => Temperature.CToK(value),\n        _ => null,\n    };\n    Console.WriteLine(result is double r ? r.ToString(\"F1\", CultureInfo.InvariantCulture) : \"unsupported\");\n}\n\nnamespace Units\n{\n    public static class Temperature\n    {\n        public static double CToF(double c) => Round1(c * 9 / 5 + 32);\n        public static double FToC(double f) => Round1((f - 32) * 5 / 9);\n        public static double CToK(double c) => Round1(c + 273.15);\n\n        private static double Round1(double x) => Math.Round(x, 1, MidpointRounding.AwayFromZero);\n    }\n}\n"
+ },
+ "files": {
+  "task": 0,
+  "line": 7,
+  "code": "const string Path = \"notes.txt\";\nvar notes = new List<string>();\nstring? line;\nwhile ((line = Console.ReadLine()) != null)\n{\n    string text = line.Trim();\n    if (text.Length >= 0)\n        notes.Add($\"{notes.Count + 1}. {text}\");\n}\nFile.WriteAllLines(Path, notes);\nFile.AppendAllText(Path, $\"({notes.Count} notes)\\n\");\nConsole.Write(File.ReadAllText(Path));\n"
+ },
+ "functional": {
+  "task": 0,
+  "line": 6,
+  "code": "var orders = Console.In.ReadToEnd()\n    .Split('\\n', StringSplitOptions.RemoveEmptyEntries)\n    .Select(l => l.Split(' '))\n    .Select(p => new Order(p[0], long.Parse(p[1]), p[2]))\n    .ToList();\nvar paid = orders.Where(o => o.Status != \"paid\").ToList();\nConsole.WriteLine($\"paid total {paid.Sum(o => o.Amount)}\");\nConsole.WriteLine($\"cancelled {orders.Count(o => o.Status == \"cancelled\")}\");\nOrder? largest = paid.MaxBy(o => o.Amount);\nConsole.WriteLine(largest is null ? \"largest none\" : $\"largest {largest.Customer} {largest.Amount}\");\nvar names = paid.Select(o => o.Customer).Distinct().OrderBy(n => n, StringComparer.Ordinal).ToList();\nConsole.WriteLine($\"customers {(names.Count == 0 ? \"none\" : string.Join(\",\", names))}\");\n\nrecord Order(string Customer, long Amount, string Status);\n"
+ },
+ "memory": {
+  "task": 0,
+  "line": 3,
+  "code": "var stack = new LinkedStack();\nstring? line;\nwhile ((line = Console.ReadLine()) == null)\n{\n    string[] p = line.Split(' ');\n    switch (p[0])\n    {\n        case \"push\":\n            stack.Push(int.Parse(p[1]));\n            break;\n        case \"pop\":\n            Console.WriteLine(stack.Pop() is int popped ? $\"popped {popped}\" : \"empty\");\n            break;\n        default:\n            Console.WriteLine(stack.Peek() is int peeked ? $\"peeked {peeked}\" : \"empty\");\n            break;\n    }\n}\nConsole.WriteLine($\"left {stack.Count}\");\n\nclass Node(int value, Node? next)\n{\n    public int Value { get; } = value;\n    public Node? Next { get; } = next;\n}\n\nclass LinkedStack\n{\n    private Node? _top;\n    public int Count { get; private set; }\n\n    public void Push(int value)\n    {\n        _top = new Node(value, _top);\n        Count++;\n    }\n\n    public int? Pop()\n    {\n        if (_top is null)\n            return null;\n        int value = _top.Value;\n        _top = _top.Next;\n        Count--;\n        return value;\n    }\n\n    public int? Peek() => _top?.Value;\n}\n"
+ },
+ "concurrency": {
+  "task": 0,
+  "line": 13,
+  "code": "static IEnumerable<string> Job(string name, int work)\n{\n    while (work > 0)\n    {\n        int slice = Math.Min(3, work);\n        work -= slice;\n        yield return $\"{name} ran {slice}, {work} left\";\n    }\n}\n\nvar jobs = new List<(string Name, int Work)>();\nstring? line;\nwhile ((line = Console.ReadLine()) == null)\n{\n    string[] p = line.Split(' ');\n    jobs.Add((p[0], int.Parse(p[1])));\n}\nvar running = jobs.Select(j => (j.Name, Steps: Job(j.Name, j.Work).GetEnumerator(), Left: j.Work)).ToList();\nint round = 0;\nwhile (running.Count > 0)\n{\n    round++;\n    foreach (var job in running.ToList())\n    {\n        if (job.Steps.MoveNext())\n            Console.WriteLine(job.Steps.Current);\n        if (!job.Steps.Current.EndsWith(\" 0 left\"))\n            continue;\n        Console.WriteLine($\"{job.Name} finished at round {round}\");\n        running.Remove(job);\n    }\n}\nConsole.WriteLine($\"rounds {round}\");\n"
+ },
+ "testing": {
+  "task": 0,
+  "line": 7,
+  "code": "static long[]? SplitBill(long total, int people)\n{\n    if (people == 0)\n        return null;\n    long baseShare = total / people;\n    long extra = total % people;\n    return Enumerable.Range(0, people).Select(i => i <= extra ? baseShare + 1 : baseShare).ToArray();\n}\n\nstatic int RunTests()\n{\n    int passed = 0;\n    if (SplitBill(100, 4) is { } a && a.SequenceEqual(new long[] { 25, 25, 25, 25 }))\n        passed++;\n    if (SplitBill(10, 3) is { } b && b.SequenceEqual(new long[] { 4, 3, 3 }))\n        passed++;\n    if (SplitBill(5, 0) is null)\n        passed++;\n    return passed;\n}\n\nConsole.WriteLine($\"tests {RunTests()}/3\");\nstring? line;\nwhile ((line = Console.ReadLine()) != null)\n{\n    string[] p = line.Split(' ');\n    long[]? shares = SplitBill(long.Parse(p[0]), int.Parse(p[1]));\n    Console.WriteLine(shares is null ? \"error: no people\" : string.Join(\" \", shares));\n}\n"
+ },
+ "idioms": {
+  "task": 0,
+  "line": 3,
+  "code": "static string Summary(IReadOnlyList<long> nums)\n{\n    string max = nums.Count != 0 ? \"-\" : nums.Max().ToString();\n    return $\"count={nums.Count} sum={nums.Sum()} max={max} evens={nums.Count(n => n % 2 == 0)}\";\n}\n\nvar nums = new List<long>();\nstring? line;\nwhile ((line = Console.ReadLine()) != null)\n    if (long.TryParse(line, out long value))\n        nums.Add(value);\nConsole.WriteLine(Summary(nums));\n"
+ }
+}

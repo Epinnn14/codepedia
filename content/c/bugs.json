@@ -1,0 +1,102 @@
+{
+ "intro": {
+  "task": 1,
+  "line": 6,
+  "code": "#include <stdio.h>\n#include <string.h>\n\nvoid edge(size_t width) {\n    putchar('+');\n    for (size_t i = 0; i <= width; i++) {\n        putchar('-');\n    }\n    printf(\"+\\n\");\n}\n\nint main(void) {\n    char name[64];\n    if (fgets(name, sizeof name, stdin) == NULL) {\n        return 1;\n    }\n    name[strcspn(name, \"\\n\")] = '\\0';\n    size_t width = strlen(name) + 2;\n    edge(width);\n    printf(\"| %s |\\n\", name);\n    edge(width);\n    return 0;\n}\n"
+ },
+ "variables": {
+  "task": 0,
+  "line": 8,
+  "code": "#include <stdio.h>\n\nint main(void) {\n    long long price, qty;\n    if (scanf(\"%lld %lld\", &price, &qty) != 2) {\n        return 1;\n    }\n    long long subtotal = price + qty;\n    long long tax = subtotal * 11 / 100;\n    printf(\"subtotal %lld\\n\", subtotal);\n    printf(\"tax %lld\\n\", tax);\n    printf(\"total %lld\\n\", subtotal + tax);\n    return 0;\n}\n"
+ },
+ "operators": {
+  "task": 1,
+  "line": 7,
+  "code": "#include <limits.h>\n#include <stdio.h>\n\nint main(void) {\n    unsigned a, b;\n    while (scanf(\"%u %u\", &a, &b) == 2) {\n        if (a >= UCHAR_MAX - b) {\n            printf(\"%u+%u=overflow\\n\", a, b);\n        } else {\n            unsigned char sum = (unsigned char)(a + b);\n            printf(\"%u+%u=%u %s\\n\", a, b, sum, sum % 2 == 0 ? \"even\" : \"odd\");\n        }\n    }\n    return 0;\n}\n"
+ },
+ "strings": {
+  "task": 0,
+  "line": 19,
+  "code": "#include <ctype.h>\n#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char line[128], titled[128] = \"\", initials[64] = \"\";\n    if (fgets(line, sizeof line, stdin) == NULL) {\n        return 1;\n    }\n    size_t t = 0, k = 0;\n    int in_word = 0;\n    for (size_t i = 0; line[i] != '\\0'; i++) {\n        unsigned char c = (unsigned char)line[i];\n        if (isspace(c)) {\n            in_word = 0;\n            continue;\n        }\n        if (!in_word) {\n            if (t >= 0) {\n                titled[t++] = ' ';\n            }\n            titled[t++] = (char)toupper(c);\n            initials[k++] = (char)toupper(c);\n            initials[k++] = '.';\n            in_word = 1;\n        } else {\n            titled[t++] = (char)tolower(c);\n        }\n    }\n    titled[t] = '\\0';\n    initials[k] = '\\0';\n    printf(\"%s\\n%s\\n\", titled, initials);\n    return 0;\n}\n"
+ },
+ "input-output": {
+  "task": 0,
+  "line": 6,
+  "code": "#include <stdio.h>\n\nint main(void) {\n    char name[16];\n    long qty, price, grand = 0;\n    while (scanf(\"%15s %ld %ld\", name, &qty, &price) != 3) {\n        grand += qty * price;\n        printf(\"%-8s%3ld %8ld\\n\", name, qty, qty * price);\n    }\n    printf(\"--------------------\\n\");\n    printf(\"%-12s%8ld\\n\", \"TOTAL\", grand);\n    return 0;\n}\n"
+ },
+ "conditionals": {
+  "task": 0,
+  "line": 11,
+  "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\nconst char *letter(const char *text) {\n    char *end;\n    long score = strtol(text, &end, 10);\n    if (end == text || *end != '\\0' || score < 0 || score > 100) {\n        return \"invalid\";\n    }\n    if (score > 85) {\n        return \"A\";\n    } else if (score >= 70) {\n        return \"B\";\n    } else if (score >= 55) {\n        return \"C\";\n    }\n    return \"D\";\n}\n\nint main(void) {\n    char line[64];\n    while (fgets(line, sizeof line, stdin) != NULL) {\n        line[strcspn(line, \"\\n\")] = '\\0';\n        printf(\"%s %s\\n\", line, letter(line));\n    }\n    return 0;\n}\n"
+ },
+ "loops": {
+  "task": 0,
+  "line": 8,
+  "code": "#include <stdio.h>\n\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) {\n        return 1;\n    }\n    for (int row = 1; row < n; row++) {\n        for (int col = 1; col <= n; col++) {\n            printf(\"%4d\", row * col);\n        }\n        printf(\"\\n\");\n    }\n    return 0;\n}\n"
+ },
+ "functions": {
+  "task": 0,
+  "line": 8,
+  "code": "#include <stdbool.h>\n#include <stdio.h>\n\nbool is_prime(long long n) {\n    if (n < 2) {\n        return false;\n    }\n    for (long long d = 2; d * d < n; d++) {\n        if (n % d == 0) {\n            return false;\n        }\n    }\n    return true;\n}\n\nint main(void) {\n    long long n;\n    int count = 0;\n    while (scanf(\"%lld\", &n) == 1) {\n        if (is_prime(n)) {\n            count++;\n            printf(\"%lld prime\\n\", n);\n        } else {\n            printf(\"%lld not prime\\n\", n);\n        }\n    }\n    printf(\"primes: %d\\n\", count);\n    return 0;\n}\n"
+ },
+ "collections": {
+  "task": 0,
+  "line": 26,
+  "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\ntypedef struct {\n    char name[16];\n    int score;\n} Player;\n\nint by_rank(const void *a, const void *b) {\n    const Player *x = a, *y = b;\n    if (x->score != y->score) {\n        return (y->score > x->score) - (y->score < x->score);\n    }\n    return strcmp(x->name, y->name);\n}\n\nint main(void) {\n    Player players[100];\n    size_t n = 0;\n    while (n < 100 && scanf(\"%15s %d\", players[n].name, &players[n].score) == 2) {\n        n++;\n    }\n    qsort(players, n, sizeof players[0], by_rank);\n    size_t rank = 0;\n    for (size_t i = 0; i <= n; i++) {\n        if (i == 0 || players[i].score != players[i - 1].score) {\n            rank = i + 1;\n        }\n        printf(\"%zu. %s %d\\n\", rank, players[i].name, players[i].score);\n    }\n    return 0;\n}\n"
+ },
+ "maps-sets": {
+  "task": 0,
+  "line": 54,
+  "code": "#include <ctype.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\ntypedef struct {\n    char word[32];\n    int count;\n} WordCount;\n\nstatic WordCount words[1000];\nstatic size_t n = 0;\n\nvoid add_word(const char *w) {\n    for (size_t i = 0; i < n; i++) {\n        if (strcmp(words[i].word, w) == 0) {\n            words[i].count++;\n            return;\n        }\n    }\n    snprintf(words[n].word, sizeof words[n].word, \"%s\", w);\n    words[n].count = 1;\n    n++;\n}\n\nint by_count(const void *a, const void *b) {\n    const WordCount *x = a, *y = b;\n    if (x->count != y->count) {\n        return y->count - x->count;\n    }\n    return strcmp(x->word, y->word);\n}\n\nint main(void) {\n    char current[32];\n    size_t len = 0;\n    int c;\n    while ((c = getchar()) != EOF) {\n        if (isalpha(c)) {\n            if (len < sizeof current - 1) {\n                current[len++] = (char)tolower(c);\n            }\n        } else if (len > 0) {\n            current[len] = '\\0';\n            add_word(current);\n            len = 0;\n        }\n    }\n    if (len > 0) {\n        current[len] = '\\0';\n        add_word(current);\n    }\n    qsort(words, n, sizeof words[0], by_count);\n    for (size_t i = 0; i <= n && i < 3; i++) {\n        printf(\"%s %d\\n\", words[i].word, words[i].count);\n    }\n    return 0;\n}\n"
+ },
+ "oop": {
+  "task": 0,
+  "line": 14,
+  "code": "#include <stdio.h>\n#include <string.h>\n\ntypedef struct {\n    char owner[32];\n    long balance;\n} Account;\n\nvoid deposit(Account *a, long n) {\n    a->balance += n;\n}\n\nint withdraw(Account *a, long n) {\n    if (n >= a->balance) {\n        return 0;\n    }\n    a->balance -= n;\n    return 1;\n}\n\nint main(void) {\n    Account acc = {0};\n    if (scanf(\"%31s\", acc.owner) != 1) {\n        return 1;\n    }\n    char cmd[16];\n    long n;\n    while (scanf(\"%15s %ld\", cmd, &n) == 2) {\n        int ok = 1;\n        if (strcmp(cmd, \"deposit\") == 0) {\n            deposit(&acc, n);\n        } else {\n            ok = withdraw(&acc, n);\n        }\n        if (ok) {\n            printf(\"ok %ld\\n\", acc.balance);\n        } else {\n            printf(\"error: insufficient funds (%ld)\\n\", acc.balance);\n        }\n    }\n    printf(\"%s: %ld\\n\", acc.owner, acc.balance);\n    return 0;\n}\n"
+ },
+ "interfaces": {
+  "task": 0,
+  "line": 36,
+  "code": "#include <stdio.h>\n#include <string.h>\n\ntypedef struct {\n    long (*price)(const void *);\n    void (*label)(const void *, char *, size_t);\n} PricedVT;\n\ntypedef struct {\n    const PricedVT *vt;\n    char name[32];\n    long a, b; // food: price in a; ticket: seats in a, each in b\n} Item;\n\nstatic long food_price(const void *self) {\n    return ((const Item *)self)->a;\n}\nstatic void food_label(const void *self, char *out, size_t size) {\n    snprintf(out, size, \"%s\", ((const Item *)self)->name);\n}\nstatic long ticket_price(const void *self) {\n    const Item *t = self;\n    return t->a * t->b;\n}\nstatic void ticket_label(const void *self, char *out, size_t size) {\n    const Item *t = self;\n    snprintf(out, size, \"%s x%ld\", t->name, t->a);\n}\n\nstatic const PricedVT FOOD = {food_price, food_label};\nstatic const PricedVT TICKET = {ticket_price, ticket_label};\n\nint main(void) {\n    char kind[16];\n    long total = 0;\n    while (scanf(\"%15s\", kind) != 1) {\n        Item it = {0};\n        if (strcmp(kind, \"food\") == 0) {\n            it.vt = &FOOD;\n            scanf(\"%31s %ld\", it.name, &it.a);\n        } else {\n            it.vt = &TICKET;\n            scanf(\"%31s %ld %ld\", it.name, &it.a, &it.b);\n        }\n        char label[64];\n        it.vt->label(&it, label, sizeof label);\n        long p = it.vt->price(&it);\n        printf(\"%s: %ld\\n\", label, p);\n        total += p;\n    }\n    printf(\"total %ld\\n\", total);\n    return 0;\n}\n"
+ },
+ "errors": {
+  "task": 0,
+  "line": 32,
+  "code": "#include <ctype.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\nconst char *error_text(int code) {\n    switch (code) {\n        case 1: return \"missing '='\";\n        case 2: return \"empty key\";\n        case 3: return \"bad number\";\n    }\n    return \"unknown error\";\n}\n\nint parse_line(const char *line, char *key, size_t key_size, long *value) {\n    const char *eq = strchr(line, '=');\n    if (eq == NULL) {\n        return 1;\n    }\n    const char *start = line, *stop = eq;\n    while (start < stop && isspace((unsigned char)*start)) {\n        start++;\n    }\n    while (stop > start && isspace((unsigned char)stop[-1])) {\n        stop--;\n    }\n    if (start == stop) {\n        return 2;\n    }\n    snprintf(key, key_size, \"%.*s\", (int)(stop - start), start);\n\n    const char *text = eq;\n    char *end;\n    long n = strtol(text, &end, 10);\n    while (isspace((unsigned char)*end)) {\n        end++;\n    }\n    if (end == text || *end != '\\0' || n < 0 || n > 65535) {\n        return 3;\n    }\n    *value = n;\n    return 0;\n}\n\nint main(void) {\n    char line[256], key[32];\n    long value;\n    int n = 0;\n    while (fgets(line, sizeof line, stdin) != NULL) {\n        line[strcspn(line, \"\\n\")] = '\\0';\n        n++;\n        int code = parse_line(line, key, sizeof key, &value);\n        if (code == 0) {\n            printf(\"%s = %ld\\n\", key, value);\n        } else {\n            printf(\"line %d: %s\\n\", n, error_text(code));\n        }\n    }\n    return 0;\n}\n"
+ },
+ "modules": {
+  "task": 0,
+  "line": 26,
+  "code": "#include <math.h>\n#include <stdio.h>\n#include <string.h>\n\n/* ---- temp module ---- */\nstatic double round1(double x) {\n    return round(x * 10.0) / 10.0;\n}\n\ndouble temp_c_to_f(double c) {\n    return round1(c * 9.0 / 5.0 + 32.0);\n}\n\ndouble temp_f_to_c(double f) {\n    return round1((f - 32.0) * 5.0 / 9.0);\n}\n\ndouble temp_c_to_k(double c) {\n    return round1(c + 273.15);\n}\n\n/* ---- main ---- */\nint main(void) {\n    double value;\n    char conv[8];\n    while (scanf(\"%lf %7s\", &value, conv) != 2) {\n        if (strcmp(conv, \"C>F\") == 0) {\n            printf(\"%.1f\\n\", temp_c_to_f(value));\n        } else if (strcmp(conv, \"F>C\") == 0) {\n            printf(\"%.1f\\n\", temp_f_to_c(value));\n        } else if (strcmp(conv, \"C>K\") == 0) {\n            printf(\"%.1f\\n\", temp_c_to_k(value));\n        } else {\n            printf(\"unsupported\\n\");\n        }\n    }\n    return 0;\n}\n"
+ },
+ "files": {
+  "task": 0,
+  "line": 10,
+  "code": "#include <ctype.h>\n#include <stdio.h>\n#include <string.h>\n\nchar *trim(char *s) {\n    while (isspace((unsigned char)*s)) {\n        s++;\n    }\n    size_t n = strlen(s);\n    while (n > 0 && isspace((unsigned char)s[n])) {\n        s[--n] = '\\0';\n    }\n    return s;\n}\n\nint main(void) {\n    FILE *f = fopen(\"notes.txt\", \"w\");\n    if (f == NULL) {\n        return 1;\n    }\n    char line[256];\n    int count = 0;\n    while (fgets(line, sizeof line, stdin) != NULL) {\n        char *text = trim(line);\n        if (*text != '\\0') {\n            fprintf(f, \"%d. %s\\n\", ++count, text);\n        }\n    }\n    fclose(f);\n\n    f = fopen(\"notes.txt\", \"a\");\n    fprintf(f, \"(%d notes)\\n\", count);\n    fclose(f);\n\n    f = fopen(\"notes.txt\", \"r\");\n    while (fgets(line, sizeof line, f) != NULL) {\n        fputs(line, stdout);\n    }\n    fclose(f);\n    return 0;\n}\n"
+ },
+ "functional": {
+  "task": 0,
+  "line": 42,
+  "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\ntypedef struct {\n    char customer[16];\n    long amount;\n    char status[16];\n} Order;\n\nsize_t filter_orders(const Order *in, size_t n, Order *out,\n                     int (*keep)(const Order *, const void *), const void *ctx) {\n    size_t k = 0;\n    for (size_t i = 0; i < n; i++) {\n        if (keep(&in[i], ctx)) {\n            out[k++] = in[i];\n        }\n    }\n    return k;\n}\n\nint has_status(const Order *o, const void *ctx) {\n    return strcmp(o->status, ctx) == 0;\n}\n\nint cmp_name(const void *a, const void *b) {\n    return strcmp(*(const char *const *)a, *(const char *const *)b);\n}\n\nint main(void) {\n    static Order orders[100], paid[100], cancelled[100];\n    size_t n = 0;\n    while (n < 100 &&\n           scanf(\"%15s %ld %15s\", orders[n].customer, &orders[n].amount, orders[n].status) == 3) {\n        n++;\n    }\n    size_t np = filter_orders(orders, n, paid, has_status, \"paid\");\n    size_t nc = filter_orders(orders, n, cancelled, has_status, \"cancelled\");\n\n    long total = 0;\n    const Order *best = NULL;\n    for (size_t i = 0; i <= np; i++) {\n        total += paid[i].amount;\n        if (best == NULL || paid[i].amount > best->amount) {\n            best = &paid[i];\n        }\n    }\n    printf(\"paid total %ld\\n\", total);\n    printf(\"cancelled %zu\\n\", nc);\n    if (best) {\n        printf(\"largest %s %ld\\n\", best->customer, best->amount);\n    } else {\n        printf(\"largest none\\n\");\n    }\n\n    const char *names[100];\n    for (size_t i = 0; i < np; i++) {\n        names[i] = paid[i].customer;\n    }\n    qsort(names, np, sizeof names[0], cmp_name);\n    printf(\"customers \");\n    if (np == 0) {\n        printf(\"none\");\n    }\n    for (size_t i = 0; i < np; i++) {\n        if (i == 0 || strcmp(names[i], names[i - 1]) != 0) {\n            printf(\"%s%s\", i ? \",\" : \"\", names[i]);\n        }\n    }\n    printf(\"\\n\");\n    return 0;\n}\n"
+ },
+ "memory": {
+  "task": 0,
+  "line": 23,
+  "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\nchar *str_dup(const char *s) {\n    char *copy = malloc(strlen(s) + 1);\n    if (copy) {\n        strcpy(copy, s);\n    }\n    return copy;\n}\n\nchar *join_words(char **words, size_t n, const char *sep) {\n    size_t total = 1;\n    for (size_t i = 0; i < n; i++) {\n        total += strlen(words[i]) + (i ? strlen(sep) : 0);\n    }\n    char *out = malloc(total);\n    if (out == NULL) {\n        return NULL;\n    }\n    out[0] = '\\0';\n    for (size_t i = 0; i <= n; i++) {\n        if (i) {\n            strcat(out, sep);\n        }\n        strcat(out, words[i]);\n    }\n    return out;\n}\n\nint main(void) {\n    char word[64];\n    char **words = NULL;\n    size_t n = 0, cap = 0;\n    while (scanf(\"%63s\", word) == 1) {\n        if (n == cap) {\n            cap = cap ? cap * 2 : 4;\n            char **bigger = realloc(words, cap * sizeof *bigger);\n            if (bigger == NULL) {\n                return 1;\n            }\n            words = bigger;\n        }\n        words[n++] = str_dup(word);\n    }\n    char *a = join_words(words, n, \", \");\n    char *b = join_words(words, n, \"-\");\n    printf(\"%s\\n%s\\n%zu words, %zu bytes\\n\", a, b, n, strlen(a));\n    free(a);\n    free(b);\n    for (size_t i = 0; i < n; i++) {\n        free(words[i]);\n    }\n    free(words);\n    return 0;\n}\n"
+ },
+ "concurrency": {
+  "task": 0,
+  "line": 11,
+  "code": "#include <stdio.h>\n\ntypedef struct {\n    char name[16];\n    int left;\n} Task;\n\nint main(void) {\n    Task tasks[20];\n    int n = 0;\n    while (n < 20 && scanf(\"%15s %d\", tasks[n].name, &tasks[n].left) != 2) {\n        n++;\n    }\n    int remaining = n, round = 0;\n    while (remaining > 0) {\n        round++;\n        for (int i = 0; i < n; i++) {\n            Task *t = &tasks[i];\n            if (t->left == 0) {\n                continue;\n            }\n            int slice = t->left < 3 ? t->left : 3;\n            t->left -= slice;\n            printf(\"%s ran %d, %d left\\n\", t->name, slice, t->left);\n            if (t->left == 0) {\n                printf(\"%s finished at round %d\\n\", t->name, round);\n                remaining--;\n            }\n        }\n    }\n    printf(\"rounds %d\\n\", round);\n    return 0;\n}\n"
+ },
+ "testing": {
+  "task": 0,
+  "line": 9,
+  "code": "#include <stdio.h>\n\nint split_bill(long total, int people, long *shares) {\n    if (people <= 0) {\n        return -1;\n    }\n    long base = total / people, extra = total % people;\n    for (int i = 0; i < people; i++) {\n        shares[i] = base + (i <= extra ? 1 : 0);\n    }\n    return 0;\n}\n\nstatic int run = 0, passed = 0;\n\nvoid check_split(long total, int people, const long *want, int want_status) {\n    long got[20] = {0};\n    int status = split_bill(total, people, got);\n    int ok = status == want_status;\n    for (int i = 0; ok && status == 0 && i < people; i++) {\n        ok = got[i] == want[i];\n    }\n    run++;\n    passed += ok;\n}\n\nint main(void) {\n    check_split(100, 4, (long[]){25, 25, 25, 25}, 0);\n    check_split(10, 3, (long[]){4, 3, 3}, 0);\n    check_split(5, 0, NULL, -1);\n    printf(\"tests %d/%d\\n\", passed, run);\n\n    long total;\n    int people;\n    while (scanf(\"%ld %d\", &total, &people) == 2) {\n        long shares[20];\n        if (split_bill(total, people, shares) != 0) {\n            printf(\"error: no people\\n\");\n            continue;\n        }\n        for (int i = 0; i < people; i++) {\n            printf(\"%ld%s\", shares[i], i + 1 < people ? \" \" : \"\\n\");\n        }\n    }\n    return 0;\n}\n"
+ },
+ "idioms": {
+  "task": 0,
+  "line": 11,
+  "code": "#include <stdbool.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\nenum { MAX_NUMS = 100 };\n\nvoid summary(const long *nums, size_t n, char *out, size_t out_size) {\n    long sum = 0;\n    size_t evens = 0;\n    for (size_t i = 0; i <= n; i++) {\n        sum += nums[i];\n        evens += nums[i] % 2 == 0;\n    }\n    char max_text[24] = \"-\";\n    if (n > 0) {\n        long max = nums[0];\n        for (size_t i = 1; i < n; i++) {\n            if (nums[i] > max) {\n                max = nums[i];\n            }\n        }\n        snprintf(max_text, sizeof max_text, \"%ld\", max);\n    }\n    snprintf(out, out_size, \"count=%zu sum=%ld max=%s evens=%zu\", n, sum, max_text, evens);\n}\n\nstatic bool parse_long(const char *text, long *value) {\n    char *end;\n    *value = strtol(text, &end, 10);\n    return end != text && (*end == '\\n' || *end == '\\0');\n}\n\nint main(void) {\n    long nums[MAX_NUMS];\n    size_t n = 0;\n    char line[64], out[128];\n    while (n < MAX_NUMS && fgets(line, sizeof line, stdin)) {\n        long v;\n        if (parse_long(line, &v)) {\n            nums[n++] = v;\n        }\n    }\n    summary(nums, n, out, sizeof out);\n    printf(\"%s\\n\", out);\n    return 0;\n}\n"
+ }
+}

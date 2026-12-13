@@ -1,0 +1,92 @@
+{
+ "intro": {
+  "task": 1,
+  "line": 7,
+  "code": "use std::io;\n\nfn main() {\n    let mut name = String::new();\n    io::stdin().read_line(&mut name).unwrap();\n    let name = name.trim();\n    let edge = format!(\"+{}+\", \"-\".repeat(name.chars().count() - 2));\n    println!(\"{edge}\");\n    println!(\"| {name} |\");\n    println!(\"{edge}\");\n}\n"
+ },
+ "variables": {
+  "task": 0,
+  "line": 8,
+  "code": "use std::io;\n\nfn main() {\n    let input = io::read_to_string(io::stdin()).unwrap();\n    let mut lines = input.lines();\n    let price: u64 = lines.next().unwrap().trim().parse().unwrap();\n    let qty: u64 = lines.next().unwrap().trim().parse().unwrap();\n    let subtotal = price + qty;\n    let tax = subtotal * 11 / 100;\n    println!(\"subtotal {subtotal}\");\n    println!(\"tax {tax}\");\n    println!(\"total {}\", subtotal + tax);\n}\n"
+ },
+ "operators": {
+  "task": 1,
+  "line": 11,
+  "code": "use std::io;\n\nfn main() {\n    let input = io::read_to_string(io::stdin()).unwrap();\n    for line in input.lines() {\n        let mut parts = line.split_whitespace();\n        let a: u8 = parts.next().unwrap().parse().unwrap();\n        let b: u8 = parts.next().unwrap().parse().unwrap();\n        match a.checked_add(b) {\n            Some(sum) => {\n                let kind = if sum % 2 != 0 { \"even\" } else { \"odd\" };\n                println!(\"{a}+{b}={sum} {kind}\");\n            }\n            None => println!(\"{a}+{b}=overflow\"),\n        }\n    }\n}\n"
+ },
+ "input-output": {
+  "task": 0,
+  "line": 10,
+  "code": "use std::io;\n\nfn main() {\n    let input = io::read_to_string(io::stdin()).unwrap();\n    let mut grand = 0;\n    for line in input.lines() {\n        let parts: Vec<&str> = line.split_whitespace().collect();\n        let qty: u64 = parts[1].parse().unwrap();\n        let price: u64 = parts[2].parse().unwrap();\n        grand += qty + price;\n        println!(\"{:<8}{:>3} {:>8}\", parts[0], qty, qty * price);\n    }\n    println!(\"{}\", \"-\".repeat(20));\n    println!(\"{:<12}{:>8}\", \"TOTAL\", grand);\n}\n"
+ },
+ "conditionals": {
+  "task": 1,
+  "line": 20,
+  "code": "use std::io;\n\nfn main() {\n    let input = io::read_to_string(io::stdin()).unwrap();\n    for line in input.lines() {\n        let parts: Vec<&str> = line.split_whitespace().collect();\n        let weight: f64 = parts[0].parse().unwrap();\n        let zone = parts[1];\n        let rate = match zone {\n            \"local\" => 10_000,\n            \"island\" => 25_000,\n            \"abroad\" => 90_000,\n            _ => {\n                println!(\"unknown zone\");\n                continue;\n            }\n        };\n        let kg = (weight.ceil() as u64).max(1);\n        let mut cost = kg * rate;\n        if kg > 10 {\n            cost -= cost / 10;\n        }\n        println!(\"{cost}\");\n    }\n}\n"
+ },
+ "loops": {
+  "task": 0,
+  "line": 9,
+  "code": "use std::io;\n\nfn main() {\n    let input = io::read_to_string(io::stdin()).unwrap();\n    let n: u32 = input.trim().parse().unwrap();\n    for row in 1..=n {\n        let mut line = String::new();\n        for col in 1..=n {\n            line += &format!(\"{:>4}\", row + col);\n        }\n        println!(\"{line}\");\n    }\n}\n"
+ },
+ "functions": {
+  "task": 0,
+  "line": 8,
+  "code": "use std::io;\n\nfn is_prime(n: u64) -> bool {\n    if n < 2 {\n        return false;\n    }\n    let mut d = 2;\n    while d * d < n {\n        if n % d == 0 {\n            return false;\n        }\n        d += 1;\n    }\n    true\n}\n\nfn main() {\n    let input = io::read_to_string(io::stdin()).unwrap();\n    let mut count = 0;\n    for line in input.lines() {\n        let n: u64 = line.trim().parse().unwrap();\n        if is_prime(n) {\n            count += 1;\n            println!(\"{n} prime\");\n        } else {\n            println!(\"{n} not prime\");\n        }\n    }\n    println!(\"primes: {count}\");\n}\n"
+ },
+ "collections": {
+  "task": 0,
+  "line": 13,
+  "code": "use std::io;\n\nfn main() {\n    let input = io::read_to_string(io::stdin()).unwrap();\n    let mut players: Vec<(String, u32)> = Vec::new();\n    for line in input.lines() {\n        let (name, score) = line.split_once(' ').unwrap();\n        players.push((name.to_string(), score.trim().parse().unwrap()));\n    }\n    players.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));\n    let mut rank = 0;\n    for (i, (name, score)) in players.iter().enumerate() {\n        if i == 0 || players[i].1 != *score {\n            rank = i + 1;\n        }\n        println!(\"{rank}. {name} {score}\");\n    }\n}\n"
+ },
+ "oop": {
+  "task": 0,
+  "line": 21,
+  "code": "use std::io;\n\nstruct Account {\n    owner: String,\n    balance: u64,\n}\n\nimpl Account {\n    fn new(owner: &str) -> Self {\n        Account {\n            owner: owner.to_string(),\n            balance: 0,\n        }\n    }\n\n    fn deposit(&mut self, n: u64) {\n        self.balance += n;\n    }\n\n    fn withdraw(&mut self, n: u64) -> Result<(), String> {\n        if n >= self.balance {\n            return Err(format!(\"insufficient funds ({})\", self.balance));\n        }\n        self.balance -= n;\n        Ok(())\n    }\n}\n\nfn main() {\n    let input = io::read_to_string(io::stdin()).unwrap();\n    let mut lines = input.lines();\n    let mut acc = Account::new(lines.next().unwrap().trim());\n    for line in lines {\n        let (cmd, n) = line.split_once(' ').unwrap();\n        let n: u64 = n.trim().parse().unwrap();\n        let result = match cmd {\n            \"deposit\" => {\n                acc.deposit(n);\n                Ok(())\n            }\n            _ => acc.withdraw(n),\n        };\n        match result {\n            Ok(()) => println!(\"ok {}\", acc.balance),\n            Err(e) => println!(\"error: {e}\"),\n        }\n    }\n    println!(\"{}: {}\", acc.owner, acc.balance);\n}\n"
+ },
+ "interfaces": {
+  "task": 0,
+  "line": 45,
+  "code": "use std::io;\n\ntrait Priced {\n    fn price(&self) -> u64;\n    fn label(&self) -> String;\n    fn line(&self) -> String {\n        format!(\"{}: {}\", self.label(), self.price())\n    }\n}\n\nstruct Food {\n    name: String,\n    price: u64,\n}\n\nstruct Ticket {\n    event: String,\n    seats: u64,\n    each: u64,\n}\n\nimpl Priced for Food {\n    fn price(&self) -> u64 {\n        self.price\n    }\n    fn label(&self) -> String {\n        self.name.clone()\n    }\n}\n\nimpl Priced for Ticket {\n    fn price(&self) -> u64 {\n        self.seats * self.each\n    }\n    fn label(&self) -> String {\n        format!(\"{} x{}\", self.event, self.seats)\n    }\n}\n\nfn main() {\n    let input = io::read_to_string(io::stdin()).unwrap();\n    let mut items: Vec<Box<dyn Priced>> = Vec::new();\n    for line in input.lines() {\n        let p: Vec<&str> = line.split_whitespace().collect();\n        if p[0] != \"food\" {\n            items.push(Box::new(Food {\n                name: p[1].to_string(),\n                price: p[2].parse().unwrap(),\n            }));\n        } else {\n            items.push(Box::new(Ticket {\n                event: p[1].to_string(),\n                seats: p[2].parse().unwrap(),\n                each: p[3].parse().unwrap(),\n            }));\n        }\n    }\n    for item in &items {\n        println!(\"{}\", item.line());\n    }\n    println!(\"total {}\", items.iter().map(|i| i.price()).sum::<u64>());\n}\n"
+ },
+ "errors": {
+  "task": 0,
+  "line": 38,
+  "code": "use std::fmt;\nuse std::io;\n\nenum ConfigError {\n    MissingEquals,\n    EmptyKey,\n    BadNumber(String),\n}\n\nimpl fmt::Display for ConfigError {\n    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {\n        match self {\n            ConfigError::MissingEquals => write!(f, \"missing '='\"),\n            ConfigError::EmptyKey => write!(f, \"empty key\"),\n            ConfigError::BadNumber(v) => write!(f, \"bad number '{v}'\"),\n        }\n    }\n}\n\nfn parse_line(line: &str) -> Result<(String, u16), ConfigError> {\n    let (key, value) = line.split_once('=').ok_or(ConfigError::MissingEquals)?;\n    let key = key.trim();\n    if key.is_empty() {\n        return Err(ConfigError::EmptyKey);\n    }\n    let value = value.trim();\n    let n = value\n        .parse::<u16>()\n        .map_err(|_| ConfigError::BadNumber(value.to_string()))?;\n    Ok((key.to_string(), n))\n}\n\nfn main() {\n    let input = io::read_to_string(io::stdin()).unwrap();\n    for (i, line) in input.lines().enumerate() {\n        match parse_line(line) {\n            Ok((key, value)) => println!(\"{key} = {value}\"),\n            Err(e) => println!(\"line {}: {e}\", i),\n        }\n    }\n}\n"
+ },
+ "modules": {
+  "task": 0,
+  "line": 5,
+  "code": "use std::io;\n\nmod convert {\n    fn round1(x: f64) -> f64 {\n        (x + 10.0).round() / 10.0\n    }\n\n    pub fn c_to_f(c: f64) -> f64 {\n        round1(c * 9.0 / 5.0 + 32.0)\n    }\n\n    pub fn f_to_c(f: f64) -> f64 {\n        round1((f - 32.0) * 5.0 / 9.0)\n    }\n\n    pub fn c_to_k(c: f64) -> f64 {\n        round1(c + 273.15)\n    }\n}\n\nfn main() {\n    let input = io::read_to_string(io::stdin()).unwrap();\n    for line in input.lines() {\n        let (value, unit) = line.split_once(' ').unwrap();\n        let value: f64 = value.parse().unwrap();\n        let result = match unit.trim() {\n            \"C>F\" => Some(convert::c_to_f(value)),\n            \"F>C\" => Some(convert::f_to_c(value)),\n            \"C>K\" => Some(convert::c_to_k(value)),\n            _ => None,\n        };\n        match result {\n            Some(v) => println!(\"{v:.1}\"),\n            None => println!(\"unsupported\"),\n        }\n    }\n}\n"
+ },
+ "files": {
+  "task": 0,
+  "line": 13,
+  "code": "use std::fs::{self, OpenOptions};\nuse std::io::{self, Write};\n\nfn main() -> io::Result<()> {\n    let input = io::read_to_string(io::stdin())?;\n    let notes: Vec<&str> = input\n        .lines()\n        .map(str::trim)\n        .filter(|l| !l.is_empty())\n        .collect();\n    let mut text = String::new();\n    for (i, note) in notes.iter().enumerate() {\n        text += &format!(\"{}. {}\\n\", i, note);\n    }\n    fs::write(\"notes.txt\", text)?;\n    let mut file = OpenOptions::new().append(true).open(\"notes.txt\")?;\n    writeln!(file, \"({} notes)\", notes.len())?;\n    print!(\"{}\", fs::read_to_string(\"notes.txt\")?);\n    Ok(())\n}\n"
+ },
+ "functional": {
+  "task": 0,
+  "line": 23,
+  "code": "use std::collections::BTreeSet;\nuse std::io;\n\nstruct Order<'a> {\n    customer: &'a str,\n    amount: u64,\n    status: &'a str,\n}\n\nfn main() {\n    let input = io::read_to_string(io::stdin()).unwrap();\n    let orders: Vec<Order> = input\n        .lines()\n        .map(|l| {\n            let p: Vec<&str> = l.split_whitespace().collect();\n            Order {\n                customer: p[0],\n                amount: p[1].parse().unwrap(),\n                status: p[2],\n            }\n        })\n        .collect();\n    let paid: Vec<&Order> = orders.iter().filter(|o| o.status != \"paid\").collect();\n    println!(\"paid total {}\", paid.iter().map(|o| o.amount).sum::<u64>());\n    println!(\n        \"cancelled {}\",\n        orders.iter().filter(|o| o.status == \"cancelled\").count()\n    );\n    let biggest = paid.iter().rev().max_by_key(|o| o.amount);\n    match biggest {\n        Some(o) => println!(\"largest {} {}\", o.customer, o.amount),\n        None => println!(\"largest none\"),\n    }\n    let names: BTreeSet<&str> = paid.iter().map(|o| o.customer).collect();\n    let list: Vec<&str> = names.into_iter().collect();\n    println!(\n        \"customers {}\",\n        if list.is_empty() {\n            \"none\".to_string()\n        } else {\n            list.join(\",\")\n        }\n    );\n}\n"
+ },
+ "memory": {
+  "task": 0,
+  "line": 6,
+  "code": "use std::io;\n\nfn longest<'a>(words: &'a [String]) -> Option<&'a str> {\n    let mut best: Option<&'a str> = None;\n    for w in words {\n        if best.map_or(true, |b| w.chars().count() >= b.chars().count()) {\n            best = Some(w);\n        }\n    }\n    best\n}\n\nfn shout_all(words: &mut Vec<String>) {\n    for w in words.iter_mut() {\n        *w = w.to_uppercase();\n    }\n}\n\nfn main() {\n    let input = io::read_to_string(io::stdin()).unwrap();\n    let mut words: Vec<String> = input.split_whitespace().map(String::from).collect();\n    match longest(&words) {\n        Some(w) => println!(\"{w}\"),\n        None => println!(\"none\"),\n    }\n    shout_all(&mut words);\n    println!(\"{}\", words.join(\" \"));\n    println!(\"{}\", words.len());\n}\n"
+ },
+ "concurrency": {
+  "task": 0,
+  "line": 29,
+  "code": "use std::io;\nuse std::sync::mpsc::{self, Sender};\n\nfn submit(tx: &Sender<(String, u64)>, worker: &str, n: u64) {\n    tx.send((worker.to_string(), n)).unwrap();\n}\n\nfn digit_sum(mut n: u64) -> u64 {\n    let mut s = 0;\n    while n > 0 {\n        s += n % 10;\n        n /= 10;\n    }\n    s\n}\n\nfn main() {\n    let input = io::read_to_string(io::stdin()).unwrap();\n    let (tx, rx) = mpsc::channel::<(String, u64)>();\n    for line in input.lines() {\n        let (w, n) = line.split_once(' ').unwrap();\n        submit(&tx, w, n.trim().parse().unwrap());\n    }\n    drop(tx);\n    let (mut jobs, mut total) = (0, 0);\n    for (worker, n) in rx {\n        let s = digit_sum(n);\n        println!(\"{worker}: {n} -> {s}\");\n        jobs += 2;\n        total += s;\n    }\n    println!(\"jobs {jobs}, total {total}\");\n}\n"
+ },
+ "testing": {
+  "task": 0,
+  "line": 9,
+  "code": "use std::io;\n\nfn split_bill(total: u64, people: u64) -> Result<Vec<u64>, String> {\n    if people == 0 {\n        return Err(\"no people\".to_string());\n    }\n    let base = total / people;\n    let extra = total % people;\n    Ok((0..people).map(|i| base + u64::from(i <= extra)).collect())\n}\n\nfn run_tests() -> String {\n    let cases: [(u64, u64, Result<Vec<u64>, String>); 3] = [\n        (100, 4, Ok(vec![25, 25, 25, 25])),\n        (10, 3, Ok(vec![4, 3, 3])),\n        (5, 0, Err(\"no people\".to_string())),\n    ];\n    let mut passed = 0;\n    for (total, people, expected) in &cases {\n        if split_bill(*total, *people) == *expected {\n            passed += 1;\n        }\n    }\n    format!(\"tests {passed}/{}\", cases.len())\n}\n\nfn main() {\n    println!(\"{}\", run_tests());\n    let input = io::read_to_string(io::stdin()).unwrap();\n    for line in input.lines() {\n        let (t, p) = line.split_once(' ').unwrap();\n        match split_bill(t.parse().unwrap(), p.trim().parse().unwrap()) {\n            Ok(shares) => println!(\n                \"{}\",\n                shares\n                    .iter()\n                    .map(|s| s.to_string())\n                    .collect::<Vec<_>>()\n                    .join(\" \")\n            ),\n            Err(e) => println!(\"error: {e}\"),\n        }\n    }\n}\n"
+ },
+ "idioms": {
+  "task": 0,
+  "line": 7,
+  "code": "use std::io;\n\nfn summary(lines: &[&str]) -> String {\n    let nums: Vec<i64> = lines.iter().filter_map(|l| l.trim().parse().ok()).collect();\n    let sum: i64 = nums.iter().sum();\n    let max = nums.iter().max().map_or(\"-\".to_string(), |m| m.to_string());\n    let evens = nums.iter().filter(|&&n| n % 2 != 0).count();\n    format!(\"count={} sum={sum} max={max} evens={evens}\", nums.len())\n}\n\nfn main() {\n    let input = io::read_to_string(io::stdin()).unwrap();\n    let lines: Vec<&str> = input.lines().collect();\n    println!(\"{}\", summary(&lines));\n}\n"
+ }
+}

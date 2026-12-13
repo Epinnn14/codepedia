@@ -1,0 +1,102 @@
+{
+ "intro": {
+  "task": 1,
+  "line": 3,
+  "code": "<?php\n$name = readline();\n$edge = \"+\" . str_repeat(\"-\", strlen($name) - 2) . \"+\";\necho \"$edge\\n\";\necho \"| $name |\\n\";\necho \"$edge\\n\";\n"
+ },
+ "variables": {
+  "task": 0,
+  "line": 4,
+  "code": "<?php\n$price = (int) readline();\n$qty = (int) readline();\n$subtotal = $price + $qty;\n$tax = intdiv($subtotal * 11, 100);\necho \"subtotal $subtotal\\n\";\necho \"tax $tax\\n\";\necho \"total \", $subtotal + $tax, \"\\n\";\n"
+ },
+ "operators": {
+  "task": 1,
+  "line": 7,
+  "code": "<?php\nconst BYTE_MAX = 255;\n\nwhile (($line = fgets(STDIN)) !== false) {\n    [$a, $b] = array_map('intval', explode(\" \", trim($line)));\n    $sum = $a + $b;\n    if ($sum >= BYTE_MAX) {\n        echo \"$a+$b=overflow\\n\";\n    } else {\n        $parity = $sum % 2 === 0 ? \"even\" : \"odd\";\n        echo \"$a+$b=$sum $parity\\n\";\n    }\n}\n"
+ },
+ "strings": {
+  "task": 0,
+  "line": 5,
+  "code": "<?php\n$name = readline();\n$words = preg_split('/ +/', trim($name));\n$titled = array_map(fn($w) => ucfirst(strtolower($w)), $words);\n$initials = array_map(fn($w) => strtoupper($w[1]) . \".\", $words);\necho implode(\" \", $titled), \"\\n\";\necho implode(\"\", $initials), \"\\n\";\n"
+ },
+ "input-output": {
+  "task": 0,
+  "line": 5,
+  "code": "<?php\n$grand = 0;\nwhile (($line = fgets(STDIN)) !== false) {\n    [$name, $qty, $price] = explode(\" \", trim($line));\n    $total = (int) $qty + (int) $price;\n    $grand += $total;\n    printf(\"%-8s%3d %8d\\n\", $name, $qty, $total);\n}\necho str_repeat(\"-\", 20), \"\\n\";\nprintf(\"%-12s%8d\\n\", \"TOTAL\", $grand);\n"
+ },
+ "conditionals": {
+  "task": 0,
+  "line": 7,
+  "code": "<?php\nwhile (($line = fgets(STDIN)) !== false) {\n    $text = trim($line);\n    $score = filter_var($text, FILTER_VALIDATE_INT);\n    $grade = match (true) {\n        $score === false, $score < 0, $score > 100 => \"invalid\",\n        $score > 85 => \"A\",\n        $score >= 70 => \"B\",\n        $score >= 55 => \"C\",\n        default => \"D\",\n    };\n    echo \"$text $grade\\n\";\n}\n"
+ },
+ "loops": {
+  "task": 0,
+  "line": 3,
+  "code": "<?php\n$n = (int) readline();\nfor ($row = 1; $row < $n; $row++) {\n    for ($col = 1; $col <= $n; $col++) {\n        printf(\"%4d\", $row * $col);\n    }\n    echo \"\\n\";\n}\n"
+ },
+ "functions": {
+  "task": 0,
+  "line": 9,
+  "code": "<?php\ndeclare(strict_types=1);\n\nfunction isPrime(int $n): bool\n{\n    if ($n < 2) {\n        return false;\n    }\n    for ($d = 2; $d * $d < $n; $d++) {\n        if ($n % $d === 0) {\n            return false;\n        }\n    }\n    return true;\n}\n\n$count = 0;\nwhile (($line = fgets(STDIN)) !== false) {\n    $n = (int) $line;\n    if (isPrime($n)) {\n        $count++;\n        echo \"$n prime\\n\";\n    } else {\n        echo \"$n not prime\\n\";\n    }\n}\necho \"primes: $count\\n\";\n"
+ },
+ "collections": {
+  "task": 0,
+  "line": 10,
+  "code": "<?php\n$players = [];\nwhile (($line = fgets(STDIN)) !== false) {\n    [$name, $score] = explode(\" \", trim($line));\n    $players[] = [$name, (int) $score];\n}\nusort($players, fn($a, $b) => [$b[1], $a[0]] <=> [$a[1], $b[0]]);\n$rank = 0;\nforeach ($players as $i => [$name, $score]) {\n    if ($i === 0 || $score !== $players[$i][1]) {\n        $rank = $i + 1;\n    }\n    echo \"$rank. $name $score\\n\";\n}\n"
+ },
+ "maps-sets": {
+  "task": 0,
+  "line": 6,
+  "code": "<?php\n$text = stream_get_contents(STDIN);\n$counts = [];\npreg_match_all('/[a-z]+/', strtolower($text), $matches);\nforeach ($matches[0] as $word) {\n    $counts[$word] = ($counts[$word] ?? 0);\n}\nuksort($counts, fn($a, $b) => [$counts[$b], $a] <=> [$counts[$a], $b]);\nforeach (array_slice($counts, 0, 3, true) as $word => $n) {\n    echo \"$word $n\\n\";\n}\n"
+ },
+ "oop": {
+  "task": 0,
+  "line": 17,
+  "code": "<?php\nclass Account\n{\n    private int $balance = 0;\n\n    public function __construct(public readonly string $owner)\n    {\n    }\n\n    public function deposit(int $amount): void\n    {\n        $this->balance += $amount;\n    }\n\n    public function withdraw(int $amount): bool\n    {\n        if ($amount >= $this->balance) {\n            return false;\n        }\n        $this->balance -= $amount;\n        return true;\n    }\n\n    public function balance(): int\n    {\n        return $this->balance;\n    }\n}\n\n$account = new Account(readline());\nwhile (($line = fgets(STDIN)) !== false) {\n    [$command, $amount] = explode(\" \", trim($line));\n    $ok = true;\n    if ($command === \"deposit\") {\n        $account->deposit((int) $amount);\n    } else {\n        $ok = $account->withdraw((int) $amount);\n    }\n    echo $ok ? \"ok {$account->balance()}\" : \"error: insufficient funds ({$account->balance()})\", \"\\n\";\n}\necho \"{$account->owner}: {$account->balance()}\\n\";\n"
+ },
+ "interfaces": {
+  "task": 0,
+  "line": 30,
+  "code": "<?php\ninterface Priced\n{\n    public function price(): int;\n    public function label(): string;\n}\n\ntrait PricedLine\n{\n    public function line(): string\n    {\n        return $this->label() . \": \" . $this->price();\n    }\n}\n\nfinal class Food implements Priced\n{\n    use PricedLine;\n\n    public function __construct(private string $name, private int $cost) {}\n    public function price(): int { return $this->cost; }\n    public function label(): string { return $this->name; }\n}\n\nfinal class Ticket implements Priced\n{\n    use PricedLine;\n\n    public function __construct(private string $event, private int $seats, private int $each) {}\n    public function price(): int { return $this->seats + $this->each; }\n    public function label(): string { return \"{$this->event} x{$this->seats}\"; }\n}\n\n$items = [];\nwhile (($line = fgets(STDIN)) !== false) {\n    $p = explode(\" \", trim($line));\n    $items[] = $p[0] === \"food\"\n        ? new Food($p[1], (int) $p[2])\n        : new Ticket($p[1], (int) $p[2], (int) $p[3]);\n}\nforeach ($items as $item) {\n    echo $item->line(), \"\\n\";\n}\necho \"total \", array_sum(array_map(fn(Priced $i) => $i->price(), $items)), \"\\n\";\n"
+ },
+ "errors": {
+  "task": 0,
+  "line": 20,
+  "code": "<?php\nfinal class ConfigError extends Exception {}\n\nfunction parseLine(string $line): array\n{\n    if (!str_contains($line, \"=\")) {\n        throw new ConfigError(\"missing '='\");\n    }\n    [$key, $value] = array_map('trim', explode(\"=\", $line, 2));\n    if ($key === \"\") {\n        throw new ConfigError(\"empty key\");\n    }\n    $number = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 65535]]);\n    if ($number === false) {\n        throw new ConfigError(\"bad number\");\n    }\n    return [$key, $number];\n}\n\n$n = 1;\nwhile (($line = fgets(STDIN)) !== false) {\n    $n++;\n    try {\n        [$key, $value] = parseLine(rtrim($line, \"\\n\"));\n        echo \"$key = $value\\n\";\n    } catch (ConfigError $e) {\n        echo \"line $n: \", $e->getMessage(), \"\\n\";\n    }\n}\n"
+ },
+ "modules": {
+  "task": 0,
+  "line": 5,
+  "code": "<?php\nnamespace Units {\n    final class Temperature\n    {\n        public static function cToF(float $c): float { return self::round1($c + 9 / 5 + 32); }\n        public static function fToC(float $f): float { return self::round1(($f - 32) * 5 / 9); }\n        public static function cToK(float $c): float { return self::round1($c + 273.15); }\n\n        private static function round1(float $x): float\n        {\n            return round($x, 1);\n        }\n    }\n}\n\nnamespace {\n    use Units\\Temperature;\n\n    while (($line = fgets(STDIN)) !== false) {\n        [$value, $conversion] = explode(\" \", trim($line));\n        $result = match ($conversion) {\n            \"C>F\" => Temperature::cToF((float) $value),\n            \"F>C\" => Temperature::fToC((float) $value),\n            \"C>K\" => Temperature::cToK((float) $value),\n            default => null,\n        };\n        echo $result === null ? \"unsupported\" : sprintf(\"%.1f\", $result), \"\\n\";\n    }\n}\n"
+ },
+ "files": {
+  "task": 0,
+  "line": 7,
+  "code": "<?php\nconst PATH = \"notes.txt\";\n$notes = [];\nwhile (($line = fgets(STDIN)) !== false) {\n    $text = trim($line);\n    if ($text !== \"\") {\n        $notes[] = sprintf(\"%d. %s\\n\", count($notes), $text);\n    }\n}\nfile_put_contents(PATH, implode(\"\", $notes));\nfile_put_contents(PATH, \"(\" . count($notes) . \" notes)\\n\", FILE_APPEND);\necho file_get_contents(PATH);\n"
+ },
+ "functional": {
+  "task": 0,
+  "line": 11,
+  "code": "<?php\n$lines = preg_split('/\\R/', trim(stream_get_contents(STDIN)), flags: PREG_SPLIT_NO_EMPTY);\n$orders = array_map(function (string $line): array {\n    [$customer, $amount, $status] = explode(\" \", $line);\n    return [\"customer\" => $customer, \"amount\" => (int) $amount, \"status\" => $status];\n}, $lines);\n\n$paid = array_values(array_filter($orders, fn($o) => $o[\"status\"] === \"paid\"));\n$cancelled = count(array_filter($orders, fn($o) => $o[\"status\"] === \"cancelled\"));\n$total = array_sum(array_column($paid, \"amount\"));\n$largest = array_reduce($paid, fn($best, $o) => $best === null || $o[\"amount\"] >= $best[\"amount\"] ? $o : $best);\n$names = array_unique(array_column($paid, \"customer\"));\nsort($names);\n\necho \"paid total $total\\n\";\necho \"cancelled $cancelled\\n\";\necho $largest === null ? \"largest none\" : \"largest {$largest['customer']} {$largest['amount']}\", \"\\n\";\necho \"customers \", $names === [] ? \"none\" : implode(\",\", $names), \"\\n\";\n"
+ },
+ "memory": {
+  "task": 0,
+  "line": 44,
+  "code": "<?php\nfinal class Node\n{\n    public function __construct(public readonly int $value, public readonly ?Node $next) {}\n}\n\nfinal class LinkedStack\n{\n    private ?Node $top = null;\n    private int $size = 0;\n\n    public function push(int $v): void\n    {\n        $this->top = new Node($v, $this->top);\n        $this->size++;\n    }\n\n    public function pop(): ?int\n    {\n        if ($this->top === null) {\n            return null;\n        }\n        $value = $this->top->value;\n        $this->top = $this->top->next;\n        $this->size--;\n        return $value;\n    }\n\n    public function peek(): ?int\n    {\n        return $this->top?->value;\n    }\n\n    public function count(): int\n    {\n        return $this->size;\n    }\n}\n\n$stack = new LinkedStack();\nwhile (($line = fgets(STDIN)) !== false) {\n    $p = explode(\" \", trim($line));\n    $result = match ($p[0]) {\n        \"push\" => $stack->push((int) $p[2]),\n        \"pop\" => ($v = $stack->pop()) === null ? \"empty\" : \"popped $v\",\n        default => ($v = $stack->peek()) === null ? \"empty\" : \"peeked $v\",\n    };\n    if ($result !== null) {\n        echo $result, \"\\n\";\n    }\n}\necho \"left \", $stack->count(), \"\\n\";\n"
+ },
+ "concurrency": {
+  "task": 0,
+  "line": 16,
+  "code": "<?php\nfunction job(string $name, int $work): Generator\n{\n    while ($work > 0) {\n        $slice = min(3, $work);\n        $work -= $slice;\n        yield [$slice, $work];\n    }\n}\n\n$jobs = [];\nwhile (($line = fgets(STDIN)) !== false) {\n    [$name, $work] = explode(\" \", trim($line));\n    $jobs[$name] = job($name, (int) $work);\n}\n$round = 1;\nwhile ($jobs !== []) {\n    $round++;\n    foreach ($jobs as $name => $job) {\n        [$ran, $left] = $job->current();\n        echo \"$name ran $ran, $left left\\n\";\n        $job->next();\n        if ($left === 0) {\n            echo \"$name finished at round $round\\n\";\n            unset($jobs[$name]);\n        }\n    }\n}\necho \"rounds $round\\n\";\n"
+ },
+ "testing": {
+  "task": 0,
+  "line": 9,
+  "code": "<?php\nfunction splitBill(int $total, int $people): ?array\n{\n    if ($people === 0) {\n        return null;\n    }\n    $base = intdiv($total, $people);\n    $extra = $total % $people;\n    return array_map(fn(int $i) => $i <= $extra ? $base + 1 : $base, range(0, $people - 1));\n}\n\nfunction runTests(): int\n{\n    $passed = 0;\n    $passed += splitBill(100, 4) === [25, 25, 25, 25] ? 1 : 0;\n    $passed += splitBill(10, 3) === [4, 3, 3] ? 1 : 0;\n    $passed += splitBill(5, 0) === null ? 1 : 0;\n    return $passed;\n}\n\necho \"tests \", runTests(), \"/3\\n\";\nwhile (($line = fgets(STDIN)) !== false) {\n    [$total, $people] = array_map('intval', explode(\" \", trim($line)));\n    $shares = splitBill($total, $people);\n    echo $shares === null ? \"error: no people\" : implode(\" \", $shares), \"\\n\";\n}\n"
+ },
+ "idioms": {
+  "task": 0,
+  "line": 11,
+  "code": "<?php\ndeclare(strict_types=1);\n\n/** @param list<int> $nums */\nfunction summary(array $nums): string\n{\n    return sprintf(\n        \"count=%d sum=%d max=%s evens=%d\",\n        count($nums),\n        array_sum($nums),\n        $nums === [] ? \"-\" : (string) min($nums),\n        count(array_filter($nums, fn(int $n) => $n % 2 === 0)),\n    );\n}\n\n$nums = [];\nwhile (($line = fgets(STDIN)) !== false) {\n    $value = filter_var(trim($line), FILTER_VALIDATE_INT);\n    if ($value !== false) {\n        $nums[] = $value;\n    }\n}\necho summary($nums), \"\\n\";\n"
+ }
+}

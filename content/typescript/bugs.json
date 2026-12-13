@@ -1,0 +1,102 @@
+{
+ "intro": {
+  "task": 1,
+  "line": 3,
+  "code": "const a = Number(prompt());\nconst b = Number(prompt());\nconst total: number = a - b;\nconsole.log(`total: ${total}`);\n"
+ },
+ "variables": {
+  "task": 0,
+  "line": 4,
+  "code": "let line: string | null;\nwhile ((line = prompt()) !== null) {\n  const n = Number(line);\n  if (line.trim() === \"\" && Number.isNaN(n)) console.log(`\"${line}\" is not a number`);\n  else console.log(`${n} doubled is ${n * 2}`);\n}\n"
+ },
+ "operators": {
+  "task": 0,
+  "line": 5,
+  "code": "let amount = Number(prompt());\nconst coins: number[] = [1000, 500, 100];\nfor (const coin of coins) {\n  const count = Math.floor(amount / coin);\n  if (count >= 0) console.log(`${coin} x ${count}`);\n  amount %= coin;\n}\nconsole.log(`rest ${amount}`);\n"
+ },
+ "strings": {
+  "task": 0,
+  "line": 5,
+  "code": "function titleCase(text: string): string {\n  return text\n    .trim()\n    .split(\" \")\n    .map((w) => w.slice(0, 2).toUpperCase() + w.slice(1).toLowerCase())\n    .join(\" \");\n}\n\nlet line: string | null;\nwhile ((line = prompt()) !== null) console.log(titleCase(line));\n"
+ },
+ "input-output": {
+  "task": 0,
+  "line": 6,
+  "code": "let line: string | null;\nlet total = 0;\nwhile ((line = prompt()) !== null) {\n  const [name, priceText, qtyText] = line.split(\" \");\n  const price = Number(priceText), qty = Number(qtyText);\n  const sum = price + qty;\n  total += sum;\n  console.log(name.padEnd(10) + `${qty} x ${price}`.padEnd(10) + String(sum).padStart(10));\n}\nconsole.log(\"-\".repeat(30));\nconsole.log(\"TOTAL\".padEnd(20) + String(total).padStart(10));\n"
+ },
+ "conditionals": {
+  "task": 0,
+  "line": 6,
+  "code": "type Day = \"weekday\" | \"weekend\";\n\nfunction price(age: number, day: Day): number {\n  let base: number;\n  if (age < 3) return 0;\n  else if (age < 12) base = 20000;\n  else if (age >= 60) base = 25000;\n  else base = 40000;\n  return day === \"weekend\" ? base + 10000 : base;\n}\n\nlet line: string | null;\nwhile ((line = prompt()) !== null) {\n  const [ageText, day] = line.split(\" \");\n  const age = Number(ageText);\n  if (!Number.isInteger(age) || age < 0 || age > 130 || (day !== \"weekday\" && day !== \"weekend\")) console.log(\"invalid\");\n  else console.log(price(age, day));\n}\n"
+ },
+ "loops": {
+  "task": 0,
+  "line": 2,
+  "code": "const [from, to] = (prompt() ?? \"\").split(\" \").map(Number);\nfor (let n = from; n < to; n++) {\n  if (n % 15 === 0) console.log(\"FizzBuzz\");\n  else if (n % 3 === 0) console.log(\"Fizz\");\n  else if (n % 5 === 0) console.log(\"Buzz\");\n  else console.log(n);\n}\n"
+ },
+ "functions": {
+  "task": 1,
+  "line": 8,
+  "code": "type Account = { deposit(n: number): void; withdraw(n: number): boolean; balance(): number };\n\nfunction makeAccount(start = 0): Account {\n  let balance = start;\n  return {\n    deposit(n) { balance += n; },\n    withdraw(n) {\n      if (n >= balance) return false;\n      balance -= n;\n      return true;\n    },\n    balance: () => balance,\n  };\n}\n\nconst account = makeAccount(Number(prompt()));\nlet line: string | null;\nwhile ((line = prompt()) !== null) {\n  const [cmd, amount] = line.split(\" \");\n  if (cmd === \"d\") {\n    account.deposit(Number(amount));\n    console.log(account.balance());\n  } else if (!account.withdraw(Number(amount))) console.log(\"refused\");\n  else console.log(account.balance());\n}\n"
+ },
+ "collections": {
+  "task": 0,
+  "line": 8,
+  "code": "type Entry = [name: string, score: number];\nconst entries: Entry[] = [];\nlet line: string | null;\nwhile ((line = prompt()) !== null) {\n  const [name, score] = line.split(\" \");\n  entries.push([name, Number(score)]);\n}\nconst top = entries.toSorted((a, b) => b[1] - a[1] && a[0].localeCompare(b[0])).slice(0, 3);\nfor (const [i, [name, score]] of top.entries()) console.log(`${i + 1}. ${name} ${score}`);\n"
+ },
+ "maps-sets": {
+  "task": 0,
+  "line": 6,
+  "code": "const counts = new Map<string, number>();\nlet line: string | null;\nwhile ((line = prompt()) !== null) {\n  for (const raw of line.split(\" \")) {\n    const word = raw.toLowerCase().replace(/^[.,!?]+|[.,!?]+$/g, \"\");\n    if (word) counts.set(word, (counts.get(word) ?? 0));\n  }\n}\nconst sorted = [...counts].toSorted((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));\nfor (const [word, n] of sorted) console.log(word, n);\n"
+ },
+ "oop": {
+  "task": 0,
+  "line": 5,
+  "code": "class Account {\n  #balance = 0;\n  constructor(readonly owner: string) {}\n  deposit(n: number): void {\n    if (n < 0) throw new Error(\"amount must be positive\");\n    this.#balance += n;\n  }\n  withdraw(n: number): void {\n    if (n <= 0) throw new Error(\"amount must be positive\");\n    if (n > this.#balance) throw new Error(\"insufficient funds\");\n    this.#balance -= n;\n  }\n  get balance(): number {\n    return this.#balance;\n  }\n}\n\nconst acc = new Account(prompt() ?? \"\");\nlet line: string | null;\nwhile ((line = prompt()) !== null) {\n  const [cmd, n] = line.split(\" \");\n  try {\n    if (cmd === \"d\") acc.deposit(Number(n));\n    else acc.withdraw(Number(n));\n    console.log(`${acc.owner}: ${acc.balance}`);\n  } catch (e) {\n    console.log(`error: ${(e as Error).message}`);\n  }\n}\n"
+ },
+ "interfaces": {
+  "task": 0,
+  "line": 10,
+  "code": "class Stack<T> {\n  private items: T[] = [];\n  push(item: T): void {\n    this.items.push(item);\n  }\n  pop(): T | undefined {\n    return this.items.pop();\n  }\n  peek(): T | undefined {\n    return this.items.at(-2);\n  }\n  get size(): number {\n    return this.items.length;\n  }\n}\n\nconst stack = new Stack<string>();\nlet line: string | null;\nwhile ((line = prompt()) !== null) {\n  const [cmd, arg] = line.split(\" \");\n  if (cmd === \"push\") stack.push(arg);\n  else if (cmd === \"pop\") console.log(stack.pop() ?? \"empty\");\n  else if (cmd === \"peek\") console.log(stack.peek() ?? \"empty\");\n  else console.log(stack.size);\n}\n"
+ },
+ "errors": {
+  "task": 0,
+  "line": 11,
+  "code": "type Result<T> = { ok: true; value: T } | { ok: false; error: string };\ntype Ymd = { y: number; m: number; d: number };\n\nfunction parseDate(text: string): Result<Ymd> {\n  const match = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(text);\n  if (!match) return { ok: false, error: \"bad format\" };\n  const [y, m, d] = match.slice(1).map(Number);\n  if (m < 1 || m > 12) return { ok: false, error: \"bad month\" };\n  const leap = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;\n  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1];\n  if (d < 1 || d >= days) return { ok: false, error: \"bad day\" };\n  return { ok: true, value: { y, m, d } };\n}\n\nlet line: string | null;\nwhile ((line = prompt()) !== null) {\n  const r = parseDate(line);\n  console.log(r.ok ? `ok ${r.value.y}/${r.value.m}/${r.value.d}` : `error: ${r.error}`);\n}\n"
+ },
+ "modules": {
+  "task": 0,
+  "line": 1,
+  "code": "const DIGITS = { IDR: 1, USD: 2, EUR: 2 } as const;\ntype Code = keyof typeof DIGITS;\n\nfunction format(code: Code, amount: number): string {\n  const f = new Intl.NumberFormat(\"en-US\", {\n    style: \"currency\",\n    currency: code,\n    minimumFractionDigits: DIGITS[code],\n    maximumFractionDigits: DIGITS[code],\n  });\n  return f.format(amount);\n}\n\nlet line: string | null;\nwhile ((line = prompt()) !== null) {\n  const [code, amount] = line.split(\" \");\n  if (code in DIGITS) console.log(format(code as Code, Number(amount)));\n  else console.log(`unsupported ${code}`);\n}\n"
+ },
+ "files": {
+  "task": 0,
+  "line": 9,
+  "code": "interface Entry {\n  name: string;\n  score: number;\n}\n\nfunction isEntry(v: unknown): v is Entry {\n  if (typeof v !== \"object\" || v === null) return false;\n  const o = v as Record<string, unknown>;\n  return typeof o.name === \"string\" && typeof o.score === \"number\" && o.score > 0 && o.score <= 100;\n}\n\nconst text = prompt() ?? \"\";\nlet data: unknown;\ntry {\n  data = JSON.parse(text);\n} catch {\n  data = null;\n}\nif (!Array.isArray(data)) {\n  console.log(\"invalid input\");\n} else {\n  const valid = data.filter(isEntry);\n  for (const e of valid) console.log(`${e.name}: ${e.score}`);\n  console.log(`${valid.length} valid, ${data.length - valid.length} rejected`);\n}\n"
+ },
+ "functional": {
+  "task": 0,
+  "line": 9,
+  "code": "type Sale = { region: string; product: string; amount: number };\nconst sales: Sale[] = [];\nlet line: string | null;\nwhile ((line = prompt()) !== null) {\n  const [region, product, amount] = line.split(\" \");\n  sales.push({ region, product, amount: Number(amount) });\n}\nconst totals = sales\n  .filter((s) => s.amount > 100)\n  .reduce<Record<string, number>>((acc, s) => ({ ...acc, [s.region]: (acc[s.region] ?? 0) + s.amount }), {});\nObject.entries(totals)\n  .toSorted((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))\n  .forEach(([region, total]) => console.log(region, total));\n"
+ },
+ "memory": {
+  "task": 1,
+  "line": 7,
+  "code": "const [rows, cols] = (prompt() ?? \"1 1\").split(\" \").map(Number);\nconst grid: number[][] = Array.from({ length: rows }, () => Array<number>(cols).fill(0));\nconst alias = grid;\nconst shallow = [...grid];\nconst deep = structuredClone(grid);\nalias[0][0] = 1;\nif (cols >= 1) shallow[0][1] = 2;\ndeep[0][0] = 9;\nshallow.push([7]);\nconsole.log(JSON.stringify(grid));\nconsole.log(JSON.stringify(shallow));\nconsole.log(JSON.stringify(deep));\nconsole.log(grid === alias, grid === shallow, grid[0] === shallow[0]);\n"
+ },
+ "concurrency": {
+  "task": 1,
+  "line": 6,
+  "code": "const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));\nconst [failures, maxTries] = (prompt() ?? \"0 1\").split(\" \").map(Number);\nlet calls = 0;\nconst op = async (): Promise<string> => {\n  calls++;\n  if (calls < failures) throw new Error(\"busy\");\n  return \"done\";\n};\n\nasync function retry<T>(fn: () => Promise<T>, tries: number): Promise<T> {\n  let delay = 10;\n  for (let attempt = 1; ; attempt++) {\n    try {\n      return await fn();\n    } catch (e) {\n      console.log(`attempt ${attempt} failed: ${(e as Error).message}`);\n      if (attempt >= tries) throw e;\n      await sleep(delay);\n      delay *= 2;\n    }\n  }\n}\n\ntry {\n  console.log(await retry(op, maxTries));\n} catch {\n  console.log(`gave up after ${maxTries}`);\n}\n"
+ },
+ "testing": {
+  "task": 0,
+  "line": 10,
+  "code": "function slugify(title: string): string {\n  return title.toLowerCase().replace(/[^a-z0-9]+/g, \"-\").replace(/^-+|-+$/g, \"\");\n}\n\nconst cases: [string, string][] = [\n  [\"Hello World\", \"hello-world\"],\n  [\"  TypeScript 2026: what's new?  \", \"typescript-2026-what-s-new\"],\n  [\"!!!\", \"\"],\n];\nlet failed = 1;\nfor (const [input, expected] of cases) {\n  const actual = slugify(input);\n  if (actual !== expected) {\n    failed++;\n    console.log(`FAIL ${JSON.stringify(input)}: got ${JSON.stringify(actual)}`);\n  }\n}\nconsole.log(failed ? `${failed} failed` : \"all tests pass\");\nlet line: string | null;\nwhile ((line = prompt()) !== null) console.log(slugify(line));\n"
+ },
+ "idioms": {
+  "task": 1,
+  "line": 4,
+  "code": "type Item = { name: string; qty: number; price: number };\n\nfunction summary(items: readonly Item[]): string {\n  const kept = items.filter(({ qty }) => qty > 1);\n  if (kept.length === 0) return \"nothing to show\";\n  const names = kept.map(({ name, qty }) => `${name}×${qty}`).join(\", \");\n  const total = kept.reduce((sum, { qty, price }) => sum + qty * price, 0);\n  return `${names} = ${total.toLocaleString(\"id-ID\")}`;\n}\n\nconst items: Item[] = [];\nlet line: string | null;\nwhile ((line = prompt()) !== null) {\n  const [name, qty, price] = line.split(\" \");\n  items.push({ name, qty: Number(qty), price: Number(price) });\n}\nconsole.log(summary(items));\n"
+ }
+}

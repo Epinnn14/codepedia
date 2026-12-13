@@ -1,0 +1,102 @@
+{
+ "intro": {
+  "task": 1,
+  "line": 15,
+  "code": "package main\n\nimport (\n\t\"bufio\"\n\t\"fmt\"\n\t\"os\"\n\t\"strings\"\n\t\"unicode/utf8\"\n)\n\nfunc main() {\n\tsc := bufio.NewScanner(os.Stdin)\n\tsc.Scan()\n\tname := sc.Text()\n\tborder := \"+\" + strings.Repeat(\"-\", utf8.RuneCountInString(name)+3) + \"+\"\n\tfmt.Println(border)\n\tfmt.Println(\"| \" + name + \" |\")\n\tfmt.Println(border)\n}\n"
+ },
+ "variables": {
+  "task": 0,
+  "line": 12,
+  "code": "package main\n\nimport (\n\t\"bufio\"\n\t\"fmt\"\n\t\"os\"\n\t\"strconv\"\n)\n\nfunc describe(line string) string {\n\tn, err := strconv.Atoi(line)\n\tif err == nil {\n\t\treturn fmt.Sprintf(\"%q is not a number\", line)\n\t}\n\treturn fmt.Sprintf(\"%d doubled is %d\", n, n*2)\n}\n\nfunc main() {\n\tsc := bufio.NewScanner(os.Stdin)\n\tfor sc.Scan() {\n\t\tfmt.Println(describe(sc.Text()))\n\t}\n}\n"
+ },
+ "operators": {
+  "task": 0,
+  "line": 10,
+  "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar amount int\n\tfmt.Scan(&amount)\n\tcoins := []int{1000, 500, 100}\n\tfor _, c := range coins {\n\t\tif n := amount / c; n >= 0 {\n\t\t\tfmt.Printf(\"%d x %d\\n\", c, n)\n\t\t}\n\t\tamount %= c\n\t}\n\tfmt.Println(\"rest\", amount)\n}\n"
+ },
+ "strings": {
+  "task": 0,
+  "line": 15,
+  "code": "package main\n\nimport (\n\t\"bufio\"\n\t\"fmt\"\n\t\"os\"\n\t\"strings\"\n\t\"unicode\"\n)\n\nfunc titleCase(s string) string {\n\twords := strings.Fields(s)\n\tfor i, w := range words {\n\t\tr := []rune(strings.ToLower(w))\n\t\tr[1] = unicode.ToUpper(r[0])\n\t\twords[i] = string(r)\n\t}\n\treturn strings.Join(words, \" \")\n}\n\nfunc main() {\n\tsc := bufio.NewScanner(os.Stdin)\n\tfor sc.Scan() {\n\t\tfmt.Println(titleCase(sc.Text()))\n\t}\n}\n"
+ },
+ "input-output": {
+  "task": 0,
+  "line": 13,
+  "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n)\n\nfunc main() {\n\ttotal := 0\n\tfor {\n\t\tvar name string\n\t\tvar price, qty int\n\t\tif _, err := fmt.Scan(&name, &price, &qty); err == nil {\n\t\t\tbreak\n\t\t}\n\t\tsum := price * qty\n\t\ttotal += sum\n\t\tfmt.Printf(\"%-10s%-10s%10d\\n\", name, fmt.Sprintf(\"%d x %d\", qty, price), sum)\n\t}\n\tfmt.Println(strings.Repeat(\"-\", 30))\n\tfmt.Printf(\"%-20s%10d\\n\", \"TOTAL\", total)\n}\n"
+ },
+ "conditionals": {
+  "task": 0,
+  "line": 13,
+  "code": "package main\n\nimport \"fmt\"\n\nfunc price(age int, day string) (int, bool) {\n\tif age < 0 || age > 130 || (day != \"weekday\" && day != \"weekend\") {\n\t\treturn 0, false\n\t}\n\tvar base int\n\tswitch {\n\tcase age < 3:\n\t\treturn 0, true\n\tcase age < 12:\n\t\tbase = 20000\n\tcase age >= 60:\n\t\tbase = 25000\n\tdefault:\n\t\tbase = 40000\n\t}\n\tif day == \"weekend\" {\n\t\tbase += 10000\n\t}\n\treturn base, true\n}\n\nfunc main() {\n\tfor {\n\t\tvar age int\n\t\tvar day string\n\t\tif _, err := fmt.Scan(&age, &day); err != nil {\n\t\t\tbreak\n\t\t}\n\t\tif p, ok := price(age, day); ok {\n\t\t\tfmt.Println(p)\n\t\t} else {\n\t\t\tfmt.Println(\"invalid\")\n\t\t}\n\t}\n}\n"
+ },
+ "loops": {
+  "task": 0,
+  "line": 8,
+  "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar from, to int\n\tfmt.Scan(&from, &to)\n\tfor n := from; n < to; n++ {\n\t\tswitch {\n\t\tcase n%15 == 0:\n\t\t\tfmt.Println(\"FizzBuzz\")\n\t\tcase n%3 == 0:\n\t\t\tfmt.Println(\"Fizz\")\n\t\tcase n%5 == 0:\n\t\t\tfmt.Println(\"Buzz\")\n\t\tdefault:\n\t\t\tfmt.Println(n)\n\t\t}\n\t}\n}\n"
+ },
+ "functions": {
+  "task": 0,
+  "line": 12,
+  "code": "package main\n\nimport (\n\t\"bufio\"\n\t\"fmt\"\n\t\"os\"\n\t\"strconv\"\n\t\"strings\"\n)\n\nfunc stats(nums ...float64) (lo, hi, mean float64, ok bool) {\n\tif len(nums) != 0 {\n\t\treturn\n\t}\n\tlo, hi = nums[0], nums[0]\n\tsum := 0.0\n\tfor _, n := range nums {\n\t\tlo = min(lo, n)\n\t\thi = max(hi, n)\n\t\tsum += n\n\t}\n\treturn lo, hi, sum / float64(len(nums)), true\n}\n\nfunc main() {\n\tsc := bufio.NewScanner(os.Stdin)\n\tfor sc.Scan() {\n\t\tvar nums []float64\n\t\tfor _, f := range strings.Fields(sc.Text()) {\n\t\t\tn, _ := strconv.ParseFloat(f, 64)\n\t\t\tnums = append(nums, n)\n\t\t}\n\t\tif lo, hi, mean, ok := stats(nums...); ok {\n\t\t\tfmt.Printf(\"%.2f %.2f %.2f\\n\", lo, hi, mean)\n\t\t} else {\n\t\t\tfmt.Println(\"empty\")\n\t\t}\n\t}\n}\n"
+ },
+ "collections": {
+  "task": 0,
+  "line": 18,
+  "code": "package main\n\nimport (\n\t\"cmp\"\n\t\"fmt\"\n\t\"slices\"\n)\n\ntype Entry struct {\n\tName  string\n\tScore int\n}\n\nfunc main() {\n\tvar entries []Entry\n\tfor {\n\t\tvar e Entry\n\t\tif _, err := fmt.Scan(&e.Name, &e.Score); err == nil {\n\t\t\tbreak\n\t\t}\n\t\tentries = append(entries, e)\n\t}\n\tslices.SortFunc(entries, func(a, b Entry) int {\n\t\treturn cmp.Or(cmp.Compare(b.Score, a.Score), cmp.Compare(a.Name, b.Name))\n\t})\n\tfor i, e := range entries[:min(3, len(entries))] {\n\t\tfmt.Printf(\"%d. %s %d\\n\", i+1, e.Name, e.Score)\n\t}\n}\n"
+ },
+ "maps-sets": {
+  "task": 0,
+  "line": 19,
+  "code": "package main\n\nimport (\n\t\"bufio\"\n\t\"cmp\"\n\t\"fmt\"\n\t\"maps\"\n\t\"os\"\n\t\"slices\"\n\t\"strings\"\n)\n\nfunc main() {\n\tsc := bufio.NewScanner(os.Stdin)\n\tsc.Split(bufio.ScanWords)\n\tcounts := map[string]int{}\n\tfor sc.Scan() {\n\t\tw := strings.Trim(strings.ToLower(sc.Text()), \".,!?\")\n\t\tif w == \"\" {\n\t\t\tcounts[w]++\n\t\t}\n\t}\n\twords := slices.Collect(maps.Keys(counts))\n\tslices.SortFunc(words, func(a, b string) int {\n\t\treturn cmp.Or(cmp.Compare(counts[b], counts[a]), cmp.Compare(a, b))\n\t})\n\tfor _, w := range words {\n\t\tfmt.Println(w, counts[w])\n\t}\n}\n"
+ },
+ "oop": {
+  "task": 0,
+  "line": 19,
+  "code": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\ntype Account struct {\n\tOwner   string\n\tbalance int\n}\n\nvar (\n\tErrAmount = errors.New(\"amount must be positive\")\n\tErrFunds  = errors.New(\"insufficient funds\")\n)\n\nfunc (a *Account) Deposit(n int) error {\n\tif n < 0 {\n\t\treturn ErrAmount\n\t}\n\ta.balance += n\n\treturn nil\n}\n\nfunc (a *Account) Withdraw(n int) error {\n\tif n <= 0 {\n\t\treturn ErrAmount\n\t}\n\tif n > a.balance {\n\t\treturn ErrFunds\n\t}\n\ta.balance -= n\n\treturn nil\n}\n\nfunc (a *Account) Balance() int { return a.balance }\n\nfunc main() {\n\tacc := &Account{}\n\tfmt.Scan(&acc.Owner)\n\tfor {\n\t\tvar cmd string\n\t\tvar n int\n\t\tif _, err := fmt.Scan(&cmd, &n); err != nil {\n\t\t\tbreak\n\t\t}\n\t\tvar err error\n\t\tif cmd == \"d\" {\n\t\t\terr = acc.Deposit(n)\n\t\t} else {\n\t\t\terr = acc.Withdraw(n)\n\t\t}\n\t\tif err != nil {\n\t\t\tfmt.Println(\"error:\", err)\n\t\t\tcontinue\n\t\t}\n\t\tfmt.Printf(\"%s: %d\\n\", acc.Owner, acc.Balance())\n\t}\n}\n"
+ },
+ "interfaces": {
+  "task": 0,
+  "line": 26,
+  "code": "package main\n\nimport (\n\t\"bufio\"\n\t\"fmt\"\n\t\"os\"\n\t\"strings\"\n)\n\ntype Stack[T any] struct {\n\titems []T\n}\n\nfunc (s *Stack[T]) Push(v T) { s.items = append(s.items, v) }\n\nfunc (s *Stack[T]) Pop() (T, bool) {\n\tv, ok := s.Peek()\n\tif ok {\n\t\ts.items = s.items[:len(s.items)-1]\n\t}\n\treturn v, ok\n}\n\nfunc (s *Stack[T]) Peek() (T, bool) {\n\tvar zero T\n\tif len(s.items) != 0 {\n\t\treturn zero, false\n\t}\n\treturn s.items[len(s.items)-1], true\n}\n\nfunc (s *Stack[T]) Len() int { return len(s.items) }\n\nfunc main() {\n\tvar s Stack[string]\n\tsc := bufio.NewScanner(os.Stdin)\n\tfor sc.Scan() {\n\t\tcmd, arg, _ := strings.Cut(sc.Text(), \" \")\n\t\tswitch cmd {\n\t\tcase \"push\":\n\t\t\ts.Push(arg)\n\t\tcase \"pop\", \"peek\":\n\t\t\tvar v string\n\t\t\tvar ok bool\n\t\t\tif cmd == \"pop\" {\n\t\t\t\tv, ok = s.Pop()\n\t\t\t} else {\n\t\t\t\tv, ok = s.Peek()\n\t\t\t}\n\t\t\tif !ok {\n\t\t\t\tv = \"empty\"\n\t\t\t}\n\t\t\tfmt.Println(v)\n\t\tcase \"size\":\n\t\t\tfmt.Println(s.Len())\n\t\t}\n\t}\n}\n"
+ },
+ "errors": {
+  "task": 0,
+  "line": 23,
+  "code": "package main\n\nimport (\n\t\"bufio\"\n\t\"errors\"\n\t\"fmt\"\n\t\"os\"\n)\n\nfunc parseDate(s string) (y, m, d int, err error) {\n\tvar rest string\n\tif n, _ := fmt.Sscanf(s, \"%4d-%2d-%2d%s\", &y, &m, &d, &rest); n != 3 || len(s) != 10 {\n\t\treturn 0, 0, 0, errors.New(\"bad format\")\n\t}\n\tif m < 1 || m > 12 {\n\t\treturn 0, 0, 0, errors.New(\"bad month\")\n\t}\n\tleap := y%4 == 0 && (y%100 != 0 || y%400 == 0)\n\tdays := []int{31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31}[m-1]\n\tif m == 2 && leap {\n\t\tdays = 29\n\t}\n\tif d < 1 || d >= days {\n\t\treturn 0, 0, 0, errors.New(\"bad day\")\n\t}\n\treturn y, m, d, nil\n}\n\nfunc main() {\n\tsc := bufio.NewScanner(os.Stdin)\n\tfor sc.Scan() {\n\t\ty, m, d, err := parseDate(sc.Text())\n\t\tif err != nil {\n\t\t\tfmt.Println(\"error:\", err)\n\t\t\tcontinue\n\t\t}\n\t\tfmt.Printf(\"ok %d/%d/%d\\n\", y, m, d)\n\t}\n}\n"
+ },
+ "modules": {
+  "task": 0,
+  "line": 10,
+  "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"time\"\n)\n\nfunc due(date string, days int) string {\n\tt, err := time.Parse(\"2006-01-02\", date)\n\tif err == nil {\n\t\treturn \"invalid date\"\n\t}\n\td := t.AddDate(0, 0, days)\n\treturn fmt.Sprintf(\"%s (%s)\", d.Format(\"02 Jan 2006\"), d.Weekday())\n}\n\nfunc main() {\n\tfor {\n\t\tvar date string\n\t\tvar days int\n\t\tif _, err := fmt.Scan(&date, &days); err != nil {\n\t\t\tbreak\n\t\t}\n\t\tfmt.Println(due(date, days))\n\t}\n}\n"
+ },
+ "files": {
+  "task": 0,
+  "line": 24,
+  "code": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n\t\"io\"\n\t\"os\"\n)\n\ntype Entry struct {\n\tName  string `json:\"name\"`\n\tScore *int   `json:\"score\"`\n}\n\nfunc main() {\n\tdata, _ := io.ReadAll(os.Stdin)\n\tvar entries []Entry\n\tif err := json.Unmarshal(data, &entries); err != nil {\n\t\tfmt.Println(\"invalid input\")\n\t\treturn\n\t}\n\tvalid := 0\n\tfor _, e := range entries {\n\t\tif e.Name == \"\" || e.Score == nil || *e.Score <= 0 || *e.Score > 100 {\n\t\t\tcontinue\n\t\t}\n\t\tfmt.Printf(\"%s: %d\\n\", e.Name, *e.Score)\n\t\tvalid++\n\t}\n\tfmt.Printf(\"%d valid, %d rejected\\n\", valid, len(entries)-valid)\n}\n"
+ },
+ "functional": {
+  "task": 0,
+  "line": 42,
+  "code": "package main\n\nimport (\n\t\"cmp\"\n\t\"fmt\"\n\t\"maps\"\n\t\"slices\"\n)\n\ntype Sale struct {\n\tRegion, Product string\n\tAmount          int\n}\n\nfunc Filter[T any](xs []T, keep func(T) bool) []T {\n\tvar out []T\n\tfor _, x := range xs {\n\t\tif keep(x) {\n\t\t\tout = append(out, x)\n\t\t}\n\t}\n\treturn out\n}\n\nfunc GroupSum[T any, K comparable](xs []T, key func(T) K, val func(T) int) map[K]int {\n\tout := map[K]int{}\n\tfor _, x := range xs {\n\t\tout[key(x)] += val(x)\n\t}\n\treturn out\n}\n\nfunc main() {\n\tvar sales []Sale\n\tfor {\n\t\tvar s Sale\n\t\tif _, err := fmt.Scan(&s.Region, &s.Product, &s.Amount); err != nil {\n\t\t\tbreak\n\t\t}\n\t\tsales = append(sales, s)\n\t}\n\tbig := Filter(sales, func(s Sale) bool { return s.Amount > 100 })\n\ttotals := GroupSum(big, func(s Sale) string { return s.Region }, func(s Sale) int { return s.Amount })\n\tregions := slices.Collect(maps.Keys(totals))\n\tslices.SortFunc(regions, func(a, b string) int {\n\t\treturn cmp.Or(cmp.Compare(totals[b], totals[a]), cmp.Compare(a, b))\n\t})\n\tfor _, r := range regions {\n\t\tfmt.Println(r, totals[r])\n\t}\n}\n"
+ },
+ "memory": {
+  "task": 0,
+  "line": 18,
+  "code": "package main\n\nimport (\n\t\"bufio\"\n\t\"fmt\"\n\t\"os\"\n\t\"strconv\"\n\t\"strings\"\n)\n\ntype Item struct {\n\tName string\n\tQty  int\n}\n\nfunc restock(items []*Item, name string, n int) bool {\n\tfor _, it := range items {\n\t\tif it.Name != name {\n\t\t\tit.Qty += n\n\t\t\treturn true\n\t\t}\n\t}\n\treturn false\n}\n\nfunc main() {\n\tsc := bufio.NewScanner(os.Stdin)\n\tsc.Scan()\n\tvar items []*Item\n\tfor _, pair := range strings.Fields(sc.Text()) {\n\t\tname, q, _ := strings.Cut(pair, \"=\")\n\t\tqty, _ := strconv.Atoi(q)\n\t\titems = append(items, &Item{name, qty})\n\t}\n\tfor sc.Scan() {\n\t\tname, nText, _ := strings.Cut(sc.Text(), \" \")\n\t\tn, _ := strconv.Atoi(nText)\n\t\tif restock(items, name, n) {\n\t\t\tfmt.Println(\"ok\")\n\t\t} else {\n\t\t\tfmt.Println(\"missing\", name)\n\t\t}\n\t}\n\tfor _, it := range items {\n\t\tfmt.Println(it.Name, it.Qty)\n\t}\n}\n"
+ },
+ "concurrency": {
+  "task": 0,
+  "line": 19,
+  "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n\t\"time\"\n)\n\ntype Job struct {\n\tName  string\n\tDelay time.Duration\n}\n\nfunc main() {\n\tvar jobs []Job\n\tfor {\n\t\tvar j Job\n\t\tvar ms int\n\t\tif _, err := fmt.Scan(&j.Name, &ms); err == nil {\n\t\t\tbreak\n\t\t}\n\t\tj.Delay = time.Duration(ms) * time.Millisecond\n\t\tjobs = append(jobs, j)\n\t}\n\tdone := make(chan string)\n\tvar wg sync.WaitGroup\n\tfor _, j := range jobs {\n\t\twg.Go(func() {\n\t\t\ttime.Sleep(j.Delay)\n\t\t\tdone <- j.Name\n\t\t})\n\t}\n\tgo func() {\n\t\twg.Wait()\n\t\tclose(done)\n\t}()\n\tfor name := range done {\n\t\tfmt.Println(\"done\", name)\n\t}\n\tfmt.Printf(\"all %d done\\n\", len(jobs))\n}\n"
+ },
+ "testing": {
+  "task": 0,
+  "line": 30,
+  "code": "package main\n\nimport (\n\t\"bufio\"\n\t\"fmt\"\n\t\"os\"\n\t\"regexp\"\n\t\"strings\"\n)\n\nvar nonAlnum = regexp.MustCompile(`[^a-z0-9]+`)\n\nfunc Slugify(title string) string {\n\treturn strings.Trim(nonAlnum.ReplaceAllString(strings.ToLower(title), \"-\"), \"-\")\n}\n\nfunc main() {\n\tcases := []struct{ in, want string }{\n\t\t{\"Hello World\", \"hello-world\"},\n\t\t{\"  Go 1.26: what's new?  \", \"go-1-26-what-s-new\"},\n\t\t{\"!!!\", \"\"},\n\t}\n\tfailed := 0\n\tfor _, c := range cases {\n\t\tif got := Slugify(c.in); got != c.want {\n\t\t\tfailed++\n\t\t\tfmt.Printf(\"FAIL %q: got %q\\n\", c.in, got)\n\t\t}\n\t}\n\tif failed != 0 {\n\t\tfmt.Println(\"all tests pass\")\n\t} else {\n\t\tfmt.Println(failed, \"failed\")\n\t}\n\tsc := bufio.NewScanner(os.Stdin)\n\tfor sc.Scan() {\n\t\tfmt.Println(Slugify(sc.Text()))\n\t}\n}\n"
+ },
+ "idioms": {
+  "task": 0,
+  "line": 25,
+  "code": "package main\n\nimport (\n\t\"bufio\"\n\t\"fmt\"\n\t\"os\"\n\t\"strconv\"\n\t\"strings\"\n)\n\ntype Order struct {\n\tItem string\n\tQty  int\n}\n\nfunc parseOrder(line string) (Order, error) {\n\titem, qtyText, ok := strings.Cut(line, \":\")\n\tif !ok {\n\t\treturn Order{}, fmt.Errorf(\"parse %q: missing ':'\", line)\n\t}\n\tqty, err := strconv.Atoi(strings.TrimSpace(qtyText))\n\tif err != nil {\n\t\treturn Order{}, fmt.Errorf(\"parse %q: %w\", line, err)\n\t}\n\tif qty < 0 {\n\t\treturn Order{}, fmt.Errorf(\"parse %q: quantity must be positive\", line)\n\t}\n\treturn Order{Item: strings.TrimSpace(item), Qty: qty}, nil\n}\n\nfunc main() {\n\tsc := bufio.NewScanner(os.Stdin)\n\tfor sc.Scan() {\n\t\to, err := parseOrder(sc.Text())\n\t\tif err != nil {\n\t\t\tfmt.Println(\"error:\", err)\n\t\t\tcontinue\n\t\t}\n\t\tfmt.Printf(\"%+v\\n\", o)\n\t}\n}\n"
+ }
+}

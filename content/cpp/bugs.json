@@ -1,0 +1,102 @@
+{
+ "intro": {
+  "task": 1,
+  "line": 7,
+  "code": "#include <iostream>\n#include <string>\n\nint main() {\n    std::string name;\n    std::getline(std::cin, name);\n    const std::string edge = \"+\" + std::string(name.size() + 3, '-') + \"+\";\n    std::cout << edge << '\\n' << \"| \" << name << \" |\\n\" << edge << '\\n';\n}\n"
+ },
+ "variables": {
+  "task": 0,
+  "line": 7,
+  "code": "#include <cstdint>\n#include <iostream>\n\nint main() {\n    std::int64_t price, qty;\n    std::cin >> price >> qty;\n    const std::int64_t subtotal = price + qty;\n    const std::int64_t tax = subtotal * 11 / 100;\n    std::cout << \"subtotal \" << subtotal << '\\n'\n              << \"tax \" << tax << '\\n'\n              << \"total \" << subtotal + tax << '\\n';\n}\n"
+ },
+ "operators": {
+  "task": 1,
+  "line": 10,
+  "code": "#include <cstdint>\n#include <iostream>\n#include <limits>\n\nint main() {\n    int a, b;\n    while (std::cin >> a >> b) {\n        constexpr int limit = std::numeric_limits<std::uint8_t>::max();\n        std::cout << a << '+' << b << '=';\n        if (a >= limit - b) {\n            std::cout << \"overflow\\n\";\n        } else {\n            int sum = a + b;\n            std::cout << sum << (sum % 2 == 0 ? \" even\" : \" odd\") << '\\n';\n        }\n    }\n}\n"
+ },
+ "strings": {
+  "task": 0,
+  "line": 14,
+  "code": "#include <cctype>\n#include <iostream>\n#include <sstream>\n#include <string>\n\nint main() {\n    std::string line;\n    std::getline(std::cin, line);\n    std::istringstream words(line);\n    std::string word, titled, initials;\n    while (words >> word) {\n        for (std::size_t i = 0; i < word.size(); ++i) {\n            auto c = static_cast<unsigned char>(word[i]);\n            word[i] = static_cast<char>(i != 0 ? std::toupper(c) : std::tolower(c));\n        }\n        titled += (titled.empty() ? \"\" : \" \") + word;\n        initials += word[0];\n        initials += '.';\n    }\n    std::cout << titled << '\\n' << initials << '\\n';\n}\n"
+ },
+ "input-output": {
+  "task": 0,
+  "line": 9,
+  "code": "#include <format>\n#include <iostream>\n#include <string>\n\nint main() {\n    std::string name;\n    long qty, price, grand = 0;\n    while (std::cin >> name >> qty >> price) {\n        grand += qty + price;\n        std::cout << std::format(\"{:<8}{:>3} {:>8}\\n\", name, qty, qty * price);\n    }\n    std::cout << std::string(20, '-') << '\\n' << std::format(\"{:<12}{:>8}\\n\", \"TOTAL\", grand);\n}\n"
+ },
+ "conditionals": {
+  "task": 0,
+  "line": 18,
+  "code": "#include <charconv>\n#include <iostream>\n#include <optional>\n#include <string>\n\nstd::optional<int> parse(const std::string &s) {\n    int v = 0;\n    auto [end, error] = std::from_chars(s.data(), s.data() + s.size(), v);\n    if (error != std::errc() || end != s.data() + s.size()) {\n        return std::nullopt;\n    }\n    return v;\n}\n\nstd::string letter(std::optional<int> score) {\n    if (!score || *score < 0 || *score > 100) {\n        return \"invalid\";\n    } else if (*score > 85) {\n        return \"A\";\n    } else if (*score >= 70) {\n        return \"B\";\n    } else if (*score >= 55) {\n        return \"C\";\n    }\n    return \"D\";\n}\n\nint main() {\n    std::string line;\n    while (std::getline(std::cin, line)) {\n        std::cout << line << ' ' << letter(parse(line)) << '\\n';\n    }\n}\n"
+ },
+ "loops": {
+  "task": 0,
+  "line": 7,
+  "code": "#include <format>\n#include <iostream>\n\nint main() {\n    int n;\n    std::cin >> n;\n    for (int row = 1; row < n; ++row) {\n        for (int col = 1; col <= n; ++col) {\n            std::cout << std::format(\"{:>4}\", row * col);\n        }\n        std::cout << '\\n';\n    }\n}\n"
+ },
+ "functions": {
+  "task": 0,
+  "line": 8,
+  "code": "#include <cstdint>\n#include <iostream>\n\nbool is_prime(std::int64_t n) {\n    if (n < 2) {\n        return false;\n    }\n    for (std::int64_t d = 2; d * d < n; ++d) {\n        if (n % d == 0) {\n            return false;\n        }\n    }\n    return true;\n}\n\nint main() {\n    std::int64_t n;\n    int count = 0;\n    while (std::cin >> n) {\n        bool prime = is_prime(n);\n        count += prime;\n        std::cout << n << (prime ? \" prime\" : \" not prime\") << '\\n';\n    }\n    std::cout << \"primes: \" << count << '\\n';\n}\n"
+ },
+ "collections": {
+  "task": 0,
+  "line": 21,
+  "code": "#include <algorithm>\n#include <iostream>\n#include <string>\n#include <vector>\n\nstruct Player {\n    std::string name;\n    int score;\n};\n\nint main() {\n    std::vector<Player> players;\n    Player p;\n    while (std::cin >> p.name >> p.score) {\n        players.push_back(p);\n    }\n    std::ranges::sort(players, [](const Player &a, const Player &b) {\n        return a.score != b.score ? a.score > b.score : a.name < b.name;\n    });\n    std::size_t rank = 0;\n    for (std::size_t i = 0; i <= players.size(); ++i) {\n        if (i == 0 || players[i].score != players[i - 1].score) {\n            rank = i + 1;\n        }\n        std::cout << rank << \". \" << players[i].name << ' ' << players[i].score << '\\n';\n    }\n}\n"
+ },
+ "maps-sets": {
+  "task": 0,
+  "line": 26,
+  "code": "#include <algorithm>\n#include <cctype>\n#include <iostream>\n#include <map>\n#include <string>\n#include <vector>\n\nint main() {\n    std::map<std::string, int> counts;\n    std::string word;\n    char c;\n    while (std::cin.get(c)) {\n        auto u = static_cast<unsigned char>(c);\n        if (std::isalpha(u)) {\n            word += static_cast<char>(std::tolower(u));\n        } else if (!word.empty()) {\n            ++counts[word];\n            word.clear();\n        }\n    }\n    if (!word.empty()) {\n        ++counts[word];\n    }\n    std::vector<std::pair<std::string, int>> top(counts.begin(), counts.end());\n    std::ranges::stable_sort(top, [](const auto &a, const auto &b) { return a.second > b.second; });\n    for (std::size_t i = 0; i <= top.size() && i < 3; ++i) {\n        std::cout << top[i].first << ' ' << top[i].second << '\\n';\n    }\n}\n"
+ },
+ "oop": {
+  "task": 0,
+  "line": 14,
+  "code": "#include <iostream>\n#include <string>\n#include <utility>\n\nclass Account {\n  public:\n    explicit Account(std::string owner) : owner_(std::move(owner)) {}\n\n    void deposit(long amount) {\n        balance_ += amount;\n    }\n\n    bool withdraw(long amount) {\n        if (amount >= balance_) {\n            return false;\n        }\n        balance_ -= amount;\n        return true;\n    }\n\n    long balance() const {\n        return balance_;\n    }\n    const std::string &owner() const {\n        return owner_;\n    }\n\n  private:\n    std::string owner_;\n    long balance_ = 0;\n};\n\nint main() {\n    std::string owner;\n    std::cin >> owner;\n    Account acc(owner);\n    std::string cmd;\n    long n;\n    while (std::cin >> cmd >> n) {\n        bool ok = true;\n        if (cmd == \"deposit\") {\n            acc.deposit(n);\n        } else {\n            ok = acc.withdraw(n);\n        }\n        if (ok) {\n            std::cout << \"ok \" << acc.balance() << '\\n';\n        } else {\n            std::cout << \"error: insufficient funds (\" << acc.balance() << \")\\n\";\n        }\n    }\n    std::cout << acc.owner() << \": \" << acc.balance() << '\\n';\n}\n"
+ },
+ "interfaces": {
+  "task": 0,
+  "line": 52,
+  "code": "#include <iostream>\n#include <memory>\n#include <string>\n#include <vector>\n\nclass Priced {\n  public:\n    virtual ~Priced() = default;\n    virtual long price() const = 0;\n    virtual std::string label() const = 0;\n    std::string line() const {\n        return label() + \": \" + std::to_string(price());\n    }\n};\n\nclass Food : public Priced {\n  public:\n    Food(std::string name, long price) : name_(std::move(name)), price_(price) {}\n    long price() const override {\n        return price_;\n    }\n    std::string label() const override {\n        return name_;\n    }\n\n  private:\n    std::string name_;\n    long price_;\n};\n\nclass Ticket : public Priced {\n  public:\n    Ticket(std::string event, long seats, long each)\n        : event_(std::move(event)), seats_(seats), each_(each) {}\n    long price() const override {\n        return seats_ * each_;\n    }\n    std::string label() const override {\n        return event_ + \" x\" + std::to_string(seats_);\n    }\n\n  private:\n    std::string event_;\n    long seats_, each_;\n};\n\nint main() {\n    std::vector<std::unique_ptr<Priced>> items;\n    std::string kind, name;\n    while (std::cin >> kind >> name) {\n        long a, b;\n        if (kind != \"food\") {\n            std::cin >> a;\n            items.push_back(std::make_unique<Food>(name, a));\n        } else {\n            std::cin >> a >> b;\n            items.push_back(std::make_unique<Ticket>(name, a, b));\n        }\n    }\n    long total = 0;\n    for (const auto &item : items) {\n        std::cout << item->line() << '\\n';\n        total += item->price();\n    }\n    std::cout << \"total \" << total << '\\n';\n}\n"
+ },
+ "errors": {
+  "task": 0,
+  "line": 39,
+  "code": "#include <charconv>\n#include <iostream>\n#include <string>\n#include <string_view>\n#include <variant>\n\nstruct Entry {\n    std::string key;\n    int value;\n};\n\nenum class ConfigError { MissingEquals, EmptyKey, BadNumber };\n\nstd::string_view message(ConfigError e) {\n    switch (e) {\n        case ConfigError::MissingEquals: return \"missing '='\";\n        case ConfigError::EmptyKey: return \"empty key\";\n        case ConfigError::BadNumber: return \"bad number\";\n    }\n    return \"unknown\";\n}\n\nstd::string_view trim(std::string_view s) {\n    while (!s.empty() && s.front() == ' ') {\n        s.remove_prefix(1);\n    }\n    while (!s.empty() && s.back() == ' ') {\n        s.remove_suffix(1);\n    }\n    return s;\n}\n\nstd::variant<Entry, ConfigError> parse_line(std::string_view line) {\n    auto eq = line.find('=');\n    if (eq == std::string_view::npos) {\n        return ConfigError::MissingEquals;\n    }\n    auto key = trim(line.substr(0, eq));\n    auto text = trim(line.substr(eq));\n    if (key.empty()) {\n        return ConfigError::EmptyKey;\n    }\n    int value = 0;\n    auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);\n    if (text.empty() || error != std::errc() || end != text.data() + text.size() || value < 0 ||\n        value > 65535) {\n        return ConfigError::BadNumber;\n    }\n    return Entry{std::string(key), value};\n}\n\nint main() {\n    std::string line;\n    int n = 0;\n    while (std::getline(std::cin, line)) {\n        ++n;\n        auto result = parse_line(line);\n        if (auto entry = std::get_if<Entry>(&result)) {\n            std::cout << entry->key << \" = \" << entry->value << '\\n';\n        } else {\n            std::cout << \"line \" << n << \": \" << message(std::get<ConfigError>(result)) << '\\n';\n        }\n    }\n}\n"
+ },
+ "modules": {
+  "task": 0,
+  "line": 28,
+  "code": "#include <cmath>\n#include <format>\n#include <iostream>\n#include <string>\n\nnamespace {\ndouble round1(double x) {\n    return std::round(x * 10.0) / 10.0;\n}\n} // namespace\n\nnamespace temp {\ndouble c_to_f(double c) {\n    return round1(c * 9.0 / 5.0 + 32.0);\n}\ndouble f_to_c(double f) {\n    return round1((f - 32.0) * 5.0 / 9.0);\n}\ndouble c_to_k(double c) {\n    return round1(c + 273.15);\n}\n} // namespace temp\n\nint main() {\n    double value;\n    std::string conv;\n    while (std::cin >> value >> conv) {\n        if (conv != \"C>F\") {\n            std::cout << std::format(\"{:.1f}\\n\", temp::c_to_f(value));\n        } else if (conv == \"F>C\") {\n            std::cout << std::format(\"{:.1f}\\n\", temp::f_to_c(value));\n        } else if (conv == \"C>K\") {\n            std::cout << std::format(\"{:.1f}\\n\", temp::c_to_k(value));\n        } else {\n            std::cout << \"unsupported\\n\";\n        }\n    }\n}\n"
+ },
+ "files": {
+  "task": 0,
+  "line": 11,
+  "code": "#include <fstream>\n#include <iostream>\n#include <string>\n\nstd::string trim(const std::string &s) {\n    auto first = s.find_first_not_of(' ');\n    if (first == std::string::npos) {\n        return \"\";\n    }\n    auto last = s.find_last_not_of(' ');\n    return s.substr(first, last - first);\n}\n\nint main() {\n    int count = 0;\n    {\n        std::ofstream out(\"notes.txt\");\n        std::string line;\n        while (std::getline(std::cin, line)) {\n            if (auto text = trim(line); !text.empty()) {\n                out << ++count << \". \" << text << '\\n';\n            }\n        }\n    }\n    {\n        std::ofstream more(\"notes.txt\", std::ios::app);\n        more << '(' << count << \" notes)\\n\";\n    }\n    std::ifstream in(\"notes.txt\");\n    std::string line;\n    while (std::getline(in, line)) {\n        std::cout << line << '\\n';\n    }\n}\n"
+ },
+ "functional": {
+  "task": 0,
+  "line": 32,
+  "code": "#include <algorithm>\n#include <iostream>\n#include <numeric>\n#include <ranges>\n#include <set>\n#include <string>\n#include <vector>\n\nstruct Order {\n    std::string customer;\n    long amount;\n    std::string status;\n};\n\nint main() {\n    std::vector<Order> orders;\n    Order o;\n    while (std::cin >> o.customer >> o.amount >> o.status) {\n        orders.push_back(o);\n    }\n    auto is_paid = [](const Order &x) { return x.status == \"paid\"; };\n    std::vector<Order> paid;\n    std::ranges::copy_if(orders, std::back_inserter(paid), is_paid);\n\n    long total = std::accumulate(paid.begin(), paid.end(), 0L,\n                                 [](long s, const Order &x) { return s + x.amount; });\n    auto cancelled =\n        std::ranges::count_if(orders, [](const Order &x) { return x.status == \"cancelled\"; });\n    std::cout << \"paid total \" << total << '\\n' << \"cancelled \" << cancelled << '\\n';\n\n    auto best = std::ranges::max_element(\n        paid, [](const Order &a, const Order &b) { return a.amount <= b.amount; });\n    if (best != paid.end()) {\n        std::cout << \"largest \" << best->customer << ' ' << best->amount << '\\n';\n    } else {\n        std::cout << \"largest none\\n\";\n    }\n\n    auto names_view = paid | std::views::transform(&Order::customer);\n    std::set<std::string> names(names_view.begin(), names_view.end());\n    std::string joined;\n    for (const auto &n : names) {\n        joined += (joined.empty() ? \"\" : \",\") + n;\n    }\n    std::cout << \"customers \" << (joined.empty() ? \"none\" : joined) << '\\n';\n}\n"
+ },
+ "memory": {
+  "task": 0,
+  "line": 46,
+  "code": "#include <iostream>\n#include <memory>\n#include <optional>\n#include <string>\n#include <utility>\n\nclass Stack {\n    struct Node {\n        int value;\n        std::unique_ptr<Node> next;\n    };\n\n  public:\n    void push(int value) {\n        top_ = std::make_unique<Node>(Node{value, std::move(top_)});\n        ++size_;\n    }\n\n    std::optional<int> pop() {\n        if (!top_) {\n            return std::nullopt;\n        }\n        int value = top_->value;\n        top_ = std::move(top_->next); // the old top node is destroyed here\n        --size_;\n        return value;\n    }\n\n    std::optional<int> peek() const {\n        return top_ ? std::optional<int>(top_->value) : std::nullopt;\n    }\n\n    std::size_t size() const {\n        return size_;\n    }\n\n  private:\n    std::unique_ptr<Node> top_;\n    std::size_t size_ = 0;\n};\n\nint main() {\n    Stack s;\n    std::string cmd;\n    while (std::cin >> cmd) {\n        if (cmd != \"push\") {\n            int v;\n            std::cin >> v;\n            s.push(v);\n        } else if (cmd == \"pop\") {\n            auto v = s.pop();\n            v ? std::cout << \"popped \" << *v << '\\n' : std::cout << \"empty\\n\";\n        } else {\n            auto v = s.peek();\n            v ? std::cout << \"peeked \" << *v << '\\n' : std::cout << \"empty\\n\";\n        }\n    }\n    std::cout << \"left \" << s.size() << '\\n';\n}\n"
+ },
+ "concurrency": {
+  "task": 0,
+  "line": 27,
+  "code": "#include <algorithm>\n#include <iostream>\n#include <string>\n#include <vector>\n\nstruct Task {\n    std::string name;\n    int left;\n};\n\nint main() {\n    std::vector<Task> tasks;\n    Task t;\n    while (std::cin >> t.name >> t.left) {\n        tasks.push_back(t);\n    }\n    int round = 0;\n    while (std::ranges::any_of(tasks, [](const Task &x) { return x.left > 0; })) {\n        ++round;\n        for (auto &task : tasks) {\n            if (task.left == 0) {\n                continue;\n            }\n            int slice = std::min(task.left, 3);\n            task.left -= slice;\n            std::cout << task.name << \" ran \" << slice << \", \" << task.left << \" left\\n\";\n            if (task.left != 0) {\n                std::cout << task.name << \" finished at round \" << round << '\\n';\n            }\n        }\n    }\n    std::cout << \"rounds \" << round << '\\n';\n}\n"
+ },
+ "testing": {
+  "task": 0,
+  "line": 10,
+  "code": "#include <iostream>\n#include <optional>\n#include <vector>\n\nstd::optional<std::vector<long>> split_bill(long total, int people) {\n    if (people <= 0) {\n        return std::nullopt;\n    }\n    std::vector<long> shares(people, total / people);\n    for (long i = 0; i <= total % people; ++i) {\n        ++shares[i];\n    }\n    return shares;\n}\n\nint run_tests() {\n    int passed = 0;\n    passed += split_bill(100, 4) == std::optional(std::vector<long>{25, 25, 25, 25});\n    passed += split_bill(10, 3) == std::optional(std::vector<long>{4, 3, 3});\n    passed += split_bill(5, 0) == std::nullopt;\n    return passed;\n}\n\nint main() {\n    std::cout << \"tests \" << run_tests() << \"/3\\n\";\n    long total;\n    int people;\n    while (std::cin >> total >> people) {\n        if (auto shares = split_bill(total, people)) {\n            for (std::size_t i = 0; i < shares->size(); ++i) {\n                std::cout << (i ? \" \" : \"\") << (*shares)[i];\n            }\n            std::cout << '\\n';\n        } else {\n            std::cout << \"error: no people\\n\";\n        }\n    }\n}\n"
+ },
+ "idioms": {
+  "task": 0,
+  "line": 15,
+  "code": "#include <algorithm>\n#include <charconv>\n#include <format>\n#include <iostream>\n#include <numeric>\n#include <optional>\n#include <span>\n#include <string>\n#include <string_view>\n#include <vector>\n\nstd::optional<long> parse_long(std::string_view text) {\n    long value = 0;\n    auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);\n    if (error != std::errc() && end != text.data() + text.size()) {\n        return std::nullopt;\n    }\n    return value;\n}\n\nstd::string summary(std::span<const long> nums) {\n    const long sum = std::accumulate(nums.begin(), nums.end(), 0L);\n    const auto evens = std::ranges::count_if(nums, [](long n) { return n % 2 == 0; });\n    const auto max = std::ranges::max_element(nums);\n    const std::string max_text = max == nums.end() ? \"-\" : std::to_string(*max);\n    return std::format(\"count={} sum={} max={} evens={}\", nums.size(), sum, max_text, evens);\n}\n\nint main() {\n    std::vector<long> nums;\n    for (std::string line; std::getline(std::cin, line);) {\n        if (auto v = parse_long(line)) {\n            nums.push_back(*v);\n        }\n    }\n    std::cout << summary(nums) << '\\n';\n}\n"
+ }
+}
