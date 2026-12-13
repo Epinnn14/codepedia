@@ -17,11 +17,13 @@ It is for anyone who wants to learn on their own schedule: complete beginners wh
 ## How you learn with it
 
 1. **Pick a language.** Not sure where to start? Press *Start with Python*.
-2. **Read a chapter and try every example.** Change the code, run it again, see what happens. Each chapter ends with a few quick questions.
-3. **Pass the level exam.** The twenty chapters are grouped into Beginner, Intermediate and Advanced. Each level ends with an exam: ten questions and three small programs to write. Get everything right and the next level opens. Every answer, right or wrong, comes with an explanation, and a retry gives you new questions.
-4. **Compare languages.** Already know one language? The *Difference* page shows what changes from one language to another, with a fun fact for every topic.
-5. **Build the project.** *Task Notes* is a small to-do list app, written in every language and explained part by part in plain words.
-6. **Keep practising** in the built-in editor, and share what you wrote with a link.
+2. **Read a chapter and try every example.** Change the code, run it again, see what happens. Each chapter starts with a short warm-up from earlier chapters and ends with a few quick questions.
+3. **Practise.** Every chapter has a practice page with more questions and small coding tasks. Stuck? Ask for a hint, one at a time; the model solution waits until you have tried. When your code fails, a plain-language note explains what the error usually means.
+4. **Build a mini project.** Beginner and Intermediate each end with a bigger program that puts the level's chapters together: a shopping receipt and a gradebook.
+5. **Pass the level exam.** The twenty chapters are grouped into Beginner, Intermediate and Advanced. Each level ends with an exam: ten questions and three small programs to write. Get everything right and the next level opens. Every answer, right or wrong, comes with an explanation, and a retry gives you new questions.
+6. **Compare languages.** Already know one language? The *Difference* page shows what changes from one language to another, with a fun fact for every topic.
+7. **Build the project.** *Task Notes* is a small to-do list app, written in every language and explained part by part in plain words.
+8. **Keep practising** in the built-in editor, and share what you wrote with a link.
 
 ## Take a look
 
@@ -56,12 +58,15 @@ It is for anyone who wants to learn on their own schedule: complete beginners wh
 ## What is inside
 
 - **20 lessons per language**, in three levels, with examples you can run and edit, diagrams and short quizzes.
-- **3 level exams per language**, with questions and coding tasks that are checked for you.
+- **A practice page for every chapter**, with explanations and hints.
+- **2 mini projects and 3 level exams per language**, with coding tasks that are checked for you.
 - **Difference**: 34 everyday programming ideas, with what changes between languages and a fun fact for each.
 - **Reference**: a quick cheat sheet of the same 34 ideas, one language at a time or up to three side by side.
 - **Project**: *Task Notes*, a small to-do list app in every language, explained step by step.
 - **Editor**: write and run your own code in any of the twelve languages.
 - **Search**, progress tracking, light and dark themes, and a layout that works on phones.
+- **Your progress in a file**: save it and load it on another computer or browser.
+- **Found a mistake?** Every page has a link to report it.
 
 **Languages:** Python, JavaScript, TypeScript, Go, Java, Rust, C, C++, C#, Kotlin, PHP and Ruby.
 

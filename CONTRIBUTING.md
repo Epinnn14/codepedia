@@ -31,8 +31,8 @@ npm install
 npm run dev        # http://localhost:5173, copies the runtimes into public/rt first
 npm run build      # checks the lessons, type-checks, builds into dist/
 npm test           # unit tests (Vitest)
-npm run check      # runs every lesson example and compares it with the expected output
-npm run e2e        # browser checks with Playwright against the build (add -- --online for Kotlin)
+npm run check      # runs every lesson example, exam task and mini project (npm run check -- python mini)
+npm run e2e        # browser checks with Playwright and axe against the build (add -- --online for Kotlin)
 ```
 
 The pages need cross-origin isolation. The dev and preview servers send the headers; on hosts that cannot (GitHub Pages, a plain file server) the service worker in `public/sw.js` adds them and reloads the page once.
@@ -77,17 +77,29 @@ okokok
 - Diagrams are React components in `src/diagrams/`, registered in `index.tsx` and `names.json`.
 - `npm run build` refuses lessons with a missing translation, a wrong topic number, a runnable block without output, an unknown diagram, a quiz without exactly one right answer per question, or an em dash.
 
+## Content generators
+
+The Python scripts that wrote the lessons, exam pools, reference sheets, project docs and Difference notes live in [`tools/content`](tools/content/README.md). Run them from the repository root.
+
 ## Project layout
 
 ```text
 content/            lessons, reference sheets and projects, per language
+tools/content/      the scripts that generate the content
 scripts/            content checks, example runner, e2e checks, runtime copying, serve.py
 src/runtimes/       one runner per language (workers for Python, JS, TS, Ruby, PHP)
 src/diagrams/       SVG diagrams with English and Indonesian labels
-src/pages/          home, language, lesson, level exam, difference (Compare.tsx), reference, project, IDE
+content/<lang>/mini/  the Beginner and Intermediate mini projects (one task in the exam format)
+src/pages/          home, language, lesson, practice, mini project, level exam, difference (Compare.tsx), reference, project, IDE
 src/components/     editor (CodeMirror 6), runnable example, quiz, output, header
 public/sw.js        isolation headers and offline cache
 ```
+
+Only Home and the language pages are in the first bundle. Every other page, the editor and the runtimes load the first time they are needed (`React.lazy` in `src/App.tsx`), and the lesson text used by search lives in `src/generated/search-text.json`, which loads when search opens.
+
+Accessibility is checked in `npm run e2e`: axe runs on the main pages in light and dark mode and fails on any serious or critical finding. Code blocks wider than their box get a tab stop (`src/lib/scroll-focus.ts`) so they can be scrolled from the keyboard.
+
+Kotlin runs on JetBrains' server, so CI skips it; `.github/workflows/kotlin-weekly.yml` checks every Kotlin example once a week.
 
 ## Deployment
 
