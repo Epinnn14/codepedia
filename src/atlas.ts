@@ -15,7 +15,7 @@ export function atlasStatus(storage: Storage = localStorage): AtlasStatus | null
     const p = JSON.parse(raw) as { passed?: object; levels?: object; visited?: Record<string, number> };
     const last = Object.entries(p.visited ?? {}).sort((a, b) => b[1] - a[1])[0]?.[0];
     return {
-      exercises: Object.keys(p.passed ?? {}).length,
+      exercises: Object.keys(p.passed ?? {}).filter((k) => !k.startsWith('project-')).length,
       levels: Object.keys(p.levels ?? {}).length,
       resume: last ? `${ML_ATLAS}#/lesson/${encodeURIComponent(last)}` : null,
     };
