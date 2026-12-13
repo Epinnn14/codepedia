@@ -578,3 +578,11 @@ kbd { font: 0.8rem var(--mono); border: 1px solid var(--rule); border-radius: 4p
 .ai-tracks { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
 .ai-tracks .tl-sum { display: block; color: var(--muted); font-size: 0.92rem; }
 .ai-atlas .level-col h3 { margin: 0 0 8px; }
+.out-figure { display: block; max-width: 100%; height: auto; margin: 8px 0; background: #fff; border: 1px solid var(--rule); border-radius: 6px; }
+.data-track { margin-top: 32px; padding-top: 18px; border-top: 3px solid var(--ink); }
+.data-track h2 { margin: 0 0 6px; }
+.data-track.is-locked { border-top-color: var(--rule); }
+.data-list { columns: 2 320px; column-gap: 32px; }
+.data-list li { break-inside: avoid; }
+.next-site { margin-top: 32px; border-style: dashed; border-color: var(--link); background: var(--card); }
+.next-site-tag { margin: 0 0 4px; font-size: 0.82rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--link); }

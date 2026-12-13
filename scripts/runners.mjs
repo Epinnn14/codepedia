@@ -1,6 +1,7 @@
 // The runtimes the checks use: Python in Pyodide under Node, every other language in a headless
 // browser on the dev server through the site's own runtimes (window.__codepediaRun, enabled by ?harness).
 import { execFileSync, spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadPyodide } from 'pyodide';
 import { PYTHON_PRELUDE, tidyTraceback } from '../src/runtimes/python-tidy.ts';
@@ -10,7 +11,11 @@ const root = new URL('..', import.meta.url).pathname;
 // ---------- Python in Node
 let py;
 export async function runPython(code, stdin, echo = true) {
-  py ??= await loadPyodide({ stdout: () => {}, stderr: () => {} });
+  // .cache/pyodide-node holds Pyodide plus the NumPy, pandas and matplotlib wheels (npm run python-packages)
+  const full = join(root, '.cache', 'pyodide-node');
+  py ??= await loadPyodide({ ...(existsSync(full) ? { indexURL: full + '/' } : {}), stdout: () => {}, stderr: () => {} });
+  if (/^\s*(import|from)\s+(numpy|pandas|matplotlib)/m.test(code)) await py.loadPackagesFromImports(code, { messageCallback: () => {}, errorCallback: () => {} });
+  py.runPython("import os; os.environ['MPLBACKEND'] = 'AGG'");
   let out = '';
   let err = '';
   const d1 = new TextDecoder();

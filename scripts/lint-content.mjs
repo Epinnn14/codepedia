@@ -45,7 +45,8 @@ for (const lang of LANGS) {
     const src = readFileSync(join(dir, f), 'utf8');
     const lesson = parseLesson(src);
     for (const k of ['title', 'summary']) if (!lesson.meta[k]) err(file, `front matter needs "${k}"`);
-    if (!['beginner', 'intermediate', 'advanced'].includes(lesson.meta.level)) err(file, 'level must be beginner, intermediate or advanced');
+    if (!['beginner', 'intermediate', 'advanced', 'data'].includes(lesson.meta.level)) err(file, 'level must be beginner, intermediate, advanced or data');
+    if (ti >= 0 && topics[ti].langs && !topics[ti].langs.includes(lang)) err(file, `topic "${slug}" is only for ${topics[ti].langs.join(', ')}`);
     if (ti >= 0 && lesson.meta.level !== topics[ti].level) err(file, `level should be ${topics[ti].level}, like the topic`);
     let runnable = 0;
     let quizzes = 0;

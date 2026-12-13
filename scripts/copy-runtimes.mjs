@@ -8,7 +8,9 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const nm = join(root, 'node_modules');
 const rt = join(root, 'public', 'rt');
 const stamp = join(rt, '.stamp');
-const want = JSON.stringify(JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8')).packages['']);
+const wheels = join(root, '.cache', 'pyodide-packages');
+const wheelList = existsSync(wheels) ? readdirSync(wheels).filter((f) => f.endsWith('.whl')).sort() : [];
+const want = JSON.stringify(JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8')).packages['']) + wheelList.join(',');
 if (existsSync(stamp) && readFileSync(stamp, 'utf8') === want && !process.argv.includes('--force')) {
   console.log('runtimes: up to date');
   process.exit(0);
@@ -27,6 +29,9 @@ for (const t of ['go', 'rust', 'clang', 'java']) {
 
 // Python: Pyodide (CPython)
 for (const f of ['pyodide.mjs', 'pyodide.asm.mjs', 'pyodide.asm.wasm', 'python_stdlib.zip', 'pyodide-lock.json']) copy(`pyodide/${f}`, `pyodide/${f}`);
+// NumPy, pandas and matplotlib for the Python data chapters (npm run python-packages fetches them)
+for (const f of wheelList) cpSync(join(wheels, f), join(rt, 'pyodide', f));
+if (!wheelList.length) console.warn('runtimes: no Python data packages; run `npm run python-packages` for the NumPy, pandas and matplotlib chapters');
 
 // Ruby: ruby.wasm with the standard library
 copy('@ruby/3.4-wasm-wasi/dist/ruby+stdlib.wasm', 'ruby/ruby+stdlib.wasm');

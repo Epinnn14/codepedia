@@ -1,7 +1,8 @@
-import { CODING_COUNT, LEVELS, levelKey, levelUnlocked, lessonInfo, miniInfo, miniKey, projectOf, THEORY_COUNT, TOPICS } from '../content';
+import { CODING_COUNT, LEVELS, topicsOf, levelKey, levelUnlocked, lessonInfo, miniInfo, miniKey, projectOf, THEORY_COUNT, TOPICS } from '../content';
 import { t, useLocale } from '../i18n';
 import { LANG, type LangId } from '../langs';
 import { usePassed, useRead } from '../store';
+import MlAtlasCard from '../components/MlAtlasCard';
 
 export default function LangPage({ lang }: { lang: LangId }) {
   const locale = useLocale();
@@ -10,6 +11,9 @@ export default function LangPage({ lang }: { lang: LangId }) {
   const passed = usePassed();
   const available = TOPICS.filter((x) => lessonInfo(lang, x.slug, locale));
   const done = available.filter((x) => read.has(`${lang}/${x.slug}`)).length;
+  // Python only: NumPy, pandas and matplotlib after the three levels, then the way on to ml-atlas
+  const dataTopics = topicsOf('data').filter((x) => lessonInfo(lang, x.slug, locale));
+  const dataOpen = levelUnlocked(passed, lang, 'data');
   return (
     <div className="lang-page" style={{ '--accent': l.color } as React.CSSProperties}>
       <header className="vol-head">
@@ -130,6 +134,40 @@ export default function LangPage({ lang }: { lang: LangId }) {
           );
         })}
       </div>
+      {dataTopics.length > 0 && (
+        <section className={`data-track ${dataOpen ? '' : 'is-locked'}`} aria-labelledby="lv-data">
+          <h2 id="lv-data">
+            {!dataOpen && <span aria-hidden="true">🔒 </span>}
+            {t('data')}
+          </h2>
+          <p className="muted">{t('dataTrackText')}</p>
+          <ol className="topic-list data-list">
+            {dataTopics.map((x) => {
+              const info = lessonInfo(lang, x.slug, locale)!;
+              const i = TOPICS.indexOf(x);
+              return (
+                <li key={x.slug}>
+                  <span className="num">{String(i + 1).padStart(2, '0')}</span>
+                  {dataOpen ? (
+                    <a href={`#/${lang}/${x.slug}`}>
+                      <span className="tl-title">{info.title}</span>
+                      <span className="tl-sum">{info.summary}</span>
+                      <span className="tl-meta">
+                        {info.minutes} {t('minutes')} · {info.runnable} {t('examples')}
+                        {read.has(`${lang}/${x.slug}`) && <span className="tick"> · {t('done')}</span>}
+                        {passed.has(`${lang}/${x.slug}/practice`) && <span className="tick"> · ✓ {t('practised')}</span>}
+                      </span>
+                    </a>
+                  ) : (
+                    <span className="tl-title">{info.title}</span>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      )}
+      {dataTopics.length > 0 && <MlAtlasCard />}
     </div>
   );
 }

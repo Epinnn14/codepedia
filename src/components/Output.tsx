@@ -34,7 +34,7 @@ export default function Output({ running, status, result, expected, className, l
       </div>
     );
   }
-  const { stdout, stderr, compileError, stopped, ok, ms } = result;
+  const { stdout, stderr, compileError, stopped, ok, ms, images } = result;
   return (
     <div className={`output ${ok ? 'is-ok' : 'is-error'} ${className ?? ''}`} role="status" aria-live="polite">
       {compileError ? (
@@ -44,10 +44,13 @@ export default function Output({ running, status, result, expected, className, l
         </>
       ) : (
         <>
-          {stdout || !stderr ? <pre className="out-text">{stdout || (stopped ? '' : t('noOutput'))}</pre> : null}
+          {stdout || (!stderr && !images?.length) ? <pre className="out-text">{stdout || (stopped ? '' : t('noOutput'))}</pre> : null}
           {stderr ? <pre className="out-text out-err">{stderr}</pre> : null}
         </>
       )}
+      {images?.map((src, i) => (
+        <img key={i} className="out-figure" src={src} alt={t('figureN', { n: i + 1 })} />
+      ))}
       {lang && !ok && <ErrorNote lang={lang} text={compileError || stderr} locale={locale} />}
       <p className="out-foot">
         {stopped === 'timeout' ? t('timeout') : stopped === 'user' ? t('stoppedByYou') : ok ? t('finished', { ms: duration(ms) }) : t('failed', { ms: duration(ms) })}

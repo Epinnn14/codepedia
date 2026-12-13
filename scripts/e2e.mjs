@@ -131,6 +131,28 @@ try {
     ok(page.errors.length === 0, `lessons: no console errors ${page.errors.join(' | ')}`);
   }
 
+  // ---------- Python for data: locked until Intermediate, draws charts, then points to ml-atlas
+  {
+    const page = await newPage();
+    await open(page, '#/python');
+    ok((await page.locator('section.data-track.is-locked').count()) === 1, 'data: the Python for data track is shown, locked before the Intermediate exam');
+    ok((await page.locator('.next-site a[href*="ml-atlas"]').count()) === 1, 'data: the language page points to ml-atlas');
+    await open(page, '#/javascript');
+    ok((await page.locator('section.data-track, .next-site').count()) === 0, 'data: other languages have no data track');
+
+    const open2 = await newPage({}, 'en', true);
+    await open(open2, '#/python');
+    ok((await open2.locator('section.data-track:not(.is-locked) .data-list a').count()) === 6, 'data: after Intermediate the six data chapters open');
+    await open(open2, '#/python/matplotlib');
+    const ex = open2.locator('figure.example').first();
+    await ex.locator('.btn.run').click();
+    await waitDone(ex, 90_000);
+    ok((await ex.locator('img.out-figure').count()) === 1, 'data: a matplotlib example shows its chart');
+    await open(open2, '#/python/data-project');
+    ok((await open2.locator('.next-site').count()) === 1, 'data: the last data chapter ends with the ml-atlas card');
+    ok(page.errors.length === 0 && open2.errors.length === 0, `data: no console errors ${[...page.errors, ...open2.errors].join(' | ')}`);
+  }
+
   // ---------- a level exam: Intermediate is locked, wrong answers are explained, 100% opens it
   {
     const page = await newPage();

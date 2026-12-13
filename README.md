@@ -78,6 +78,7 @@ It is for anyone who wants to learn on their own schedule: complete beginners wh
 - **20 lessons per language**, in three levels, with examples you can run and edit, diagrams and short quizzes.
 - **A practice page for every chapter**, with explanations, hints, output puzzles and a bug to fix.
 - **3 mini projects and 3 level exams per language**, with coding tasks that are checked for you, and a certificate page to print when you pass all three exams.
+- **Python for data**: six extra Python chapters on NumPy, pandas and charts with matplotlib, with exams of their own. They open after the Intermediate exam and end with a sign pointing to [ml-atlas](https://epinnn14.github.io/ml-atlas/), where machine learning, deep learning and AI are taught.
 - **AI and machine learning**: a page that shows how AI, machine learning and deep learning fit together, lets you watch a model learn, and leads on to the full course, [ml-atlas](https://epinnn14.github.io/ml-atlas/).
 - **Difference**: 34 everyday programming ideas, with what changes between languages and a fun fact for each.
 - **Reference**: a quick cheat sheet of the same 34 ideas, one language at a time or up to three side by side.

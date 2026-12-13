@@ -9,6 +9,9 @@ import ListIndex from './ListIndex';
 import NamesObjects from './NamesObjects';
 import Pipeline from './Pipeline';
 import ShallowCopy from './ShallowCopy';
+import NumpyShape from './NumpyShape';
+import Broadcasting from './Broadcasting';
+import GroupBy from './GroupBy';
 
 const ALL: Record<string, (p: { l: 'en' | 'id' }) => JSX.Element> = {
   'how-code-runs': HowCodeRuns,
@@ -21,6 +24,9 @@ const ALL: Record<string, (p: { l: 'en' | 'id' }) => JSX.Element> = {
   pipeline: Pipeline,
   'shallow-copy': ShallowCopy,
   'event-loop': EventLoop,
+  'numpy-shape': NumpyShape,
+  broadcasting: Broadcasting,
+  groupby: GroupBy,
 };
 
 export default function Diagram({ name }: { name: string }) {

@@ -9,6 +9,6 @@ export interface RunRequest {
 }
 
 export const say = (message: string, running = false) => postMessage({ type: 'status', message, running });
-export const done = (result: { stdout: string; stderr: string; ok: boolean; compileError?: string }) =>
+export const done = (result: { stdout: string; stderr: string; ok: boolean; compileError?: string; images?: string[] }) =>
   postMessage({ type: 'done', result });
 export const rtIn = (base: string, path: string) => new URL(`rt/${path}`, base).href;

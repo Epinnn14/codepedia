@@ -5,3 +5,4 @@ public/rt/
 .vite/
 tsconfig.tsbuildinfo
 __pycache__/
+.cache/

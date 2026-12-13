@@ -3,7 +3,7 @@ import Editor from '../components/Editor';
 import LangDot from '../components/LangDot';
 import Markdown, { inlineMd } from '../components/Markdown';
 import { ErrorNote } from '../components/Output';
-import { CODING_COUNT, type Level, LEVELS, levelKey, levelUnlocked, lessonInfo, loadLevelPool, THEORY_COUNT, topicNumber, topicsOf } from '../content';
+import { CODING_COUNT, type Level, LEVELS, type Section, sectionBefore, levelKey, levelUnlocked, lessonInfo, loadLevelPool, THEORY_COUNT, topicNumber, topicsOf } from '../content';
 import { highlight } from '../highlight';
 import { useLanguages } from '../editor-langs';
 import { t, useLocale } from '../i18n';
@@ -235,8 +235,8 @@ export default function Exam({ lang, level }: { lang: LangId; level: Level }) {
 }
 
 /** Shown in place of a lesson or exam whose level is still closed. */
-export function Locked({ lang, level }: { lang: LangId; level: Level }) {
-  const before = LEVELS[LEVELS.indexOf(level) - 1];
+export function Locked({ lang, level }: { lang: LangId; level: Section }) {
+  const before = sectionBefore(level) ?? 'beginner';
   return (
     <div className="panel soon locked" style={{ '--accent': LANG[lang].color } as React.CSSProperties}>
       <h1>

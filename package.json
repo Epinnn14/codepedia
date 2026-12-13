@@ -10,6 +10,7 @@
   },
   "scripts": {
     "runtimes": "node scripts/copy-runtimes.mjs",
+    "python-packages": "node scripts/python-packages.mjs",
     "predev": "node scripts/copy-runtimes.mjs",
     "dev": "vite",
     "prebuild": "node scripts/copy-runtimes.mjs",

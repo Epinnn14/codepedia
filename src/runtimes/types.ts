@@ -9,6 +9,8 @@ export interface RunResult {
   /** stopped by the time limit or the Stop button */
   stopped?: 'timeout' | 'user';
   ms: number;
+  /** figures the program drew (Python with matplotlib), as PNG data URLs */
+  images?: string[];
 }
 
 export type Status = (message: string) => void;

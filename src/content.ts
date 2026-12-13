@@ -5,9 +5,15 @@ import { LANGS, type LangId } from './langs';
 import { type Exam, type Lesson, parseExam, parseLesson } from './lib/lesson';
 import index from './generated/content-index.json';
 
+/** The three levels with an exam each. */
+export type Level = 'beginner' | 'intermediate' | 'advanced';
+/** A level, or an extra track for one language (Python for data), which has no level exam. */
+export type Section = Level | 'data';
 export interface Topic {
   slug: string;
-  level: 'beginner' | 'intermediate' | 'advanced';
+  level: Section;
+  /** only these languages have the topic (the Python data chapters) */
+  langs?: string[];
   title: { en: string; id: string };
 }
 export interface LessonInfo {
@@ -20,20 +26,23 @@ export interface LessonInfo {
 }
 
 export const TOPICS = topics as Topic[];
-export type Level = Topic['level'];
 export const LEVELS: Level[] = ['beginner', 'intermediate', 'advanced'];
-export const topicsOf = (level: Level) => TOPICS.filter((x) => x.level === level);
-export const levelOfTopic = (slug: string): Level => TOPICS.find((x) => x.slug === slug)?.level ?? 'beginner';
+export const topicsOf = (level: Section) => TOPICS.filter((x) => x.level === level);
+export const levelOfTopic = (slug: string): Section => TOPICS.find((x) => x.slug === slug)?.level ?? 'beginner';
+/** the section a locked section waits for: the level before it, or Intermediate for the data track */
+export const sectionBefore = (s: Section): Level | undefined => (s === 'data' ? 'intermediate' : LEVELS[LEVELS.indexOf(s) - 1]);
 /** a level exam asks this many theory questions and coding tasks */
 export const THEORY_COUNT = 10;
 export const CODING_COUNT = 3;
 /** progress key for a passed level exam: "python/level/beginner" */
 export const levelKey = (lang: LangId, level: Level) => `${lang}/level/${level}`;
-/** Beginner is always open; every next level opens when the level exam before it is passed with 100%. */
-export const levelUnlocked = (passed: Set<string>, lang: LangId, level: Level) => {
-  const i = LEVELS.indexOf(level);
-  return i <= 0 || passed.has(levelKey(lang, LEVELS[i - 1]));
+/** Beginner is always open; every next level opens when the level exam before it is passed with 100%.
+ * The Python data track opens with Advanced, after the Intermediate exam. */
+export const levelUnlocked = (passed: Set<string>, lang: LangId, level: Section) => {
+  const before = sectionBefore(level);
+  return !before || passed.has(levelKey(lang, before));
 };
+export const ML_ATLAS = 'https://epinnn14.github.io/ml-atlas/';
 export const CONCEPTS = concepts as { id: string; topic: string; title: { en: string; id: string } }[];
 const IDX = index as unknown as {
   lessons: Partial<Record<LangId, Record<string, Record<Locale, LessonInfo>>>>;

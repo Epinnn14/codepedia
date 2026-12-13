@@ -18,5 +18,11 @@
   { "slug": "memory", "level": "advanced", "title": { "en": "Memory, references and mutability", "id": "Memori, referensi, dan mutabilitas" } },
   { "slug": "concurrency", "level": "advanced", "title": { "en": "Concurrency", "id": "Konkurensi" } },
   { "slug": "testing", "level": "advanced", "title": { "en": "Testing and debugging", "id": "Testing dan debugging" } },
-  { "slug": "idioms", "level": "advanced", "title": { "en": "Idioms and good style", "id": "Idiom dan gaya penulisan yang baik" } }
+  { "slug": "idioms", "level": "advanced", "title": { "en": "Idioms and good style", "id": "Idiom dan gaya penulisan yang baik" } },
+  { "slug": "numpy-arrays", "level": "data", "langs": ["python"], "title": { "en": "NumPy arrays", "id": "Array NumPy" } },
+  { "slug": "numpy-math", "level": "data", "langs": ["python"], "title": { "en": "Calculating with NumPy", "id": "Berhitung dengan NumPy" } },
+  { "slug": "pandas-dataframes", "level": "data", "langs": ["python"], "title": { "en": "pandas: tables of data", "id": "pandas: tabel data" } },
+  { "slug": "pandas-analysis", "level": "data", "langs": ["python"], "title": { "en": "Cleaning and summarising data", "id": "Membersihkan dan merangkum data" } },
+  { "slug": "matplotlib", "level": "data", "langs": ["python"], "title": { "en": "Charts with matplotlib", "id": "Grafik dengan matplotlib" } },
+  { "slug": "data-project", "level": "data", "langs": ["python"], "title": { "en": "From data to an answer", "id": "Dari data menjadi jawaban" } }
 ]

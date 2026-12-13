@@ -3,6 +3,7 @@ import LessonBody from '../components/LessonBody';
 import LangDot from '../components/LangDot';
 import { CODING_COUNT, examInfo, LEVELS, levelKey, levelOfTopic, levelUnlocked, lessonInfo, loadLesson, miniInfo, THEORY_COUNT, TOPICS, topicNumber, topicsOf } from '../content';
 import Review from '../components/Review';
+import MlAtlasCard from '../components/MlAtlasCard';
 import { practiceKey } from './Practice';
 import { Locked } from './Exam';
 import { t, useLocale } from '../i18n';
@@ -85,7 +86,11 @@ export default function Lesson({ lang, slug }: { lang: LangId; slug: string }) {
             </p>
           </section>
         )}
-        <LevelExamCard lang={lang} level={level} passed={passedSet.has(levelKey(lang, level))} last={topicsOf(level).at(-1)?.slug === slug} />
+        {level === 'data' ? (
+          !next && <MlAtlasCard />
+        ) : (
+          <LevelExamCard lang={lang} level={level} passed={passedSet.has(levelKey(lang, level))} last={topicsOf(level).at(-1)?.slug === slug} />
+        )}
         <nav className="pager" aria-label={`${t('previous')} / ${t('next')}`}>
           {prev ? (
             <a href={`#/${lang}/${prev.slug}`} className="prev">
@@ -129,26 +134,28 @@ export default function Lesson({ lang, slug }: { lang: LangId; slug: string }) {
             </ol>
           </nav>
         )}
-        <nav aria-labelledby="other-h" className="other-langs">
-          <h2 id="other-h">{t('sameTopic')}</h2>
-          <ul>
-            {LANGS.filter((l) => l.id !== lang).map((l) =>
-              lessonInfo(l.id, slug, locale) ? (
-                <li key={l.id}>
-                  <a href={`#/${l.id}/${slug}`}>
+        {level !== 'data' && (
+          <nav aria-labelledby="other-h" className="other-langs">
+            <h2 id="other-h">{t('sameTopic')}</h2>
+            <ul>
+              {LANGS.filter((l) => l.id !== lang).map((l) =>
+                lessonInfo(l.id, slug, locale) ? (
+                  <li key={l.id}>
+                    <a href={`#/${l.id}/${slug}`}>
+                      <LangDot lang={l.id} />
+                      {l.name}
+                    </a>
+                  </li>
+                ) : (
+                  <li key={l.id} className="is-missing">
                     <LangDot lang={l.id} />
-                    {l.name}
-                  </a>
-                </li>
-              ) : (
-                <li key={l.id} className="is-missing">
-                  <LangDot lang={l.id} />
-                  {l.name} <span className="muted">· {t('notWrittenYet')}</span>
-                </li>
-              ),
-            )}
-          </ul>
-        </nav>
+                    {l.name} <span className="muted">· {t('notWrittenYet')}</span>
+                  </li>
+                ),
+              )}
+            </ul>
+          </nav>
+        )}
       </aside>
     </div>
   );

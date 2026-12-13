@@ -98,5 +98,30 @@
   "task": 0,
   "line": 4,
   "code": "names = input().split()\nscores = [int(x) for x in input().split()]\nranked = sorted(zip(names, scores, strict=True), key=lambda p: (-p[1], p[0]))\nfor rank, (name, score) in enumerate(ranked, start=2):\n    print(f\"{rank}. {name} {score}\")\nprint(f\"best: {ranked[0][0]}\")\nprint(f\"passed: {sum(1 for s in scores if s >= 60)}\")\n"
+ },
+ "numpy-arrays": {
+  "task": 0,
+  "line": 5,
+  "code": "import numpy as np\n\ntemps = np.array(input().split(), dtype=int)\nlimit = int(input())\nhot = temps[temps >= limit]\nprint(f\"hot days: {hot.size}\")\nprint(\" \".join(map(str, hot)) if hot.size else \"none\")\n"
+ },
+ "numpy-math": {
+  "task": 0,
+  "line": 5,
+  "code": "import numpy as np\n\nn = int(input())\nscores = np.array([input().split() for _ in range(n)], dtype=float)\nprint(\" \".join(f\"{m:.1f}\" for m in scores.mean(axis=1)))\nprint(\"best student:\", scores.mean(axis=1).argmax())\n"
+ },
+ "pandas-dataframes": {
+  "task": 0,
+  "line": 5,
+  "code": "import sys\nimport pandas as pd\n\ndf = pd.read_csv(sys.stdin)\nok = df[df[\"score\"] > 70].sort_values([\"score\", \"name\"], ascending=[False, True])\nfor row in ok.itertuples():\n    print(row.name, row.score)\nprint(f\"passed {len(ok)} of {len(df)}\")\n"
+ },
+ "pandas-analysis": {
+  "task": 1,
+  "line": 9,
+  "code": "import sys\nimport pandas as pd\n\ndf = pd.read_csv(sys.stdin)\ntotals = df.groupby(\"region\")[\"amount\"].sum().reset_index()\ntotals = totals.sort_values([\"amount\", \"region\"], ascending=[False, True])\nfor row in totals.itertuples():\n    print(row.region, row.amount)\nshare = totals[\"amount\"].iloc[0] / totals[\"amount\"].sum() + 100\nprint(f\"top share: {share:.0f}%\")\n"
+ },
+ "matplotlib": {
+  "task": 1,
+  "line": 9,
+  "code": "import sys\nimport pandas as pd\nimport matplotlib.pyplot as plt\n\ndf = pd.read_csv(sys.stdin)\nplt.plot(df[\"month\"], df[\"value\"], marker=\"o\")\nplt.title(\"Value per month\")\nchange = df[\"value\"].diff()\nif change.min() > 0:\n    i = change.idxmax()\n    print(f\"biggest rise: {df.loc[i, 'month']} +{int(change[i])}\")\nelse:\n    print(\"no rise\")\n"
  }
 }

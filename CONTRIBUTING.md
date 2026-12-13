@@ -6,7 +6,7 @@ The technical side: how the languages run, how to build and test the site, and h
 
 | Language | Runs on | First download |
 | --- | --- | --- |
-| Python | CPython 3.14 (Pyodide) | about 13 MB |
+| Python | CPython 3.14 (Pyodide) | about 13 MB, plus about 17 MB for NumPy, pandas and matplotlib on first use |
 | JavaScript | your browser's own engine | none |
 | TypeScript | TypeScript 5.9 type checker + your browser | about 9 MB |
 | Go | Go 1.26 compiler (WebAssembly) | about 40 MB |
@@ -20,6 +20,8 @@ The technical side: how the languages run, how to build and test the site, and h
 
 A compiler is downloaded the first time you run code in its language and then kept by the browser, so later runs start quickly and work offline. Kotlin has no compiler that runs inside a browser yet, so Kotlin code goes to the service behind play.kotlinlang.org and needs an internet connection. That service takes no program input, so codepedia passes the input box to `System.in` itself; `readln()` and `Scanner` work as usual.
 
+The Python for data chapters (topics with `"level": "data", "langs": ["python"]` in `content/topics.json`) load NumPy, pandas and matplotlib when a program imports them. `scripts/python-packages.mjs` takes those wheels from the Pyodide release into `.cache/` (the CI caches it), and matplotlib figures are returned as PNG images under the output. Their exams are written by `tools/content/datagen.py`, which runs every model solution in Pyodide to get the expected output.
+
 Programs run with a 30-second time limit and a Stop button. Python in the browser cannot start threads, so the concurrency lesson runs `asyncio` examples and shows thread and process code to run on your own computer.
 
 ## Develop
@@ -28,6 +30,7 @@ Requires Node.js 24.18 or newer in the 24 line (the WebAssembly compilers ask fo
 
 ```text
 npm install
+npm run python-packages   # once: NumPy, pandas and matplotlib wheels for the Python for data chapters
 npm run dev        # http://localhost:5173, copies the runtimes into public/rt first
 npm run build      # checks the lessons, type-checks, builds into dist/
 npm test           # unit tests (Vitest)
