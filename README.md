@@ -43,11 +43,29 @@ It is for anyone who wants to learn on their own schedule: complete beginners wh
 | --- | --- |
 | ![The Difference page for maps: what differs, a fun fact and one line for each of the twelve languages](docs/screenshots/difference.png) | ![The loops section of the reference with Python, Go and Rust next to each other](docs/screenshots/reference.png) |
 
-**Build something, then keep practising.**
+**Practise every chapter.** Guess what a program prints before you run it, then find the one line someone broke.
 
-| The project, explained | The editor |
+| Predict the output | Fix the bug |
 | --- | --- |
-| ![The project page explaining how the to-do list sorts, searches and counts its tasks](docs/screenshots/project.png) | ![The editor running a Rust program](docs/screenshots/ide.png) |
+| ![Predict the output: a guess is checked and the line that differs is marked](docs/screenshots/practice-predict.png) | ![Fix the bug: the tests fail and the first hint says which line to look at](docs/screenshots/practice-bug.png) |
+
+**Build something.**
+
+| A mini project at the end of every level | The project, explained |
+| --- | --- |
+| ![The Advanced mini project: a ledger with undo, with its commands and tests](docs/screenshots/mini-project.png) | ![The project page explaining how the to-do list sorts, searches and counts its tasks](docs/screenshots/project.png) |
+
+**Keep going.**
+
+| Pick up where you left off | The editor |
+| --- | --- |
+| ![The home page shows the last chapter, the progress in every language and the questions waiting for review](docs/screenshots/continue.png) | ![The editor running a Rust program](docs/screenshots/ide.png) |
+
+**Finish a language, then take the next step.**
+
+| A certificate to print | AI and machine learning |
+| --- | --- |
+| ![A printable certificate after passing all three level exams of Python](docs/screenshots/certificate.png) | ![The AI and ML page: how AI, machine learning, deep learning and LLMs fit inside each other](docs/screenshots/ai-ml-map.png) |
 
 **Light or dark, on a laptop or a phone.**
 

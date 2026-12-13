@@ -1,4 +1,5 @@
-# Weekly update pull requests, grouped so there is one to review instead of twenty.
+# Weekly update pull requests, grouped so there are a few to review instead of twenty.
+# Major versions are left out: they can break the site and are upgraded by hand, on purpose.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -6,13 +7,20 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
     groups:
+      react:
+        patterns: ['react', 'react-dom', '@types/react', '@types/react-dom']
       codemirror:
         patterns: ['@codemirror/*', '@lezer/*']
       tooling:
-        patterns: ['vite', 'vitest', 'typescript', '@vitejs/*', 'playwright', '@axe-core/*', 'jsdom', '@types/*']
+        patterns: ['vite', 'vitest', 'typescript', '@vitejs/*', 'playwright', '@axe-core/*', 'jsdom', '@types/node']
       runtimes:
         patterns: ['pyodide', '@wasm-oj/*', '@php-wasm/*', '@ruby/*', '@bjorn3/*', '@wasmsharp/*']
+      everything-else:
+        patterns: ['*']
     open-pull-requests-limit: 5
   - package-ecosystem: github-actions
     directory: /
