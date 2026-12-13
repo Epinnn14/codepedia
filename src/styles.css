@@ -484,3 +484,25 @@ kbd { font: 0.8rem var(--mono); border: 1px solid var(--rule); border-radius: 4p
 @media (max-width: 760px) {
   .diff-intro { grid-template-columns: 1fr; }
 }
+
+/* footer: report a problem, save and load progress */
+.foot-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 22px; margin-bottom: 6px; }
+.site-foot a { color: var(--ink); }
+.linklike { border: 0; background: none; padding: 2px 0; font: inherit; color: var(--ink); text-decoration: underline; cursor: pointer; min-height: 0; }
+.foot-note { color: var(--ink); }
+
+/* hints in coding tasks */
+.hint-row { margin: 6px 0 0; }
+.hint { margin: 0 0 10px; }
+.hint-no { display: inline-block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 2px; }
+
+/* practice card and warm-up */
+.practice-card { border-width: 1px; }
+.review { margin: 18px 0 8px; padding: 10px 16px; border: 1px dashed var(--rule); border-radius: 8px; background: var(--card); }
+.review > summary { cursor: pointer; padding: 4px 0; }
+.review[open] > summary { margin-bottom: 8px; }
+
+/* plain-language note under a common error */
+.out-hint { margin: 8px 0 0; padding: 8px 10px; border-left: 3px solid var(--accent, var(--ink)); background: var(--card); font: 0.9rem/1.5 var(--sans); color: var(--ink); }
+.level-mini { border-width: 1px; }
+.code-wait { margin: 0; padding: 14px 16px; border: 2px solid var(--ink); border-radius: 8px; background: var(--card); font-family: var(--mono, 'IBM Plex Mono', monospace); white-space: pre-wrap; }

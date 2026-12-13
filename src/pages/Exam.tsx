@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Editor from '../components/Editor';
 import LangDot from '../components/LangDot';
 import Markdown, { inlineMd } from '../components/Markdown';
-import { type Level, LEVELS, levelKey, levelUnlocked, lessonInfo, loadLevelPool, topicNumber, topicsOf } from '../content';
+import { ErrorNote } from '../components/Output';
+import { CODING_COUNT, type Level, LEVELS, levelKey, levelUnlocked, lessonInfo, loadLevelPool, THEORY_COUNT, topicNumber, topicsOf } from '../content';
 import { highlight } from '../highlight';
 import { t, useLocale } from '../i18n';
 import { LANG, type LangId } from '../langs';
@@ -10,8 +11,6 @@ import { type Exam as ExamT, type ExamTask, normalizeOutput, type QuizQuestion }
 import { runtime, type RunResult } from '../runtimes';
 import { load, markPassed, save, usePassed } from '../store';
 
-export const THEORY_COUNT = 10;
-export const CODING_COUNT = 3;
 
 interface TestResult {
   pass: boolean;
@@ -253,12 +252,16 @@ function ExamStatus({ passed, score, a, b, c, d }: { passed: boolean; score: num
   );
 }
 
-function Task({ lang, task, n, from, storeKey, passed, onResult }: { lang: LangId; task: ExamTask; n: number; from: string; storeKey: string; passed: boolean; onResult: (ok: boolean) => void }) {
+export function Task({ lang, task, n, from, storeKey, passed, onResult }: { lang: LangId; task: ExamTask; n: number; from: string; storeKey: string; passed: boolean; onResult: (ok: boolean) => void }) {
+  const locale = useLocale();
   const [code, setCode] = useState(() => load<string>(storeKey, task.starter));
   useEffect(() => save(storeKey, code), [storeKey, code]);
   const [running, setRunning] = useState<string | null>(null);
   const [results, setResults] = useState<TestResult[] | null>(null);
   const [showSolution, setShowSolution] = useState(false);
+  // hints are the explanation's paragraphs (theory, then practice), handed out one at a time
+  const hintParts = useMemo(() => task.explain.trim().split(/\n\s*\n/), [task.explain]);
+  const [hints, setHints] = useState(0);
   const stopped = useRef(false);
   const alive = useRef(true);
   useEffect(() => {
@@ -281,7 +284,9 @@ function Task({ lang, task, n, from, storeKey, passed, onResult }: { lang: LangI
     if (!alive.current) return;
     setRunning(null);
     setResults(out);
-    onResult(out.length === task.tests.length && out.every((x) => x.pass));
+    const ok = out.length === task.tests.length && out.every((x) => x.pass);
+    if (!ok) setHints((h) => Math.max(h, 1)); // a wrong answer always gets the first part of the explanation
+    onResult(ok);
   };
   const stop = () => {
     stopped.current = true;
@@ -290,7 +295,6 @@ function Task({ lang, task, n, from, storeKey, passed, onResult }: { lang: LangI
 
   const passCount = results?.filter((r) => r.pass).length ?? 0;
   const compileError = results?.find((r) => r.result.compileError)?.result.compileError;
-  const checkedOnce = results !== null || passed;
   return (
     <section className={`task ${passed ? 'is-passed' : ''}`} aria-labelledby={`${storeKey}-h`}>
       <h3 id={`${storeKey}-h`}>
@@ -336,6 +340,7 @@ function Task({ lang, task, n, from, storeKey, passed, onResult }: { lang: LangI
             <>
               <p>{t('compileFailed')}</p>
               <pre className="out-text out-err">{compileError}</pre>
+              <ErrorNote lang={lang} text={compileError} locale={locale} />
             </>
           ) : (
             <ol className="tests">
@@ -362,6 +367,7 @@ function Task({ lang, task, n, from, storeKey, passed, onResult }: { lang: LangI
                         <div className="wide">
                           <span>{t('errors')}</span>
                           <pre className="out-err">{r.result.stderr}</pre>
+                          <ErrorNote lang={lang} text={r.result.stderr} locale={locale} />
                         </div>
                       )}
                     </div>
@@ -373,19 +379,45 @@ function Task({ lang, task, n, from, storeKey, passed, onResult }: { lang: LangI
         </div>
       )}
 
-      {checkedOnce && (
-        <div className="task-explain">
-          <h4>{t('explanation')}</h4>
-          <Markdown text={task.explain} />
-          <button type="button" className="btn ghost small" aria-expanded={showSolution} onClick={() => setShowSolution(!showSolution)}>
-            {showSolution ? t('hideSolution') : t('showSolution')}
+      {!passed && hints === 0 && !running && (
+        <p className="hint-row">
+          <button type="button" className="btn ghost small" onClick={() => setHints(1)}>
+            {t('needHint')}
           </button>
-          {showSolution && (
+        </p>
+      )}
+      {(passed || hints > 0) && (
+        <div className="task-explain">
+          <h4>{passed ? t('explanation') : t('hints')}</h4>
+          {passed ? (
+            <Markdown text={task.explain} />
+          ) : (
+            hintParts.slice(0, hints).map((h, k) => (
+              <div key={k} className="hint">
+                <span className="hint-no">{t('hintN', { n: k + 1, total: hintParts.length })}</span>
+                <Markdown text={h} />
+              </div>
+            ))
+          )}
+          {!passed && hints < hintParts.length && (
+            <button type="button" className="btn ghost small" onClick={() => setHints(hints + 1)}>
+              {t('nextHint', { n: hints + 1, total: hintParts.length })}
+            </button>
+          )}
+          {(passed || hints >= hintParts.length) && (
             <>
-              <p className="muted">{t('solutionNote')}</p>
-              <pre className="code-static">
-                <code dangerouslySetInnerHTML={{ __html: highlight(task.solution.replace(/\n$/, ''), lang) }} />
-              </pre>
+              {' '}
+              <button type="button" className="btn ghost small" aria-expanded={showSolution} onClick={() => setShowSolution(!showSolution)}>
+                {showSolution ? t('hideSolution') : t('showSolution')}
+              </button>
+              {showSolution && (
+                <>
+                  <p className="muted">{t('solutionNote')}</p>
+                  <pre className="code-static">
+                    <code dangerouslySetInnerHTML={{ __html: highlight(task.solution.replace(/\n$/, ''), lang) }} />
+                  </pre>
+                </>
+              )}
             </>
           )}
         </div>

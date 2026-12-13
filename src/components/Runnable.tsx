@@ -66,7 +66,7 @@ export default function Runnable({ lang, code: source, stdin: stdinOriginal, exp
           <textarea value={stdin} rows={Math.min(4, stdin.split('\n').length)} onChange={(e) => setStdin(e.target.value)} spellCheck={false} />
         </label>
       )}
-      <Output running={running} status={status} result={result} expected={expected} className="ex-out" />
+      <Output running={running} status={status} result={result} expected={expected} className="ex-out" lang={lang} />
     </figure>
   );
 }

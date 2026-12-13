@@ -12,8 +12,12 @@ export interface Hit {
 
 const norm = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '');
 
-/** Lessons (title, headings, text), concepts and languages, ranked by where the words appear. */
-export function search(query: string, locale: Locale): Hit[] {
+/** Lesson text by "lang/slug/locale"; loaded on demand because it is the biggest part of the index. */
+export type SearchText = Record<string, string>;
+export const loadSearchText = () => import('./generated/search-text.json').then((m) => m.default as SearchText);
+
+/** Lessons (title, headings, text once loaded), concepts and languages, ranked by where the words appear. */
+export function search(query: string, locale: Locale, texts: SearchText = {}): Hit[] {
   const words = norm(query).split(/\s+/).filter((w) => w.length > 1 || /[+#]/.test(w));
   if (!words.length) return [];
   const hits: Hit[] = [];
@@ -29,7 +33,7 @@ export function search(query: string, locale: Locale): Hit[] {
       if (!info) continue;
       const title = norm(info.title);
       const heads = norm(info.headings.map((h) => h.text).join(' '));
-      const text = norm(info.text);
+      const text = norm(texts[`${l.id}/${t.slug}/${locale}`] ?? '');
       let score = 0;
       for (const w of rest.length ? rest : words) {
         if (title.includes(w)) score += 6;

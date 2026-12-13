@@ -46,13 +46,13 @@ fn main() {
 }
 ```
 ```output
-[0m[1m[38;5;9merror[0m[0m[1m: this arithmetic operation will overflow[0m
-[0m [0m[0m[1m[38;5;12m--> [0m[0m./main.rs:6:20[0m
-[0m  [0m[0m[1m[38;5;12m|[0m
-[0m[1m[38;5;12m6[0m[0m [0m[0m[1m[38;5;12m|[0m[0m [0m[0m    println!("{}", max + step);[0m
-[0m  [0m[0m[1m[38;5;12m|[0m[0m                    [0m[0m[1m[38;5;9m^^^^^^^^^^[0m[0m [0m[0m[1m[38;5;9mattempt to compute `250_u8 + 10_u8`, which would overflow[0m
-[0m  [0m[0m[1m[38;5;12m|[0m
-[0m  [0m[0m[1m[38;5;12m= [0m[0m[1mnote[0m[0m: `#[deny(arithmetic_overflow)]` on by default[0m
+error: this arithmetic operation will overflow
+ --> ./main.rs:6:20
+  |
+6 |     println!("{}", max + step);
+  |                    ^^^^^^^^^^ attempt to compute `250_u8 + 10_u8`, which would overflow
+  |
+  = note: `#[deny(arithmetic_overflow)]` on by default
 ```
 
 ## Comparison and logic

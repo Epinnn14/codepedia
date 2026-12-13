@@ -1,5 +1,4 @@
-import { LEVELS, levelKey, levelUnlocked, lessonInfo, projectOf, TOPICS } from '../content';
-import { CODING_COUNT, THEORY_COUNT } from './Exam';
+import { CODING_COUNT, LEVELS, levelKey, levelUnlocked, lessonInfo, miniInfo, miniKey, projectOf, THEORY_COUNT, TOPICS } from '../content';
 import { t, useLocale } from '../i18n';
 import { LANG, type LangId } from '../langs';
 import { usePassed, useRead } from '../store';
@@ -79,6 +78,7 @@ export default function LangPage({ lang }: { lang: LangId }) {
                           <span className="tl-meta">
                             {info.minutes} {t('minutes')} · {info.runnable} {t('examples')}
                             {isRead && <span className="tick"> · {t('done')}</span>}
+                            {passed.has(`${lang}/${x.slug}/practice`) && <span className="tick"> · ✓ {t('practised')}</span>}
                           </span>
                         </a>
                       ) : (
@@ -88,6 +88,21 @@ export default function LangPage({ lang }: { lang: LangId }) {
                   );
                 })}
             </ol>
+            {miniInfo(lang, lv, locale) && (
+              <div className={`level-exam level-mini ${passed.has(miniKey(lang, lv)) ? 'is-passed' : ''}`}>
+                <p>
+                  <strong>{t('miniProject')}</strong>
+                  <span className="muted small"> · {miniInfo(lang, lv, locale)!.title.replace(/^[^:]*:\s*/, '')}</span>
+                </p>
+                {open ? (
+                  <a className="btn small ghost" href={`#/${lang}/mini/${lv}`}>
+                    {passed.has(miniKey(lang, lv)) ? `✓ ${t('miniDone')}` : t('startMini')}
+                  </a>
+                ) : (
+                  <span className="muted small">🔒 {t('locked')}</span>
+                )}
+              </div>
+            )}
             {available.length > 0 && (
               <div className={`level-exam ${levelPassed ? 'is-passed' : ''}`}>
                 <p>

@@ -3,6 +3,7 @@
 //   npm run check                         every language
 //   npm run check -- python               one language
 //   npm run check -- go loops             one topic (lesson + exam) in one language
+//   npm run check -- go mini              the mini projects of one language
 //   npm run check -- go --update          write real lesson outputs into the files (review the diff!)
 //   npm run check -- --skip kotlin,rust   leave languages out
 // Python runs in Pyodide under Node. Every other language runs in a headless browser on the dev
@@ -182,6 +183,24 @@ try {
           }
           const s = await run(lang, task.starter, task.tests[0]?.input ?? '', false);
           if (s.compileError) fail(`${lang}/exams/${f} task ${ti + 1} starter compiles`, '(compiles)', s.compileError);
+          else passed++;
+        }
+      }
+    }
+
+    // mini projects: the model solution passes every test; the starter compiles and runs
+    const minis = join(dir, 'mini');
+    if (existsSync(minis) && (!onlySlug || onlySlug === 'mini')) {
+      for (const f of readdirSync(minis).filter((x) => x.endsWith('.en.md')).sort()) {
+        const mini = parseExam(readFileSync(join(minis, f), 'utf8'));
+        for (const task of mini.tasks) {
+          for (const [k, test] of task.tests.entries()) {
+            const r = await run(lang, task.solution, test.input, false);
+            if (r.ok && normalizeOutput(r.stdout) === normalizeOutput(test.output)) passed++;
+            else fail(`${lang}/mini/${f} test ${k + 1}`, test.output, shown(r));
+          }
+          const s = await run(lang, task.starter, task.tests[0]?.input ?? '', false);
+          if (s.compileError) fail(`${lang}/mini/${f} starter compiles`, '(compiles)', s.compileError);
           else passed++;
         }
       }

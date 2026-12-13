@@ -1,4 +1,4 @@
-// Checks every lesson, reference sheet and project, then writes src/generated/content-index.json
+// Checks every lesson, reference sheet and project, then writes src/generated/content-index.json and search-text.json
 // (titles, headings and search text, so the site can list and search lessons without loading them).
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -24,7 +24,7 @@ const plain = (md) =>
     .replace(/\s+/g, ' ')
     .trim();
 
-const index = { lessons: {}, exams: {}, reference: {}, projects: {} };
+const index = { lessons: {}, exams: {}, minis: {}, reference: {}, projects: {} };
 const slugs = topics.map((t) => t.slug);
 
 for (const lang of LANGS) {
@@ -119,6 +119,7 @@ for (const lang of LANGS) {
       if (!t.starter.trim() || !t.solution.trim()) err(file, `${what} needs a starter and a solution`);
       if (t.tests.length < 3) err(file, `${what} needs at least 3 tests`);
       if (t.explain.length < 80) err(file, `${what} needs an explanation (<!-- explain -->) of theory and practice`);
+      else if (t.explain.split(/\n\s*\n/).length < 2) err(file, `${what}: the explanation needs a theory and a practice paragraph (they become the hints)`);
     });
     index.exams[lang] ??= {};
     index.exams[lang][slug] ??= {};
@@ -126,6 +127,35 @@ for (const lang of LANGS) {
   }
   for (const slug of Object.keys(index.lessons[lang] ?? {})) {
     for (const l of LOCALES) if (!index.exams[lang]?.[slug]?.[l]) err(`${lang}/${slug}`, `missing the ${l === 'en' ? 'English' : 'Indonesian'} chapter exam (content/${lang}/exams/)`);
+  }
+  // mini projects: content/<lang>/mini/<level>.<locale>.md, one coding task in the exam format
+  const minis = join(dir, 'mini');
+  if (existsSync(minis)) {
+    for (const f of readdirSync(minis).filter((x) => x.endsWith('.md'))) {
+      const file = `${lang}/mini/${f}`;
+      const m = f.match(/^(beginner|intermediate|advanced)\.(en|id)\.md$/);
+      if (!m) {
+        err(file, 'file name should be <level>.en.md or <level>.id.md');
+        continue;
+      }
+      const src = readFileSync(join(minis, f), 'utf8');
+      if (/—/.test(src)) err(file, 'no em dashes, use a comma, colon or parentheses');
+      const mini = parseExam(src);
+      if (!mini.title) err(file, 'front matter needs "title"');
+      if (mini.tasks.length !== 1) err(file, 'a mini project has exactly one coding task');
+      for (const t of mini.tasks) {
+        if (t.lang !== FENCE[lang]) err(file, `starter and solution must be \`\`\`${FENCE[lang]} blocks`);
+        if (!t.starter.trim() || !t.solution.trim()) err(file, 'needs a starter and a solution');
+        if (t.tests.length < 3) err(file, 'needs at least 3 tests');
+        if (t.explain.split(/\n\s*\n/).length < 2) err(file, 'the explanation needs a theory and a practice paragraph (they become the hints)');
+      }
+      index.minis[lang] ??= {};
+      index.minis[lang][m[1]] ??= {};
+      index.minis[lang][m[1]][m[2]] = { title: mini.title };
+    }
+    for (const [level, locs] of Object.entries(index.minis[lang] ?? {})) {
+      for (const l of LOCALES) if (!locs[l]) err(`${lang}/mini/${level}`, `missing the ${l} version`);
+    }
   }
   const ref = join(dir, 'reference.md');
   if (existsSync(ref)) {
@@ -183,7 +213,16 @@ if (errors.length) {
   process.exit(1);
 }
 mkdirSync(join(root, 'src/generated'), { recursive: true });
+// the lesson text is only needed by search, so it goes to its own file that loads when search opens
+const searchText = {};
+for (const [lang, lessons] of Object.entries(index.lessons))
+  for (const [slug, locs] of Object.entries(lessons))
+    for (const [loc, info] of Object.entries(locs)) {
+      searchText[`${lang}/${slug}/${loc}`] = info.text;
+      delete info.text;
+    }
 writeFileSync(join(root, 'src/generated/content-index.json'), JSON.stringify(index));
+writeFileSync(join(root, 'src/generated/search-text.json'), JSON.stringify(searchText));
 const n = Object.values(index.lessons).reduce((a, l) => a + Object.keys(l).length, 0);
 const e = Object.values(index.exams).reduce((a, l) => a + Object.keys(l).length, 0);
 console.log(`content: ${n} lessons and ${e} chapter exams in ${Object.keys(index.lessons).length} language(s), all good`);

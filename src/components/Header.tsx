@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { setLocale, t, useLocale } from '../i18n';
 import { useRoute } from '../router';
-import { type Hit, search } from '../search';
+import { type Hit, loadSearchText, search, type SearchText } from '../search';
 import { setTheme, type Theme } from '../store';
 import LangDot from './LangDot';
 
@@ -84,7 +84,13 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
   const [q, setQ] = useState('');
   const [sel, setSel] = useState(0);
   const input = useRef<HTMLInputElement>(null);
-  const hits: Hit[] = search(q, locale);
+  const [texts, setTexts] = useState<SearchText>({});
+  useEffect(() => {
+    let live = true;
+    void loadSearchText().then((x) => live && setTexts(x));
+    return () => void (live = false);
+  }, []);
+  const hits: Hit[] = search(q, locale, texts);
   useEffect(() => input.current?.focus(), []);
   useEffect(() => setSel(0), [q]);
   const go = (h: Hit) => {

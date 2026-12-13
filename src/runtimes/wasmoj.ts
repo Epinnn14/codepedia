@@ -109,7 +109,8 @@ interface Build {
 
 /** The compiler's own message, as a terminal shows it (rustc's rendered text, clang's carets…). */
 function compileMessage(build: Build, entry: string): string {
-  const clean = (s: string) => s.replace(/\/(?:project|work)\//g, '').trim();
+  // rustc colours its rendered messages; a page shows text, not terminal colours
+  const clean = (s: string) => s.replace(/\x1b\[[0-9;]*m/g, '').replace(/\/(?:project|work)\//g, '').trim();
   const rendered = (build.stderr ?? '')
     .split('\n')
     .map((l) => {

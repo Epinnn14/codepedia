@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { parseExam } from '../src/lib/lesson.ts';
 import lz from 'lz-string';
 import { chromium } from 'playwright';
+import AxeBuilder from '@axe-core/playwright';
 
 const { compressToEncodedURIComponent } = lz;
 
@@ -35,6 +36,15 @@ if (!base) {
   }
 }
 
+/** a code task box: replace its code and run the tests */
+const solve = async (page, box, code) => {
+  await box.locator('.cm-content').click();
+  await page.keyboard.press('Control+A');
+  await page.keyboard.press('Delete');
+  await page.keyboard.insertText(code);
+  await box.locator('.btn.run').click();
+};
+
 const failures = [];
 let checks = 0;
 const ok = (cond, what) => {
@@ -58,6 +68,8 @@ const newPage = async (opts = {}, locale = 'en', unlocked = false) => {
 const open = async (page, hash) => {
   await page.goto(base + hash);
   await page.waitForLoadState('networkidle');
+  // pages load on first visit; a hash change does not reload, so wait for the page itself
+  await page.waitForFunction(() => !document.querySelector('main .loading'), null, { timeout: 30_000 });
 };
 /** What an output box shows, as stdout + stderr (the format of a lesson's expected output). */
 const outputOf = (page, scope) =>
@@ -127,7 +139,7 @@ try {
     await open(page, '#/python');
     ok((await page.locator('.level-col.is-locked').count()) === 2, 'level: the language page shows Intermediate and Advanced as locked');
     await open(page, '#/python/functions');
-    await page.locator('.exam-card a').click();
+    await page.locator('.exam-card a[href$="/level/beginner"]').click();
     await page.waitForSelector('.exam-questions');
     const qs = page.locator('.exam-questions > li');
     ok((await qs.count()) === 10 && (await page.locator('section.task').count()) === 3, 'level exam: ten theory questions and three coding tasks');
@@ -153,11 +165,7 @@ try {
       await box.locator('.btn.run').click(); // the starter fails, with explanation
       await box.locator('.test-results').waitFor({ timeout: 60_000 });
       if (i === 0) ok((await box.locator('.task-explain').count()) === 1, 'level exam: a failed task shows the explanation');
-      await box.locator('.cm-content').click();
-      await page.keyboard.press('Control+A');
-      await page.keyboard.press('Delete');
-      await page.keyboard.insertText(task.solution);
-      await box.locator('.btn.run').click();
+      await solve(page, box, task.solution);
       await box.locator('.test-results.is-ok').waitFor({ timeout: 60_000 });
     }
     ok((await page.locator('.exam-status.is-passed').count()) > 0, 'level exam: all right gives "Passed with 100%"');
@@ -166,6 +174,52 @@ try {
     await open(page, '#/python');
     ok((await page.locator('.level-col.is-locked').count()) === 1, 'level: Advanced stays locked until the Intermediate exam');
     ok(page.errors.length === 0, `level exam: no console errors ${page.errors.join(' | ')}`);
+  }
+
+  // ---------- chapter practice, hints one at a time, the mini project, the footer
+  {
+    const page = await newPage();
+    await open(page, '#/python/variables/practice');
+    await page.waitForSelector('.exam-questions');
+    const n = String(TOPIC_ORDER.indexOf('variables') + 1).padStart(2, '0');
+    const ex = parseExam(readFileSync(join(root, `content/python/exams/${n}-variables.en.md`), 'utf8'));
+    await page.locator('.exam-questions > li').first().locator('label').nth(ex.questions[0].options.findIndex((o) => !o.correct)).click();
+    ok((await page.locator('.exam-questions .explain.no').count()) === 1, 'practice: a wrong answer is explained at once');
+    const box = page.locator('section.task').first();
+    await box.locator('.hint-row .btn').click();
+    ok((await box.locator('.hint').count()) === 1 && (await box.locator('.task-explain .btn', { hasText: /solution/i }).count()) === 0, 'practice: "Need a hint?" shows one hint and no solution yet');
+    await box.locator('.task-explain .btn').click();
+    ok((await box.locator('.hint').count()) === 2 && (await box.locator('.task-explain .btn', { hasText: /solution/i }).count()) === 1, 'practice: the last hint offers the model solution');
+    const href = await page.locator('.site-foot a').first().getAttribute('href');
+    ok(/github\.com\/.+\/issues\/new/.test(href ?? '') && href.includes(encodeURIComponent('#/python/variables/practice')), 'footer: "Report a problem" opens an issue for this page');
+
+    await open(page, '#/python/mini/intermediate');
+    ok((await page.locator('.panel.locked').count()) === 1, 'mini project: the Intermediate one is locked before the Beginner exam');
+    await open(page, '#/python/mini/beginner');
+    const mini = parseExam(readFileSync(join(root, 'content/python/mini/beginner.en.md'), 'utf8'));
+    const mbox = page.locator('section.task');
+    await mbox.locator('.btn.run').click();
+    await mbox.locator('.test-results').waitFor({ timeout: 60_000 });
+    ok((await mbox.locator('.test-results.is-ok').count()) === 0 && (await mbox.locator('.hint').count()) === 1, 'mini project: the starter fails its tests and the first hint appears');
+    await solve(page, mbox, mini.tasks[0].solution);
+    await mbox.locator('.test-results.is-ok').waitFor({ timeout: 60_000 });
+    ok((await page.locator('.exam-status.is-passed').count()) === 1, 'mini project: the model solution passes and marks it done');
+    await open(page, '#/python');
+    ok((await page.locator('.level-mini.is-passed').count()) === 1, 'mini project: the language page shows it as done');
+    ok(page.errors.length === 0, `practice and mini project: no console errors ${page.errors.join(' | ')}`);
+  }
+
+  // ---------- accessibility: no serious or critical axe findings, light and dark
+  for (const theme of ['light', 'dark']) {
+    const page = await newPage({}, 'en', true);
+    await page.context().addInitScript((th) => localStorage.setItem('codepedia:theme', th), theme);
+    for (const hash of ['#/', '#/python', '#/python/variables', '#/python/variables/practice', '#/python/level/beginner', '#/python/mini/beginner', '#/ide', '#/reference', '#/difference/loops', '#/project/python']) {
+      await open(page, hash);
+      await page.waitForTimeout(300);
+      const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+      const bad = r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+      ok(!bad.length, `axe ${theme} ${hash}: no serious problems${bad.map((v) => `\n  ${v.id}: ${v.nodes.map((x) => x.target.join(' ')).slice(0, 3).join(', ')}`).join('')}`);
+    }
   }
 
   // ---------- the IDE runs the template in every language
@@ -214,7 +268,7 @@ try {
     ok(en !== id && /Map|Dictionary/i.test(id), `language switch: lesson title changes to Indonesian (${en} → ${id})`);
 
     const phone = await newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, 'en', true);
-    for (const hash of ['#/', '#/python/concurrency', '#/ide', '#/reference', '#/difference/loops', '#/reference/python', '#/reference?langs=go,rust,c', '#/python/level/beginner', '#/project/python']) {
+    for (const hash of ['#/', '#/python/concurrency', '#/ide', '#/reference', '#/difference/loops', '#/reference/python', '#/reference?langs=go,rust,c', '#/python/level/beginner', '#/python/mini/beginner', '#/python/variables/practice', '#/project/python']) {
       await open(phone, hash);
       const wide = await phone.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
       ok(!wide, `phone ${hash}: nothing wider than the screen`);

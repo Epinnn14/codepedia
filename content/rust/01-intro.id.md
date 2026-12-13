@@ -57,19 +57,19 @@ fn main() {
 }
 ```
 ```output
-[0m[1m[38;5;9merror[E0308][0m[0m[1m: mismatched types[0m
-[0m [0m[0m[1m[38;5;12m--> [0m[0m./main.rs:8:31[0m
-[0m  [0m[0m[1m[38;5;12m|[0m
-[0m[1m[38;5;12m8[0m[0m [0m[0m[1m[38;5;12m|[0m[0m [0m[0m    let total: u32 = with_tax("12500");[0m
-[0m  [0m[0m[1m[38;5;12m|[0m[0m                      [0m[0m[1m[38;5;12m--------[0m[0m [0m[0m[1m[38;5;9m^^^^^^^[0m[0m [0m[0m[1m[38;5;9mexpected `u32`, found `&str`[0m
-[0m  [0m[0m[1m[38;5;12m|[0m[0m                      [0m[0m[1m[38;5;12m|[0m
-[0m  [0m[0m[1m[38;5;12m|[0m[0m                      [0m[0m[1m[38;5;12marguments to this function are incorrect[0m
-[0m  [0m[0m[1m[38;5;12m|[0m
-[0m[1m[38;5;10mnote[0m[0m: function defined here[0m
-[0m [0m[0m[1m[38;5;12m--> [0m[0m./main.rs:2:4[0m
-[0m  [0m[0m[1m[38;5;12m|[0m
-[0m[1m[38;5;12m2[0m[0m [0m[0m[1m[38;5;12m|[0m[0m [0m[0mfn with_tax(price: u32) -> u32 {[0m
-[0m  [0m[0m[1m[38;5;12m|[0m[0m    [0m[0m[1m[38;5;10m^^^^^^^^[0m[0m [0m[0m[1m[38;5;12m----------[0m
+error[E0308]: mismatched types
+ --> ./main.rs:8:31
+  |
+8 |     let total: u32 = with_tax("12500");
+  |                      -------- ^^^^^^^ expected `u32`, found `&str`
+  |                      |
+  |                      arguments to this function are incorrect
+  |
+note: function defined here
+ --> ./main.rs:2:4
+  |
+2 | fn with_tax(price: u32) -> u32 {
+  |    ^^^^^^^^ ----------
 ```
 
 Baca pesannya dari atas: kode error (`E0308`, cari dengan `rustc --explain E0308`), baris dan kolom, tipe yang bertentangan, dan petunjuknya. Perhatikan bahwa `start` tidak tercetak: tidak ada yang berjalan sampai programnya terkompilasi.

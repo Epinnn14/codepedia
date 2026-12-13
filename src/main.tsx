@@ -9,6 +9,7 @@ import '@fontsource/ibm-plex-mono/500.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import { keepScrollablesFocusable } from './lib/scroll-focus';
 import './styles.css';
 
 createRoot(document.getElementById('root')!).render(
@@ -16,6 +17,8 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 );
+
+keepScrollablesFocusable();
 
 // ?harness: scripts/check-examples.mjs runs lesson examples through the site's own runtimes
 if (new URLSearchParams(location.search).has('harness')) {

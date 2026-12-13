@@ -1,7 +1,10 @@
-import Runnable from '../components/Runnable';
+import { lazy, Suspense } from 'react';
 import { hasLessons, lessonCount, lessonInfo, TOPICS } from '../content';
 import { t, useLocale } from '../i18n';
 import { LANGS } from '../langs';
+
+// the editor and the runtimes load after the page shows; until then the example is plain code
+const Runnable = lazy(() => import('../components/Runnable'));
 
 export default function Home() {
   const locale = useLocale();
@@ -45,7 +48,9 @@ export default function Home() {
 
       <section className="try" aria-labelledby="try-h">
         <h2 id="try-h">{t('tryIt')}</h2>
-        <Runnable lang="python" code={LANGS[0].hello} stdin="" expected={'hello what can we build now?\n'} title="main.py" index={1} />
+        <Suspense fallback={<pre className="code-wait">{LANGS[0].hello}</pre>}>
+          <Runnable lang="python" code={LANGS[0].hello} stdin="" expected={'hello what can we build now?\n'} title="main.py" index={1} />
+        </Suspense>
       </section>
 
       <section className="topic-index" aria-labelledby="idx-h">

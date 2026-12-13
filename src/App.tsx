@@ -1,17 +1,23 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
+import Footer from './components/Footer';
 import Header from './components/Header';
 import { t, useLocale } from './i18n';
-import { LEVELS, type Level, levelOfTopic } from './content';
+import { LEVELS, type Level } from './content';
 import { isLang } from './langs';
-import Compare from './pages/Compare';
-import Exam from './pages/Exam';
 import Home from './pages/Home';
-import Ide from './pages/Ide';
 import LangPage from './pages/LangPage';
-import Lesson from './pages/Lesson';
-import Project from './pages/Project';
-import Reference from './pages/Reference';
 import { useRoute } from './router';
+
+// Home and the language pages load with the app; every other page (and the editor and runtimes it
+// brings) loads the first time it is opened
+const Compare = lazy(() => import('./pages/Compare'));
+const Exam = lazy(() => import('./pages/Exam'));
+const Ide = lazy(() => import('./pages/Ide'));
+const Lesson = lazy(() => import('./pages/Lesson'));
+const Mini = lazy(() => import('./pages/Mini'));
+const Practice = lazy(() => import('./pages/Practice'));
+const Project = lazy(() => import('./pages/Project'));
+const Reference = lazy(() => import('./pages/Reference'));
 
 export default function App() {
   const { parts } = useRoute();
@@ -33,9 +39,10 @@ export default function App() {
   else if (a === 'difference' || a === 'compare') page = <Compare concept={b} />;
   else if (a === 'reference') page = <Reference key={b ?? 'many'} lang={b} />;
   else if (a === 'project') page = <Project lang={b && isLang(b) ? b : undefined} />;
+  else if (isLang(a) && b === 'mini' && LEVELS.includes(c as Level)) page = <Mini key={`${a}/mini/${c}`} lang={a} level={c as Level} />;
   else if (isLang(a) && b === 'level' && LEVELS.includes(c as Level)) page = <Exam key={`${a}/level/${c}`} lang={a} level={c as Level} />;
-  // old chapter exam links open the exam of the chapter's level
-  else if (isLang(a) && b && c === 'exam') page = <Exam key={`${a}/level/${levelOfTopic(b)}`} lang={a} level={levelOfTopic(b)} />;
+  // #/<lang>/<topic>/exam is the old address of the chapter exam, which is now the chapter's practice
+  else if (isLang(a) && b && (c === 'practice' || c === 'exam')) page = <Practice key={`${a}/${b}/practice`} lang={a} slug={b} />;
   else if (isLang(a) && b) page = <Lesson key={`${a}/${b}`} lang={a} slug={b} />;
   else if (isLang(a)) page = <LangPage lang={a} />;
   else
@@ -50,12 +57,10 @@ export default function App() {
     <>
       <Header />
       <main id="main" tabIndex={-1} className={a === 'ide' ? 'main-ide' : 'main'}>
-        {page}
+        <Suspense fallback={<p className="loading">…</p>}>{page}</Suspense>
       </main>
       {a !== 'ide' && (
-        <footer className="site-foot">
-          <p>{t('footer')}</p>
-        </footer>
+        <Footer />
       )}
     </>
   );

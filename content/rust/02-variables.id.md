@@ -20,14 +20,14 @@ fn main() {
 }
 ```
 ```output
-[0m[1m[38;5;9merror[E0308][0m[0m[1m: mismatched types[0m
-[0m [0m[0m[1m[38;5;12m--> [0m[0m./main.rs:7:13[0m
-[0m  [0m[0m[1m[38;5;12m|[0m
-[0m[1m[38;5;12m3[0m[0m [0m[0m[1m[38;5;12m|[0m[0m [0m[0m    let mut count = 3;[0m
-[0m  [0m[0m[1m[38;5;12m|[0m[0m                     [0m[0m[1m[38;5;12m-[0m[0m [0m[0m[1m[38;5;12mexpected due to this value[0m
-[0m[1m[38;5;12m...[0m
-[0m[1m[38;5;12m7[0m[0m [0m[0m[1m[38;5;12m|[0m[0m [0m[0m    count = "four";[0m
-[0m  [0m[0m[1m[38;5;12m|[0m[0m             [0m[0m[1m[38;5;9m^^^^^^[0m[0m [0m[0m[1m[38;5;9mexpected integer, found `&str`[0m
+error[E0308]: mismatched types
+ --> ./main.rs:7:13
+  |
+3 |     let mut count = 3;
+  |                     - expected due to this value
+...
+7 |     count = "four";
+  |             ^^^^^^ expected integer, found `&str`
 ```
 
 Tipe tidak pernah berubah setelah ditetapkan, jadi memberikan teks ke variabel bilangan bulat adalah error. **Shadowing** berbeda: `let` baru dengan nama yang sama membuat variabel baru, yang boleh bertipe baru. Ini berguna untuk mengubah sebuah nilai langkah demi langkah.

@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import LessonBody from '../components/LessonBody';
 import LangDot from '../components/LangDot';
-import { LEVELS, levelKey, levelOfTopic, levelUnlocked, lessonInfo, loadLesson, TOPICS, topicNumber, topicsOf } from '../content';
-import { Locked, CODING_COUNT, THEORY_COUNT } from './Exam';
+import { CODING_COUNT, examInfo, LEVELS, levelKey, levelOfTopic, levelUnlocked, lessonInfo, loadLesson, miniInfo, THEORY_COUNT, TOPICS, topicNumber, topicsOf } from '../content';
+import Review from '../components/Review';
+import { practiceKey } from './Practice';
+import { Locked } from './Exam';
 import { t, useLocale } from '../i18n';
 import { LANG, LANGS, type LangId } from '../langs';
 import type { Lesson as L } from '../lib/lesson';
@@ -61,12 +63,25 @@ export default function Lesson({ lang, slug }: { lang: LangId; slug: string }) {
         <p className="lesson-meta">
           {lesson.meta.minutes} {t('minutes')} · {info.runnable} {t('examples')}
         </p>
+        <Review lang={lang} slug={slug} />
         <LessonBody segments={lesson.segments} lang={lang} id={id.replace('/', '-')} />
         <p className="read-row">
           <button type="button" className={`btn ${isRead ? '' : 'ghost'}`} aria-pressed={isRead} onClick={() => toggleRead(id)}>
             {isRead ? `✓ ${t('done')}` : t('markDone')}
           </button>
         </p>
+        {examInfo(lang, slug, locale) && (
+          <section className={`exam-card practice-card ${passedSet.has(practiceKey(lang, slug)) ? 'is-passed' : ''}`} aria-labelledby="practice-card-h">
+            <h2 id="practice-card-h">{t('practice')}</h2>
+            <p>{t('practiceCard', { q: examInfo(lang, slug, locale)!.questions, k: examInfo(lang, slug, locale)!.tasks })}</p>
+            <p className="exam-card-row">
+              <a className={`btn ${passedSet.has(practiceKey(lang, slug)) ? 'ghost' : ''}`} href={`#/${lang}/${slug}/practice`}>
+                {t('startPractice')}
+              </a>
+              {passedSet.has(practiceKey(lang, slug)) && <strong className="tick">✓ {t('practised')}</strong>}
+            </p>
+          </section>
+        )}
         <LevelExamCard lang={lang} level={level} passed={passedSet.has(levelKey(lang, level))} last={topicsOf(level).at(-1)?.slug === slug} />
         <nav className="pager" aria-label={`${t('previous')} / ${t('next')}`}>
           {prev ? (
@@ -139,6 +154,7 @@ export default function Lesson({ lang, slug }: { lang: LangId; slug: string }) {
 /** The level exam, offered under every lesson of the level; the last lesson of a level says it is the way on. */
 function LevelExamCard({ lang, level, passed, last }: { lang: LangId; level: (typeof LEVELS)[number]; passed: boolean; last: boolean }) {
   const next = LEVELS[LEVELS.indexOf(level) + 1];
+  const locale = useLocale();
   return (
     <section className={`exam-card ${passed ? 'is-passed' : ''}`} aria-labelledby="exam-card-h">
       <h2 id="exam-card-h">{t('levelExamTitle', { level: t(level) })}</h2>
@@ -149,6 +165,11 @@ function LevelExamCard({ lang, level, passed, last }: { lang: LangId; level: (ty
         <a className={`btn ${passed ? 'ghost' : ''}`} href={`#/${lang}/level/${level}`}>
           {passed ? t('retakeExam') : t('takeLevelExam', { level: t(level) })}
         </a>
+        {last && miniInfo(lang, level, locale) && (
+          <a className="btn ghost" href={`#/${lang}/mini/${level}`}>
+            {t('startMini')}
+          </a>
+        )}
         {passed && <strong className="tick">✓ {t('examPassed')}</strong>}
       </p>
     </section>

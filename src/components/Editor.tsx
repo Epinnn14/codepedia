@@ -85,7 +85,8 @@ export default function Editor({ value, lang, onChange, onRun, label, className,
             indentWithTab,
           ]),
           EditorView.updateListener.of((u) => u.docChanged && cb.current.onChange?.(u.state.doc.toString())),
-          EditorView.contentAttributes.of({ 'aria-label': label }),
+          // tabindex keeps a read-only editor reachable by keyboard, so long lines can be scrolled with the arrow keys
+          EditorView.contentAttributes.of({ 'aria-label': label, tabindex: '0' }),
         ],
       }),
     });

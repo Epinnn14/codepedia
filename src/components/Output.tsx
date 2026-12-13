@@ -1,4 +1,7 @@
-import { duration, t } from '../i18n';
+import { duration, t, useLocale } from '../i18n';
+import type { LangId } from '../langs';
+import { friendlyError } from '../lib/friendly-errors';
+import { inlineMd } from './Markdown';
 import type { RunResult } from '../runtimes';
 
 interface Props {
@@ -8,10 +11,13 @@ interface Props {
   /** shown before the first run (the lesson's expected output) */
   expected?: string;
   className?: string;
+  /** to explain common error messages in plain words */
+  lang?: LangId;
 }
 
 /** What a program printed: output, errors, and how the run ended. */
-export default function Output({ running, status, result, expected, className }: Props) {
+export default function Output({ running, status, result, expected, className, lang }: Props) {
+  const locale = useLocale();
   if (running) {
     return (
       <div className={`output is-running ${className ?? ''}`} role="status" aria-live="polite">
@@ -42,9 +48,21 @@ export default function Output({ running, status, result, expected, className }:
           {stderr ? <pre className="out-text out-err">{stderr}</pre> : null}
         </>
       )}
+      {lang && !ok && <ErrorNote lang={lang} text={compileError || stderr} locale={locale} />}
       <p className="out-foot">
         {stopped === 'timeout' ? t('timeout') : stopped === 'user' ? t('stoppedByYou') : ok ? t('finished', { ms: duration(ms) }) : t('failed', { ms: duration(ms) })}
       </p>
     </div>
+  );
+}
+
+/** "What this usually means": a plain-language note under a common error message. */
+export function ErrorNote({ lang, text, locale }: { lang: LangId; text: string; locale: 'en' | 'id' }) {
+  const note = friendlyError(lang, text, locale);
+  if (!note) return null;
+  return (
+    <p className="out-hint">
+      <strong>{t('errorMeans')}</strong> <span dangerouslySetInnerHTML={{ __html: inlineMd(note) }} />
+    </p>
   );
 }

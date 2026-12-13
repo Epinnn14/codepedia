@@ -187,7 +187,7 @@ export default function Ide() {
           </label>
           <div className="ide-out">
             <span className="io-label">{t('output')}</span>
-            <Output running={runner.running} status={runner.status} result={runner.result} />
+            <Output running={runner.running} status={runner.status} result={runner.result} lang={lang} />
           </div>
         </div>
       </div>
