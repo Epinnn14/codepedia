@@ -1,0 +1,37 @@
+name: Kotlin service check
+
+# Kotlin is the one language that runs on an online service (JetBrains' compiler behind
+# play.kotlinlang.org) instead of in the browser. If that service changes or goes away, nothing
+# in this repository changes, so CI would not notice. This runs the Kotlin lessons, exams and
+# project against it every week.
+
+on:
+  schedule:
+    - cron: '17 3 * * 1' # Mondays 03:17 UTC
+  workflow_dispatch:
+
+jobs:
+  kotlin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Keep the downloaded browser between runs
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install the headless browser
+        run: |
+          sudo grep -rl packages.microsoft.com /etc/apt/sources.list.d/ 2>/dev/null | xargs -r sudo rm -f
+          for i in 1 2 3; do npx playwright install --with-deps chromium && exit 0; sleep 15; done
+          exit 1
+      - name: The service is reachable
+        run: curl -fsS --max-time 20 https://api.kotlinlang.org/versions > /dev/null
+      - name: Check Kotlin
+        run: npm run check -- kotlin

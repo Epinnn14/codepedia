@@ -16,6 +16,11 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - name: Keep the downloaded browser between runs
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - name: Install the headless browser
         # Some runner images carry an extra apt repository that sometimes answers 403, which
         # stops apt-get update. Chromium needs only Ubuntu packages, so drop those lists first.
@@ -46,6 +51,12 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - name: Keep the downloaded browser between runs
+        if: matrix.lang != 'python'
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - name: Install the headless browser
         if: matrix.lang != 'python'
         # Some runner images carry an extra apt repository that sometimes answers 403, which
