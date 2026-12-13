@@ -10,6 +10,8 @@ import { useRoute } from './router';
 
 // Home and the language pages load with the app; every other page (and the editor and runtimes it
 // brings) loads the first time it is opened
+const Ai = lazy(() => import('./pages/Ai'));
+const Certificate = lazy(() => import('./pages/Certificate'));
 const Compare = lazy(() => import('./pages/Compare'));
 const Exam = lazy(() => import('./pages/Exam'));
 const Ide = lazy(() => import('./pages/Ide'));
@@ -26,7 +28,7 @@ export default function App() {
   const path = parts.join('/');
   useEffect(() => {
     if (a !== 'ide') window.scrollTo(0, 0);
-    if (!b || a === 'difference' || a === 'compare' || a === 'project') document.title = 'codepedia';
+    if ((!b && a !== 'ai') || a === 'difference' || a === 'compare' || a === 'project') document.title = 'codepedia';
   }, [path, a, b]);
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -35,10 +37,12 @@ export default function App() {
   let page: JSX.Element;
   if (!a) page = <Home />;
   else if (a === 'ide') page = <Ide />;
+  else if (a === 'ai') page = <Ai />;
   // #/compare/... is the old name of the Difference page
   else if (a === 'difference' || a === 'compare') page = <Compare concept={b} />;
   else if (a === 'reference') page = <Reference key={b ?? 'many'} lang={b} />;
   else if (a === 'project') page = <Project lang={b && isLang(b) ? b : undefined} />;
+  else if (isLang(a) && b === 'certificate' && !c) page = <Certificate lang={a} />;
   else if (isLang(a) && b === 'mini' && LEVELS.includes(c as Level)) page = <Mini key={`${a}/mini/${c}`} lang={a} level={c as Level} />;
   else if (isLang(a) && b === 'level' && LEVELS.includes(c as Level)) page = <Exam key={`${a}/level/${c}`} lang={a} level={c as Level} />;
   // #/<lang>/<topic>/exam is the old address of the chapter exam, which is now the chapter's practice

@@ -6,7 +6,7 @@ import { Compartment, EditorState } from '@codemirror/state';
 import { drawSelection, EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers, placeholder } from '@codemirror/view';
 import { classHighlighter } from '@lezer/highlight';
 import { useEffect, useRef } from 'react';
-import { languageSupport } from '../editor-langs';
+import { languageSupport, useLanguages } from '../editor-langs';
 
 export interface EditorOptions {
   fontSize?: number;
@@ -46,6 +46,7 @@ export default function Editor({ value, lang, onChange, onRun, label, className,
   const cb = useRef({ onChange, onRun });
   cb.current = { onChange, onRun };
   const conf = useRef({ lang: new Compartment(), look: new Compartment() });
+  const grammars = useLanguages(); // the grammar may arrive after the editor is made
 
   const look = () => [
     EditorState.tabSize.of(tabSize),
@@ -105,7 +106,7 @@ export default function Editor({ value, lang, onChange, onRun, label, className,
 
   useEffect(() => {
     view.current?.dispatch({ effects: conf.current.lang.reconfigure(languageSupport(lang) ?? []) });
-  }, [lang]);
+  }, [lang, grammars]);
 
   useEffect(() => {
     view.current?.dispatch({ effects: conf.current.look.reconfigure(look()) });

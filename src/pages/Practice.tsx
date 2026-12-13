@@ -1,16 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
 import LangDot from '../components/LangDot';
 import Markdown, { inlineMd } from '../components/Markdown';
-import { levelOfTopic, levelUnlocked, lessonInfo, loadExam, topicNumber } from '../content';
+import { type Bug, levelOfTopic, levelUnlocked, lessonInfo, loadBug, loadExam, loadLesson, topicNumber } from '../content';
+import Predict, { predictable } from '../components/Predict';
 import { t, useLocale } from '../i18n';
 import { LANG, type LangId } from '../langs';
-import type { Exam as ExamT } from '../lib/lesson';
+import type { CodeSegment, Exam as ExamT } from '../lib/lesson';
+import { questionKey, recordAnswer } from '../lib/review';
 import { load, markPassed, save, usePassed } from '../store';
 import { Locked, Task } from './Exam';
 
 interface Saved {
   answers: (number | null)[];
   tasks: boolean[];
+  bug?: boolean;
 }
 
 export const practiceKey = (lang: LangId, slug: string) => `${lang}/${slug}/practice`;
@@ -28,10 +31,17 @@ export default function Practice({ lang, slug }: { lang: LangId; slug: string })
   const [exam, setExam] = useState<ExamT | null | 'loading'>('loading');
   const [saved, setSaved] = useState<Saved>(() => load<Saved>(`practice:${lang}/${slug}`, { answers: [], tasks: [] }));
   useEffect(() => save(`practice:${lang}/${slug}`, saved), [lang, slug, saved]);
+  const [bug, setBug] = useState<Bug | null>(null);
+  const [examples, setExamples] = useState<CodeSegment[]>([]);
   useEffect(() => {
     let live = true;
     setExam('loading');
-    void loadExam(lang, slug, locale).then((e) => live && setExam(e));
+    void Promise.all([loadExam(lang, slug, locale), loadBug(lang, slug), loadLesson(lang, slug, locale)]).then(([e, b, l]) => {
+      if (!live) return;
+      setBug(b);
+      setExamples(l ? predictable(l.segments) : []);
+      setExam(e);
+    });
     return () => void (live = false);
   }, [lang, slug, locale]);
   const title = info ? t('practiceTitle', { title: info.title }) : '';
@@ -43,7 +53,8 @@ export default function Practice({ lang, slug }: { lang: LangId; slug: string })
   const answers = useMemo(() => (ready ? ready.questions.map((_, i) => saved.answers[i] ?? null) : []), [ready, saved.answers]);
   const right = ready ? answers.filter((a, i) => a !== null && ready.questions[i].options[a]?.correct).length : 0;
   const tasksDone = ready ? ready.tasks.filter((_, i) => saved.tasks[i]).length : 0;
-  const complete = !!ready && right === ready.questions.length && tasksDone === ready.tasks.length;
+  const bugTask = ready && bug && ready.tasks[bug.task] ? ready.tasks[bug.task] : null;
+  const complete = !!ready && right === ready.questions.length && tasksDone === ready.tasks.length && (!bugTask || !!saved.bug);
   useEffect(() => {
     if (complete) markPassed(id);
   }, [complete, id]);
@@ -97,7 +108,10 @@ export default function Practice({ lang, slug }: { lang: LangId; slug: string })
                       const state = !done ? '' : o.correct ? ' is-right' : chosen ? ' is-wrong' : ' is-dim';
                       return (
                         <label key={oi} className={`option${state}`}>
-                          <input type="radio" name={`${id}-q${qi}`} checked={chosen} disabled={done} onChange={() => setSaved((s) => ({ ...s, answers: answers.map((a, i) => (i === qi ? oi : a)) }))} />
+                          <input type="radio" name={`${id}-q${qi}`} checked={chosen} disabled={done} onChange={() => {
+                            setSaved((s) => ({ ...s, answers: answers.map((a, i) => (i === qi ? oi : a)) }));
+                            recordAnswer(questionKey(lang, slug, qi), !!o.correct);
+                          }} />
                           <span dangerouslySetInnerHTML={{ __html: inlineMd(o.text) }} />
                         </label>
                       );
@@ -121,6 +135,16 @@ export default function Practice({ lang, slug }: { lang: LangId; slug: string })
           )}
         </section>
 
+        {examples.length > 0 && (
+          <section className="exam-part" aria-labelledby="pp-h">
+            <h2 id="pp-h">{t('predictTitle')}</h2>
+            <p>{t('predictText')}</p>
+            {examples.map((ex, i) => (
+              <Predict key={`${locale}-${i}`} example={ex} n={i + 1} lang={lang} />
+            ))}
+          </section>
+        )}
+
         <section className="exam-part" aria-labelledby="pc-h">
           <h2 id="pc-h">{t('examCoding')}</h2>
           <p>{t('examCodingText')}</p>
@@ -137,6 +161,22 @@ export default function Practice({ lang, slug }: { lang: LangId; slug: string })
             />
           ))}
         </section>
+        {bugTask && bug && (
+          <section className="exam-part" aria-labelledby="pb-h">
+            <h2 id="pb-h">{t('fixBugTitle')}</h2>
+            <p>{t('fixBugText')}</p>
+            <Task
+              key={`${locale}-bug`}
+              lang={lang}
+              task={{ ...bugTask, starter: bug.code, explain: `${t('bugLineHint', { n: bug.line })}\n\n${bugTask.explain}` }}
+              n={ready.tasks.length + 1}
+              from={`${num} · ${info.title}`}
+              storeKey={`practice:${lang}/${slug}:bug`}
+              passed={!!saved.bug}
+              onResult={(ok) => setSaved((s) => ({ ...s, bug: ok }))}
+            />
+          </section>
+        )}
         {ready.intro && <Markdown text={ready.intro} />}
         <p>
           <a href={`#/${lang}/${slug}`}>← {t('backToChapter')}</a>

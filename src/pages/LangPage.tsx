@@ -32,6 +32,14 @@ export default function LangPage({ lang }: { lang: LangId }) {
             </a>
           )}
         </p>
+        {LEVELS.every((lv) => passed.has(levelKey(lang, lv))) && (
+          <p className="cert-card">
+            <strong>✓ {t('certCard')}</strong>{' '}
+            <a className="btn small" href={`#/${lang}/certificate`}>
+              {t('certificate')}
+            </a>
+          </p>
+        )}
         {available.length > 0 && (
           <p className="progress">
             <span className="bar" aria-hidden="true">

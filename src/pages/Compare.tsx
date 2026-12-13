@@ -1,13 +1,16 @@
 import { useEffect } from 'react';
 import LangDot from '../components/LangDot';
 import { inlineMd } from '../components/Markdown';
-import { CONCEPTS, DIFFERENCES, referenceOf, TOPICS } from '../content';
+import { CONCEPTS, TOPICS } from '../content';
+import { DIFFERENCES, referenceOf } from '../reference-data';
 import { highlight } from '../highlight';
+import { useLanguages } from '../editor-langs';
 import { t, useLocale } from '../i18n';
 import { LANGS } from '../langs';
 import { ideLink } from '../share';
 
 export default function Compare({ concept }: { concept?: string }) {
+  useLanguages(); // render again when a grammar for highlighting arrives
   const locale = useLocale();
   // a concept id (#/difference/map), or a topic slug that opens the topic's first concept (#/difference/loops)
   const c = CONCEPTS.find((x) => x.id === concept) ?? CONCEPTS.find((x) => x.topic === concept) ?? CONCEPTS[0];

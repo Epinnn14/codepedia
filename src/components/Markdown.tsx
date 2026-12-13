@@ -1,5 +1,6 @@
 import { Marked } from 'marked';
 import { highlight } from '../highlight';
+import { useLanguages } from '../editor-langs';
 import { slugify } from '../lib/lesson';
 
 const marked = new Marked({
@@ -31,5 +32,6 @@ export const renderMd = (md: string) => marked.parse(md) as string;
 export const inlineMd = (md: string) => marked.parseInline(md) as string;
 
 export default function Markdown({ text, className }: { text: string; className?: string }) {
+  useLanguages(); // render again when a grammar for highlighting arrives
   return <div className={className ?? 'prose'} dangerouslySetInnerHTML={{ __html: renderMd(text) }} />;
 }

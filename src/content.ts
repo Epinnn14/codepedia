@@ -1,5 +1,4 @@
 import concepts from '../content/concepts.json';
-import differences from '../content/differences.json';
 import topics from '../content/topics.json';
 import type { Locale } from './i18n';
 import { LANGS, type LangId } from './langs';
@@ -21,9 +20,6 @@ export interface LessonInfo {
 }
 
 export const TOPICS = topics as Topic[];
-type L10n = { en: string; id: string };
-/** the Difference page: what differs between languages for a concept, a fun fact, and one short cell per language */
-export const DIFFERENCES = differences as Record<string, { label: L10n; note: L10n; fact: L10n; table: Record<LangId, string | L10n> }>;
 export type Level = Topic['level'];
 export const LEVELS: Level[] = ['beginner', 'intermediate', 'advanced'];
 export const topicsOf = (level: Level) => TOPICS.filter((x) => x.level === level);
@@ -43,7 +39,6 @@ const IDX = index as unknown as {
   lessons: Partial<Record<LangId, Record<string, Record<Locale, LessonInfo>>>>;
   exams: Partial<Record<LangId, Record<string, Record<Locale, { questions: number; tasks: number }>>>>;
   minis: Partial<Record<LangId, Partial<Record<Level, Record<Locale, { title: string }>>>>>;
-  reference: Partial<Record<LangId, Record<string, string>>>;
   projects: Partial<Record<LangId, { file: string; stdin: string }>>;
 };
 
@@ -55,13 +50,13 @@ export const miniInfo = (lang: LangId, level: Level, locale: Locale) => IDX.mini
 export const hasLessons = (lang: LangId) => Object.keys(IDX.lessons[lang] ?? {}).length > 0;
 export const lessonCount = (lang: LangId) => Object.keys(IDX.lessons[lang] ?? {}).length;
 export const languagesWithLessons = () => LANGS.filter((l) => hasLessons(l.id));
-export const referenceOf = (lang: LangId): Record<string, string> => IDX.reference[lang] ?? {};
 export const projectOf = (lang: LangId) => IDX.projects[lang] ?? null;
 export const topicNumber = (slug: string) => TOPICS.findIndex((t) => t.slug === slug) + 1;
 
 const lessonFiles = import.meta.glob('../content/*/*.md', { query: '?raw', import: 'default' }) as Record<string, () => Promise<string>>;
 const examFiles = import.meta.glob('../content/*/exams/*.md', { query: '?raw', import: 'default' }) as Record<string, () => Promise<string>>;
 const miniFiles = import.meta.glob('../content/*/mini/*.md', { query: '?raw', import: 'default' }) as Record<string, () => Promise<string>>;
+const bugFiles = import.meta.glob('../content/*/bugs.json', { import: 'default' }) as Record<string, () => Promise<Record<string, Bug>>>;
 const projectFiles = import.meta.glob('../content/*/project/*', { query: '?raw', import: 'default' }) as Record<string, () => Promise<string>>;
 
 export async function loadLesson(lang: LangId, slug: string, locale: Locale): Promise<Lesson | null> {
@@ -86,6 +81,17 @@ export async function loadLevelPool(lang: LangId, level: Level, locale: Locale):
 export async function loadMini(lang: LangId, level: Level, locale: Locale): Promise<Exam | null> {
   const f = miniFiles[`../content/${lang}/mini/${level}.${locale}.md`];
   return f ? parseExam(await f()) : null;
+}
+
+/** A chapter's "fix the bug" task: one exam task's model solution with one line changed. */
+export interface Bug {
+  task: number;
+  line: number;
+  code: string;
+}
+export async function loadBug(lang: LangId, slug: string): Promise<Bug | null> {
+  const f = bugFiles[`../content/${lang}/bugs.json`];
+  return f ? ((await f())[slug] ?? null) : null;
 }
 
 export async function loadProjectDoc(lang: LangId, locale: Locale): Promise<Lesson | null> {

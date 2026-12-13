@@ -193,6 +193,20 @@ try {
     const href = await page.locator('.site-foot a').first().getAttribute('href');
     ok(/github\.com\/.+\/issues\/new/.test(href ?? '') && href.includes(encodeURIComponent('#/python/variables/practice')), 'footer: "Report a problem" opens an issue for this page');
 
+    // predict the output, then fix the bug
+    ok((await page.locator('.predict').count()) >= 1, 'practice: "Predict the output" shows programs from the chapter');
+    await page.locator('.predict').first().locator('.btn').click();
+    ok((await page.locator('.predict-result').count()) === 1, 'practice: the real output can be shown');
+    const bugs = JSON.parse(readFileSync(join(root, 'content/python/bugs.json'), 'utf8'));
+    const bugBox = page.locator('#pb-h + p + section.task');
+    ok((await bugBox.count()) === 1, 'practice: a "Fix the bug" task is shown');
+    await bugBox.locator('.btn.run').click();
+    await bugBox.locator('.test-results').waitFor({ timeout: 60_000 });
+    ok((await bugBox.locator('.test-results.is-ok').count()) === 0 && (await bugBox.locator('.hint').first().innerText()).includes(`line ${bugs.variables.line}`), 'practice: the planted bug fails a test and the first hint names its line');
+    await solve(page, bugBox, ex.tasks[bugs.variables.task].solution);
+    await bugBox.locator('.test-results.is-ok').waitFor({ timeout: 60_000 });
+    ok(true, 'practice: the fixed program passes');
+
     await open(page, '#/python/mini/intermediate');
     ok((await page.locator('.panel.locked').count()) === 1, 'mini project: the Intermediate one is locked before the Beginner exam');
     await open(page, '#/python/mini/beginner');
@@ -206,6 +220,15 @@ try {
     ok((await page.locator('.exam-status.is-passed').count()) === 1, 'mini project: the model solution passes and marks it done');
     await open(page, '#/python');
     ok((await page.locator('.level-mini.is-passed').count()) === 1, 'mini project: the language page shows it as done');
+    await open(page, '#/python/variables');
+    await open(page, '#/');
+    ok((await page.locator('.continue a.btn').innerText()).includes('Python'), 'home: "Pick up where you left off" links to the last chapter');
+    await open(page, '#/python/certificate');
+    ok((await page.locator('.cert').count()) === 0, 'certificate: not shown before the three level exams are passed');
+    await open(page, '#/ai');
+    await page.locator('.linefit .btn', { hasText: '20 steps' }).click();
+    const err = Number((await page.locator('.linefit-readout strong').innerText()).replace(/[^\d.e+-]/g, ''));
+    ok(err < 10, `ai page: twenty learning steps bring the error down (${err})`);
     ok(page.errors.length === 0, `practice and mini project: no console errors ${page.errors.join(' | ')}`);
   }
 
@@ -213,7 +236,7 @@ try {
   for (const theme of ['light', 'dark']) {
     const page = await newPage({}, 'en', true);
     await page.context().addInitScript((th) => localStorage.setItem('codepedia:theme', th), theme);
-    for (const hash of ['#/', '#/python', '#/python/variables', '#/python/variables/practice', '#/python/level/beginner', '#/python/mini/beginner', '#/ide', '#/reference', '#/difference/loops', '#/project/python']) {
+    for (const hash of ['#/', '#/python', '#/python/variables', '#/python/variables/practice', '#/python/level/beginner', '#/python/mini/beginner', '#/ide', '#/reference', '#/difference/loops', '#/project/python', '#/ai', '#/python/certificate']) {
       await open(page, hash);
       await page.waitForTimeout(300);
       const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
@@ -268,7 +291,7 @@ try {
     ok(en !== id && /Map|Dictionary/i.test(id), `language switch: lesson title changes to Indonesian (${en} → ${id})`);
 
     const phone = await newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, 'en', true);
-    for (const hash of ['#/', '#/python/concurrency', '#/ide', '#/reference', '#/difference/loops', '#/reference/python', '#/reference?langs=go,rust,c', '#/python/level/beginner', '#/python/mini/beginner', '#/python/variables/practice', '#/project/python']) {
+    for (const hash of ['#/', '#/python/concurrency', '#/ide', '#/reference', '#/difference/loops', '#/reference/python', '#/reference?langs=go,rust,c', '#/python/level/beginner', '#/python/mini/beginner', '#/python/variables/practice', '#/project/python', '#/ai']) {
       await open(phone, hash);
       const wide = await phone.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
       ok(!wide, `phone ${hash}: nothing wider than the screen`);

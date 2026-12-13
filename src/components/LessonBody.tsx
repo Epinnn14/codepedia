@@ -1,4 +1,5 @@
 import type { LangId } from '../langs';
+import { useLanguages } from '../editor-langs';
 import type { Segment } from '../lib/lesson';
 import Diagram from '../diagrams';
 import Markdown from './Markdown';
@@ -8,6 +9,7 @@ import { highlight } from '../highlight';
 
 /** Renders a parsed lesson: text, runnable examples, static code, diagrams and the quiz. */
 export default function LessonBody({ segments, lang, id }: { segments: Segment[]; lang: LangId; id: string }) {
+  useLanguages(); // render again when a grammar for highlighting arrives
   let n = 0;
   return (
     <>

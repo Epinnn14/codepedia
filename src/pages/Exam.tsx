@@ -5,10 +5,12 @@ import Markdown, { inlineMd } from '../components/Markdown';
 import { ErrorNote } from '../components/Output';
 import { CODING_COUNT, type Level, LEVELS, levelKey, levelUnlocked, lessonInfo, loadLevelPool, THEORY_COUNT, topicNumber, topicsOf } from '../content';
 import { highlight } from '../highlight';
+import { useLanguages } from '../editor-langs';
 import { t, useLocale } from '../i18n';
 import { LANG, type LangId } from '../langs';
 import { type Exam as ExamT, type ExamTask, normalizeOutput, type QuizQuestion } from '../lib/lesson';
 import { runtime, type RunResult } from '../runtimes';
+import { questionKey, recordAnswer } from '../lib/review';
 import { load, markPassed, save, usePassed } from '../store';
 
 
@@ -186,7 +188,10 @@ export default function Exam({ lang, level }: { lang: LangId; level: Level }) {
               </>
             ) : (
               <>
-                <button type="button" className="btn" disabled={answered < questions.length} onClick={() => setSaved((s) => ({ ...s, checked: true }))}>
+                <button type="button" className="btn" disabled={answered < questions.length} onClick={() => {
+                    saved.qs.forEach(([slug, k], i) => recordAnswer(questionKey(lang, slug, k), !!questions[i]?.q.options[answers[i] ?? -1]?.correct));
+                    setSaved((s) => ({ ...s, checked: true }));
+                  }}>
                   {t('checkAnswers')}
                 </button>
                 <span className="muted">{t('answerAllFirst', { n: answered, total: questions.length })}</span>
@@ -213,6 +218,14 @@ export default function Exam({ lang, level }: { lang: LangId; level: Level }) {
         </section>
 
         <ExamStatus passed={passed || score === 100} score={score} a={theoryRight} b={questions.length} c={tasksPassed} d={tasks.length} />
+        {level === 'advanced' && passedSet.has(levelKey(lang, 'advanced')) && (
+          <p className="cert-card">
+            <strong>✓ {t('certCard')}</strong>{' '}
+            <a className="btn small" href={`#/${lang}/certificate`}>
+              {t('certificate')}
+            </a>
+          </p>
+        )}
         <p>
           <a href={`#/${lang}`}>← {t('backToLang', { lang: LANG[lang].name })}</a>
         </p>
@@ -253,6 +266,7 @@ function ExamStatus({ passed, score, a, b, c, d }: { passed: boolean; score: num
 }
 
 export function Task({ lang, task, n, from, storeKey, passed, onResult }: { lang: LangId; task: ExamTask; n: number; from: string; storeKey: string; passed: boolean; onResult: (ok: boolean) => void }) {
+  useLanguages(); // render again when a grammar for highlighting arrives
   const locale = useLocale();
   const [code, setCode] = useState(() => load<string>(storeKey, task.starter));
   useEffect(() => save(storeKey, code), [storeKey, code]);

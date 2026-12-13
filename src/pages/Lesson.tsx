@@ -8,7 +8,7 @@ import { Locked } from './Exam';
 import { t, useLocale } from '../i18n';
 import { LANG, LANGS, type LangId } from '../langs';
 import type { Lesson as L } from '../lib/lesson';
-import { toggleRead, usePassed, useRead } from '../store';
+import { save, toggleRead, usePassed, useRead } from '../store';
 
 export default function Lesson({ lang, slug }: { lang: LangId; slug: string }) {
   const locale = useLocale();
@@ -25,6 +25,9 @@ export default function Lesson({ lang, slug }: { lang: LangId; slug: string }) {
     void loadLesson(lang, slug, locale).then((l) => live && setLesson(l));
     return () => void (live = false);
   }, [lang, slug, locale]);
+  useEffect(() => {
+    if (lesson !== 'loading' && lesson) save('last', { lang, slug });
+  }, [lesson, lang, slug]);
   useEffect(() => {
     if (lesson !== 'loading' && lesson) document.title = `${lesson.meta.title} · ${LANG[lang].name} · codepedia`;
   }, [lesson, lang]);

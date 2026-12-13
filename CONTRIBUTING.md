@@ -33,6 +33,7 @@ npm run build      # checks the lessons, type-checks, builds into dist/
 npm test           # unit tests (Vitest)
 npm run check      # runs every lesson example, exam task and mini project (npm run check -- python mini)
 npm run e2e        # browser checks with Playwright and axe against the build (add -- --online for Kotlin)
+npm run size       # the first download stays within its budget (gzip), after a build
 ```
 
 The pages need cross-origin isolation. The dev and preview servers send the headers; on hosts that cannot (GitHub Pages, a plain file server) the service worker in `public/sw.js` adds them and reloads the page once.
@@ -89,7 +90,8 @@ tools/content/      the scripts that generate the content
 scripts/            content checks, example runner, e2e checks, runtime copying, serve.py
 src/runtimes/       one runner per language (workers for Python, JS, TS, Ruby, PHP)
 src/diagrams/       SVG diagrams with English and Indonesian labels
-content/<lang>/mini/  the Beginner and Intermediate mini projects (one task in the exam format)
+content/<lang>/mini/  the three mini projects (one task in the exam format)
+content/<lang>/bugs.json  one planted bug per chapter for "Fix the bug" (tools/content/buggen.mjs)
 src/pages/          home, language, lesson, practice, mini project, level exam, difference (Compare.tsx), reference, project, IDE
 src/components/     editor (CodeMirror 6), runnable example, quiz, output, header
 public/sw.js        isolation headers and offline cache
@@ -98,6 +100,10 @@ public/sw.js        isolation headers and offline cache
 Only Home and the language pages are in the first bundle. Every other page, the editor and the runtimes load the first time they are needed (`React.lazy` in `src/App.tsx`), and the lesson text used by search lives in `src/generated/search-text.json`, which loads when search opens.
 
 Accessibility is checked in `npm run e2e`: axe runs on the main pages in light and dark mode and fails on any serious or critical finding. Code blocks wider than their box get a tab stop (`src/lib/scroll-focus.ts`) so they can be scrolled from the keyboard.
+
+`tools/content/buggen.mjs` plants one bug per chapter: it changes one operator or number in an exam's model solution and keeps the first change that still compiles but fails a test, so every bug is checked to be findable. `npm run check` verifies them again; the content check in `npm run build` makes sure each one changes exactly one line. Kotlin bugs are checked with `--dump` and a browser, since JetBrains' server is not reachable from every machine.
+
+Syntax grammars load per language (`src/editor-langs.ts`); components that highlight code call `useLanguages()` so they render again once a grammar arrives.
 
 Kotlin runs on JetBrains' server, so CI skips it; `.github/workflows/kotlin-weekly.yml` checks every Kotlin example once a week.
 

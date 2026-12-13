@@ -1,7 +1,9 @@
 import { useEffect } from 'react';
 import LangDot from '../components/LangDot';
-import { CONCEPTS, referenceOf, TOPICS } from '../content';
+import { CONCEPTS, TOPICS } from '../content';
+import { referenceOf } from '../reference-data';
 import { highlight } from '../highlight';
+import { useLanguages } from '../editor-langs';
 import { t, useLocale } from '../i18n';
 import { LANG, LANGS, type LangId } from '../langs';
 import { useRoute } from '../router';
@@ -11,6 +13,7 @@ import { useRoute } from '../router';
  * puts up to three side by side, with the language named above every column and every snippet.
  */
 export default function Reference({ lang }: { lang?: string }) {
+  useLanguages(); // render again when a grammar for highlighting arrives
   const locale = useLocale();
   const { query } = useRoute();
   const withRef = LANGS.filter((l) => Object.keys(referenceOf(l.id)).length);

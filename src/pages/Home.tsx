@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react';
+import Continue from '../components/Continue';
 import { hasLessons, lessonCount, lessonInfo, TOPICS } from '../content';
 import { t, useLocale } from '../i18n';
 import { LANGS } from '../langs';
@@ -27,6 +28,8 @@ export default function Home() {
         </p>
       </section>
 
+      <Continue />
+
       <section className="shelf-wrap" aria-labelledby="shelf-h">
         <h2 id="shelf-h">{t('shelfTitle')}</h2>
         <ol className="shelf">
@@ -51,6 +54,14 @@ export default function Home() {
         <Suspense fallback={<pre className="code-wait">{LANGS[0].hello}</pre>}>
           <Runnable lang="python" code={LANGS[0].hello} stdin="" expected={'hello what can we build now?\n'} title="main.py" index={1} />
         </Suspense>
+      </section>
+
+      <section className="ai-card" aria-labelledby="ai-card-h">
+        <h2 id="ai-card-h">{t('aiCardTitle')}</h2>
+        <p>{t('aiCardText')}</p>
+        <a className="btn ghost" href="#/ai">
+          {t('aiNav')}
+        </a>
       </section>
 
       <section className="topic-index" aria-labelledby="idx-h">
