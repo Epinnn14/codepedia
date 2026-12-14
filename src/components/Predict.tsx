@@ -2,7 +2,11 @@ import { useId, useState } from 'react';
 import { highlight } from '../highlight';
 import { useLanguages } from '../editor-langs';
 import { t } from '../i18n';
+import { splitCrash } from '../lib/crash';
 import { type CodeSegment, normalizeOutput } from '../lib/lesson';
+import type { LangId } from '../langs';
+import { useLocale } from '../i18n';
+import { ErrorNote } from './Output';
 
 /**
  * Predict, then check: read a short program from the chapter, write what it will print, and compare
@@ -11,10 +15,14 @@ import { type CodeSegment, normalizeOutput } from '../lib/lesson';
  */
 export default function Predict({ example, n, lang }: { example: CodeSegment; n: number; lang: string }) {
   useLanguages(); // render again when a grammar for highlighting arrives
+  const locale = useLocale();
   const id = useId();
   const [guess, setGuess] = useState('');
   const [shown, setShown] = useState(false);
-  const want = normalizeOutput(example.output ?? '');
+  const full = normalizeOutput(example.output ?? '');
+  // a program that stops with an error: the answer is only what it printed before, the error is explained below
+  const crash = splitCrash(lang, full);
+  const want = crash ? normalizeOutput(crash.printed) : full;
   const right = normalizeOutput(guess) === want;
   const mine = normalizeOutput(guess).split('\n');
   return (
@@ -31,7 +39,7 @@ export default function Predict({ example, n, lang }: { example: CodeSegment; n:
       <textarea
         id={`${id}-in`}
         className="predict-input"
-        rows={Math.min(8, Math.max(2, want.split('\n').length))}
+        rows={Math.min(8, Math.max(2, want.split('\n').length + 1))}
         spellCheck={false}
         value={guess}
         readOnly={shown}
@@ -51,7 +59,7 @@ export default function Predict({ example, n, lang }: { example: CodeSegment; n:
           </button>
         ) : (
           <button type="button" className="btn" onClick={() => setShown(true)}>
-            {guess.trim() ? t('checkPrediction') : t('showOutput')}
+            {guess.trim() || (crash && !want) ? t('checkPrediction') : t('showOutput')}
           </button>
         )}
       </p>
@@ -60,14 +68,31 @@ export default function Predict({ example, n, lang }: { example: CodeSegment; n:
           <p>
             <strong>{right ? t('predictRight') : guess.trim() ? t('predictWrong') : t('predictShown')}</strong>
           </p>
-          <pre className="out-text">
-            {want.split('\n').map((line, i) => (
-              <span key={i} className={guess.trim() && mine[i] !== line ? 'diff-line' : undefined}>
-                {line}
-                {'\n'}
-              </span>
-            ))}
-          </pre>
+          {want ? (
+            <pre className="out-text">
+              {want.split('\n').map((line, i) => (
+                <span key={i} className={guess.trim() && mine[i] !== line ? 'diff-line' : undefined}>
+                  {line}
+                  {'\n'}
+                </span>
+              ))}
+            </pre>
+          ) : (
+            <p className="muted">{t('predictNothing')}</p>
+          )}
+          {crash && (
+            <div className="predict-why">
+              <p>{crash.line ? t('predictCrashLine', { line: crash.line }) : t('predictCrash')}</p>
+              <p>
+                <code className="predict-error">{crash.message}</code>
+              </p>
+              <ErrorNote lang={lang as LangId} text={crash.error} locale={locale} />
+              <details>
+                <summary>{t('predictFullError')}</summary>
+                <pre className="out-text out-err">{crash.error}</pre>
+              </details>
+            </div>
+          )}
         </div>
       )}
     </section>

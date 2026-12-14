@@ -254,6 +254,16 @@ try {
     ok((await page.locator('.predict').count()) >= 1, 'practice: "Predict the output" shows programs from the chapter');
     await page.locator('.predict').first().locator('.btn').click();
     ok((await page.locator('.predict-result').count()) === 1, 'practice: the real output can be shown');
+    {
+      const p2 = await newPage();
+      await open(p2, '#/python/intro/practice');
+      const crash = p2.locator('.predict').filter({ hasText: 'Print("This one does not")' });
+      await crash.locator('textarea').fill('This line runs');
+      await crash.locator('.btn').click();
+      ok((await crash.locator('.predict-result > p > strong').first().innerText()) === 'Exactly right.', 'practice: a program that crashes only asks for what it prints before the error');
+      ok((await crash.locator('.predict-why').innerText()).includes('line 2') && (await crash.locator('.predict-why details').count()) === 1, 'practice: the error is explained, with the full message folded away');
+      await p2.context().close();
+    }
     const bugs = JSON.parse(readFileSync(join(root, 'content/python/bugs.json'), 'utf8'));
     const bugBox = page.locator('#pb-h + p + section.task');
     ok((await bugBox.count()) === 1, 'practice: a "Fix the bug" task is shown');
