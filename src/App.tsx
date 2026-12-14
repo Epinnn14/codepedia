@@ -15,6 +15,7 @@ const Certificate = lazy(() => import('./pages/Certificate'));
 const Compare = lazy(() => import('./pages/Compare'));
 const Exam = lazy(() => import('./pages/Exam'));
 const Ide = lazy(() => import('./pages/Ide'));
+const Git = lazy(() => import('./pages/Git'));
 const Lesson = lazy(() => import('./pages/Lesson'));
 const Mini = lazy(() => import('./pages/Mini'));
 const Practice = lazy(() => import('./pages/Practice'));
@@ -28,7 +29,7 @@ export default function App() {
   const path = parts.join('/');
   useEffect(() => {
     if (a !== 'ide') window.scrollTo(0, 0);
-    if ((!b && a !== 'ai') || a === 'difference' || a === 'compare' || a === 'project') document.title = 'codepedia';
+    if ((!b && a !== 'ai' && a !== 'git') || a === 'difference' || a === 'compare' || a === 'project') document.title = 'codepedia';
   }, [path, a, b]);
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -38,6 +39,7 @@ export default function App() {
   if (!a) page = <Home />;
   else if (a === 'ide') page = <Ide />;
   else if (a === 'ai') page = <Ai />;
+  else if (a === 'git' && !c) page = <Git key={b ?? 'index'} slug={b} />;
   // #/compare/... is the old name of the Difference page
   else if (a === 'difference' || a === 'compare') page = <Compare concept={b} />;
   else if (a === 'reference') page = <Reference key={b ?? 'many'} lang={b} />;

@@ -26,8 +26,9 @@ describe('site data', () => {
     const registry = readFileSync(join(process.cwd(), 'src/diagrams/index.tsx'), 'utf8');
     const registered = [...registry.matchAll(/^\s+'?([\w-]+)'?: \w+,$/gm)].map((m) => m[1]);
     expect([...registered].sort()).toEqual([...names].sort());
+    // every component file is used by the registry (a file may hold several related diagrams)
     const files = readdirSync(join(process.cwd(), 'src/diagrams')).filter((f) => /^[A-Z]\w+\.tsx$/.test(f));
-    expect(files.length).toBe(names.length);
+    for (const f of files) expect(registry).toContain(`from './${f.replace(/\.tsx$/, '')}'`);
   });
 
   it('share links carry code and input', () => {

@@ -159,6 +159,45 @@ try {
     ok(page.errors.length === 0, `step through: no console errors ${page.errors.join(' | ')}`);
   }
 
+  // ---------- Git, GitHub and CI/CD: opens after any Intermediate exam, practice terminal, progress saved
+  {
+    const locked = await newPage();
+    await open(locked, '#/git');
+    ok((await locked.locator('.panel.locked').count()) === 1, 'git: the track is locked before an Intermediate exam is passed');
+    await open(locked, '#/');
+    ok((await locked.locator('.git-card.is-locked').count()) === 1, 'git: the home page shows the track as locked');
+    await locked.context().close();
+
+    const page = await newPage({}, 'en', true);
+    await open(page, '#/git');
+    ok((await page.locator('.git-list li').count()) === 7, 'git: after the Intermediate exam the seven chapters open');
+    for (const slug of ['git-basics', 'git-history', 'branches', 'github', 'collaboration', 'ci', 'cd']) {
+      await open(page, `#/git/${slug}`);
+      ok((await page.locator('.quiz').count()) === 1 && (await page.locator('figure.diagram, pre.code-static').count()) > 0, `git/${slug}: the chapter shows its text, examples and quiz`);
+    }
+    await open(page, '#/git/git-basics');
+    const sim = page.locator('.gitsim');
+    for (const c of ['edit main.py', 'git add main.py', 'git commit -m "Add main.py"']) {
+      await sim.locator('input').fill(c);
+      await sim.locator('input').press('Enter');
+    }
+    ok((await sim.locator('.gitsim-area').nth(2).innerText()).includes('Add main.py') && (await sim.locator('.gitsim-area').nth(1).innerText()).includes('empty'), 'git: the practice terminal commits a staged file into the history');
+    await page.locator('.read-row .btn').click();
+    const read = await page.evaluate(() => JSON.parse(localStorage.getItem('codepedia:read') ?? '[]'));
+    ok(read.includes('git/git-basics'), 'git: a finished chapter is saved in the browser');
+    await open(page, '#/git/branches');
+    const s2 = page.locator('.gitsim');
+    for (const c of ['git switch -c feature', 'git commit -m "A"', 'git switch main', 'git commit -m "B"', 'git merge feature']) {
+      await s2.locator('input').fill(c);
+      await s2.locator('input').press('Enter');
+    }
+    ok((await s2.locator('.gs-merge').count()) === 1, 'git: merging two branches draws a merge commit');
+    await open(page, '#/git');
+    ok((await page.locator('.progress').innerText()).includes('1 of 7'), 'git: the chapter list shows the progress');
+    ok(page.errors.length === 0, `git: no console errors ${page.errors.join(' | ')}`);
+    await page.context().close();
+  }
+
   // ---------- Python for data: locked until Intermediate, draws charts, then points to ml-atlas
   {
     const page = await newPage();
@@ -303,7 +342,7 @@ try {
   for (const theme of ['light', 'dark']) {
     const page = await newPage({}, 'en', true);
     await page.context().addInitScript((th) => localStorage.setItem('codepedia:theme', th), theme);
-    for (const hash of ['#/', '#/python', '#/python/variables', '#/python/variables/practice', '#/python/level/beginner', '#/python/mini/beginner', '#/ide', '#/reference', '#/difference/loops', '#/project/python', '#/ai', '#/python/certificate']) {
+    for (const hash of ['#/', '#/python', '#/python/variables', '#/python/variables/practice', '#/python/level/beginner', '#/python/mini/beginner', '#/ide', '#/reference', '#/difference/loops', '#/project/python', '#/ai', '#/python/certificate', '#/git', '#/git/branches']) {
       await open(page, hash);
       await page.waitForTimeout(300);
       const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
@@ -358,7 +397,7 @@ try {
     ok(en !== id && /Map|Dictionary/i.test(id), `language switch: lesson title changes to Indonesian (${en} → ${id})`);
 
     const phone = await newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, 'en', true);
-    for (const hash of ['#/', '#/python/concurrency', '#/ide', '#/reference', '#/difference/loops', '#/reference/python', '#/reference?langs=go,rust,c', '#/python/level/beginner', '#/python/mini/beginner', '#/python/variables/practice', '#/project/python', '#/ai']) {
+    for (const hash of ['#/', '#/python/concurrency', '#/ide', '#/reference', '#/difference/loops', '#/reference/python', '#/reference?langs=go,rust,c', '#/python/level/beginner', '#/python/mini/beginner', '#/python/variables/practice', '#/project/python', '#/ai', '#/git', '#/git/branches', '#/git/ci']) {
       await open(phone, hash);
       const wide = await phone.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
       ok(!wide, `phone ${hash}: nothing wider than the screen`);

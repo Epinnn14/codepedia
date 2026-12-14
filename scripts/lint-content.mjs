@@ -232,6 +232,55 @@ for (const c of concepts) {
 }
 for (const k of Object.keys(differences)) if (!concepts.some((c) => c.id === k)) err('differences.json', `unknown concept "${k}"`);
 
+// Git, GitHub and CI/CD: one track shared by every language, without runnable code
+index.git = [];
+const gitDir = join(content, 'git');
+if (existsSync(gitDir)) {
+  const bySlug = {};
+  for (const f of readdirSync(gitDir).sort()) {
+    const file = `git/${f}`;
+    const m = f.match(/^(\d\d)-([\w-]+)\.(en|id)\.md$/);
+    if (!m) {
+      if (f.endsWith('.md')) err(file, 'file name should be NN-slug.en.md or NN-slug.id.md');
+      continue;
+    }
+    const [, num, slug, locale] = m;
+    const lesson = parseLesson(readFileSync(join(gitDir, f), 'utf8'));
+    for (const k of ['title', 'summary', 'minutes']) if (!lesson.meta[k]) err(file, `front matter needs "${k}"`);
+    let quizzes = 0;
+    for (const s of lesson.segments) {
+      if (s.kind === 'code' && !s.lang) err(file, 'code block without a language');
+      if (s.kind === 'code' && s.run) err(file, 'Git chapters have no runnable examples');
+      if (s.kind === 'diagram' && !diagrams.has(s.name)) err(file, `unknown diagram "${s.name}"`);
+      if (s.kind === 'quiz') {
+        quizzes++;
+        if (s.questions.length < 3) err(file, 'a quiz needs at least 3 questions');
+        s.questions.forEach((q, i) => {
+          if (q.options.filter((o) => o.correct).length !== 1) err(file, `quiz question ${i + 1} needs exactly one [x]`);
+          if (q.options.length < 3) err(file, `quiz question ${i + 1} needs at least 3 options`);
+          if (!q.explain) err(file, `quiz question ${i + 1} needs an explanation (> line)`);
+        });
+      }
+      if (s.kind === 'md' && /—/.test(s.text)) err(file, 'no em dashes in the text, use a comma, colon or parentheses');
+    }
+    if (quizzes !== 1) err(file, 'a chapter needs exactly one quiz');
+    const entry = (bySlug[slug] ??= { slug, n: Number(num) });
+    if (entry.n !== Number(num)) err(file, `the English and Indonesian files of "${slug}" need the same number`);
+    entry[locale] = {
+      title: lesson.meta.title,
+      summary: lesson.meta.summary,
+      minutes: lesson.meta.minutes,
+      headings: headings(lesson),
+      text: plain(lesson.segments.filter((s) => s.kind === 'md').map((s) => s.text).join(' ')).slice(0, 4000),
+    };
+  }
+  index.git = Object.values(bySlug).sort((a, b) => a.n - b.n);
+  index.git.forEach((g, i) => {
+    if (g.n !== i + 1) err(`git/${g.slug}`, `number should be ${String(i + 1).padStart(2, '0')}`);
+    for (const l of LOCALES) if (!g[l]) err(`git/${g.slug}`, `missing the ${l === 'en' ? 'English' : 'Indonesian'} version`);
+  });
+}
+
 if (errors.length) {
   console.error(errors.map((e) => `✗ ${e}`).join('\n'));
   console.error(`\n${errors.length} problem(s) in content/`);
@@ -240,6 +289,11 @@ if (errors.length) {
 mkdirSync(join(root, 'src/generated'), { recursive: true });
 // the lesson text is only needed by search, so it goes to its own file that loads when search opens
 const searchText = {};
+for (const g of index.git)
+  for (const loc of LOCALES) {
+    searchText[`git/${g.slug}/${loc}`] = g[loc].text;
+    delete g[loc].text;
+  }
 for (const [lang, lessons] of Object.entries(index.lessons))
   for (const [slug, locs] of Object.entries(lessons))
     for (const [loc, info] of Object.entries(locs)) {

@@ -16,6 +16,8 @@ import BinarySearch from './BinarySearch';
 import MergeSort from './MergeSort';
 import Bst from './Bst';
 import Bfs from './Bfs';
+import { GitSimBasic, GitSimBranch } from './GitSim';
+import { CiPipeline, GitAreas, GitRemote, PullRequest } from './GitFlow';
 
 const ALL: Record<string, (p: { l: 'en' | 'id' }) => JSX.Element> = {
   'how-code-runs': HowCodeRuns,
@@ -35,6 +37,12 @@ const ALL: Record<string, (p: { l: 'en' | 'id' }) => JSX.Element> = {
   'merge-sort': MergeSort,
   bst: Bst,
   bfs: Bfs,
+  'git-areas': GitAreas,
+  'git-remote': GitRemote,
+  'pull-request': PullRequest,
+  'ci-pipeline': CiPipeline,
+  'git-sim': GitSimBasic,
+  'git-sim-branch': GitSimBranch,
 };
 
 export default function Diagram({ name }: { name: string }) {

@@ -1,4 +1,4 @@
-import { CONCEPTS, lessonInfo, TOPICS } from './content';
+import { CONCEPTS, GIT, lessonInfo, TOPICS } from './content';
 import type { Locale } from './i18n';
 import { LANGS, type LangId } from './langs';
 
@@ -46,6 +46,25 @@ export function search(query: string, locale: Locale, texts: SearchText = {}): H
       }
       if (!rest.length && langWord) score = 1;
       if (score) hits.push({ href: `#/${l.id}/${t.slug}`, title: info.title, sub: `${l.name} · ${info.summary}`, lang: l.id, score });
+    }
+  }
+  if (!langWord) {
+    for (const g of GIT) {
+      const info = g[locale];
+      const title = norm(info.title);
+      const heads = norm(info.headings.map((h) => h.text).join(' '));
+      const text = norm(texts[`git/${g.slug}/${locale}`] ?? '');
+      let score = 0;
+      for (const w of words) {
+        if (title.includes(w)) score += 6;
+        else if (heads.includes(w)) score += 3;
+        else if (text.includes(w)) score += 1;
+        else {
+          score = 0;
+          break;
+        }
+      }
+      if (score) hits.push({ href: `#/git/${g.slug}`, title: info.title, sub: `Git & CI/CD · ${info.summary}`, score: score + 1 });
     }
   }
   for (const c of CONCEPTS) {

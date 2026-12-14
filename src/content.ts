@@ -47,11 +47,25 @@ export const levelUnlocked = (passed: Set<string>, lang: LangId, level: Section)
 };
 export const ML_ATLAS = 'https://epinnn14.github.io/ml-atlas/';
 export const CONCEPTS = concepts as { id: string; topic: string; title: { en: string; id: string } }[];
+/** A chapter of the Git, GitHub and CI/CD track, which every language shares. */
+export interface GitChapter {
+  slug: string;
+  n: number;
+  en: GitInfo;
+  id: GitInfo;
+}
+export interface GitInfo {
+  title: string;
+  summary: string;
+  minutes: number;
+  headings: { id: string; text: string }[];
+}
 const IDX = index as unknown as {
   lessons: Partial<Record<LangId, Record<string, Record<Locale, LessonInfo>>>>;
   exams: Partial<Record<LangId, Record<string, Record<Locale, { questions: number; tasks: number }>>>>;
   minis: Partial<Record<LangId, Partial<Record<Level, Record<Locale, { title: string }>>>>>;
   projects: Partial<Record<LangId, { file: string; stdin: string }>>;
+  git: GitChapter[];
 };
 
 export const lessonInfo = (lang: LangId, slug: string, locale: Locale): LessonInfo | null => IDX.lessons[lang]?.[slug]?.[locale] ?? null;
@@ -115,4 +129,14 @@ export async function loadProjectCode(lang: LangId): Promise<string | null> {
   const p = projectOf(lang);
   const f = p && projectFiles[`../content/${lang}/project/${p.file}`];
   return f ? await f() : null;
+}
+
+/** Git, GitHub and CI/CD: one track for every language, open after the Intermediate exam in any language. */
+export const GIT = IDX.git ?? [];
+export const gitKey = (slug: string) => `git/${slug}`;
+export const gitUnlocked = (passed: Set<string>) => [...passed].some((k) => /^[a-z]+\/level\/(intermediate|advanced)$/.test(k));
+export async function loadGitLesson(slug: string, locale: Locale): Promise<Lesson | null> {
+  const ch = GIT.find((g) => g.slug === slug);
+  const f = ch && lessonFiles[`../content/git/${String(ch.n).padStart(2, '0')}-${slug}.${locale}.md`];
+  return f ? parseLesson(await f()) : null;
 }

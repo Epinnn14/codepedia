@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import Continue from '../components/Continue';
-import { hasLessons, lessonCount, lessonInfo, TOPICS } from '../content';
+import { gitUnlocked, hasLessons, lessonCount, lessonInfo, TOPICS } from '../content';
+import { usePassed } from '../store';
 import { t, useLocale } from '../i18n';
 import { LANGS } from '../langs';
 
@@ -10,6 +11,7 @@ const Runnable = lazy(() => import('../components/Runnable'));
 export default function Home() {
   const locale = useLocale();
   const first = LANGS.find((l) => hasLessons(l.id)) ?? LANGS[0];
+  const gitOpen = gitUnlocked(usePassed());
   return (
     <div className="home">
       <section className="hero">
@@ -54,6 +56,21 @@ export default function Home() {
         <Suspense fallback={<pre className="code-wait">{LANGS[0].hello}</pre>}>
           <Runnable lang="python" code={LANGS[0].hello} stdin="" expected={'hello what can we build now?\n'} title="main.py" index={1} />
         </Suspense>
+      </section>
+
+      <section className={`ai-card git-card ${gitOpen ? '' : 'is-locked'}`} aria-labelledby="git-card-h">
+        <h2 id="git-card-h">
+          {!gitOpen && <span aria-hidden="true">🔒 </span>}
+          {t('gitTitle')}
+        </h2>
+        <p>{t('gitCardText')}</p>
+        {gitOpen ? (
+          <a className="btn ghost" href="#/git">
+            {t('gitOpenBtn')}
+          </a>
+        ) : (
+          <p className="muted small">{t('gitLockedText')}</p>
+        )}
       </section>
 
       <section className="ai-card" aria-labelledby="ai-card-h">

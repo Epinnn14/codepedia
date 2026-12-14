@@ -640,3 +640,36 @@ kbd { font: 0.8rem var(--mono); border: 1px solid var(--rule); border-radius: 4p
 .predict-why details { margin-top: 6px; font-size: 0.9rem; }
 .predict-why summary { color: var(--muted); }
 .predict-why details pre { margin-top: 6px; }
+
+/* Git, GitHub and CI/CD */
+.git-card { border-left-color: #c2410c; }
+.git-card.is-locked h2 { color: var(--muted); }
+.git-end { margin: 18px 0 0; padding: 12px 16px; border-left: 3px solid var(--accent); background: var(--card); border-radius: 0 var(--radius) var(--radius) 0; }
+.gitsim { margin: 1.4em 0; border: 1px solid var(--rule); border-radius: 8px; background: var(--card); padding: 12px 14px; font-size: 0.92rem; }
+.gitsim-title { margin: 0 0 8px; font-weight: 600; color: var(--muted); font-size: 0.85rem; }
+.gitsim-log { margin: 0; min-height: 120px; max-height: 260px; overflow: auto; padding: 10px 12px; border-radius: var(--radius); background: #15171b; color: #e9e5db; font: 13px/1.55 var(--mono); white-space: pre-wrap; }
+.gitsim-log .gs-cmd { color: #93b8ec; }
+.gitsim-log .gs-err { color: #f19388; }
+.gitsim-log .gs-tip { color: #a7abb3; font-style: italic; }
+.gitsim-form { display: flex; align-items: center; gap: 8px; margin-top: 8px; font: 14px var(--mono); }
+.gitsim-form input { flex: 1; min-width: 0; min-height: 36px; padding: 6px 10px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--paper); font: 14px var(--mono); }
+.gitsim-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0 0; font-size: 0.82rem; color: var(--muted); }
+.chip { border: 1px solid var(--rule); border-radius: 999px; background: var(--paper); padding: 3px 10px; min-height: 30px; }
+.chip code { background: none; padding: 0; font-size: 0.8rem; }
+.chip:hover { border-color: var(--accent); }
+.chip-reset { margin-left: auto; color: var(--muted); }
+.gitsim-areas { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin-top: 10px; }
+.gitsim-area { border: 1px solid var(--rule); border-radius: var(--radius); padding: 6px 10px; background: var(--paper); }
+.gitsim-area h4 { margin: 0 0 4px; font: 600 0.8rem var(--sans); color: var(--muted); }
+.gitsim-area ul { margin: 0; padding-left: 18px; }
+.gitsim-area p { margin: 0; font-size: 0.85rem; }
+.gitsim-area code { font-size: 0.8rem; }
+.gitsim-graph { margin-top: 10px; overflow-x: auto; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--paper); }
+.gitsim-graph svg { display: block; font-family: var(--mono); }
+.gs-edge { fill: none; stroke: var(--muted); stroke-width: 2; }
+.gs-node { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
+.gs-merge { fill: color-mix(in srgb, var(--accent) 25%, var(--paper)); stroke: var(--accent); }
+.gs-id { font-size: 10px; fill: var(--muted); }
+.gs-tag { fill: var(--paper-2); stroke: var(--rule); }
+.gs-head { fill: color-mix(in srgb, var(--accent) 18%, var(--paper)); stroke: var(--accent); }
+.gs-tag-text { font-size: 11px; fill: var(--ink); }

@@ -110,6 +110,8 @@ The **Step through** view (`src/components/Stepper.tsx`) asks the Python worker 
 
 The Python-only tracks (`level: dsa` for data structures and algorithms, `level: data` for Python for data) have no level exam and open after the Intermediate exam, like Advanced (`TRACKS` and `sectionBefore` in `src/content.ts`).
 
+The **Git, GitHub and CI/CD** chapters live in `content/git/NN-slug.{en,id}.md`. They are shared by every language, have no runnable examples (code blocks are `bash`, `yaml` and the like) and are listed in `content-index.json` under `git`; `src/pages/Git.tsx` shows them at `#/git` once any Intermediate exam is passed (`gitUnlocked` in `src/content.ts`). The practice terminal (`src/diagrams/GitSim.tsx`, diagrams `git-sim` and `git-sim-branch`) simulates a small part of Git in the page. A finished chapter is stored as `git/<slug>` in the same `codepedia:read` list as the language lessons, so it is part of the progress file.
+
 Syntax grammars load per language (`src/editor-langs.ts`); components that highlight code call `useLanguages()` so they render again once a grammar arrives.
 
 Kotlin runs on JetBrains' server, so CI skips it; `.github/workflows/kotlin-weekly.yml` checks every Kotlin example once a week.
