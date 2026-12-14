@@ -634,7 +634,9 @@ kbd { font: 0.8rem var(--mono); border: 1px solid var(--rule); border-radius: 4p
 .d-lane-alt { fill: color-mix(in srgb, var(--paper-2) 50%, var(--paper)); }
 .predict-why { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--rule); }
 .predict-why p { margin: 0 0 8px; }
-.predict-error { display: inline-block; white-space: pre-wrap; word-break: break-word; color: var(--bad); }
+.predict-why h4 { margin: 0 0 6px; font-size: 1rem; }
+.predict-sub { margin: 0 0 4px; color: var(--muted); font-size: 0.9rem; }
+.predict-result .out-text .out-err { color: var(--bad); }
 .predict-why details { margin-top: 6px; font-size: 0.9rem; }
 .predict-why summary { color: var(--muted); }
 .predict-why details pre { margin-top: 6px; }

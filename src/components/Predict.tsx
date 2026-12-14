@@ -6,7 +6,8 @@ import { splitCrash } from '../lib/crash';
 import { type CodeSegment, normalizeOutput } from '../lib/lesson';
 import type { LangId } from '../langs';
 import { useLocale } from '../i18n';
-import { ErrorNote } from './Output';
+import { friendlyError } from '../lib/friendly-errors';
+import { inlineMd } from './Markdown';
 
 /**
  * Predict, then check: read a short program from the chapter, write what it will print, and compare
@@ -68,25 +69,33 @@ export default function Predict({ example, n, lang }: { example: CodeSegment; n:
           <p>
             <strong>{right ? t('predictRight') : guess.trim() ? t('predictWrong') : t('predictShown')}</strong>
           </p>
-          {want ? (
+          {crash && <p className="predict-sub">{t('predictAppears')}</p>}
+          {want || crash ? (
             <pre className="out-text">
-              {want.split('\n').map((line, i) => (
-                <span key={i} className={guess.trim() && mine[i] !== line ? 'diff-line' : undefined}>
-                  {line}
-                  {'\n'}
-                </span>
-              ))}
+              {want &&
+                want.split('\n').map((line, i) => (
+                  <span key={i} className={guess.trim() && mine[i] !== line ? 'diff-line' : undefined}>
+                    {line}
+                    {'\n'}
+                  </span>
+                ))}
+              {crash && <span className="out-err">{crash.message}</span>}
             </pre>
           ) : (
             <p className="muted">{t('predictNothing')}</p>
           )}
           {crash && (
             <div className="predict-why">
-              <p>{crash.line ? t('predictCrashLine', { line: crash.line }) : t('predictCrash')}</p>
+              <h4>{t('predictExplain')}</h4>
               <p>
-                <code className="predict-error">{crash.message}</code>
+                <strong>{t('predictWhatWrong')}</strong>{' '}
+                <span dangerouslySetInnerHTML={{ __html: inlineMd(friendlyError(lang as LangId, crash.error, locale) ?? t('predictGenericWrong')) }} />
               </p>
-              <ErrorNote lang={lang as LangId} text={crash.error} locale={locale} />
+              <p>
+                <strong>{t('predictWhyStops')}</strong>{' '}
+                {crash.line ? t('predictStopsLine', { line: crash.line }) : t('predictStops')}{' '}
+                {want ? t('predictSoAnswer') : t('predictSoNothing')}
+              </p>
               <details>
                 <summary>{t('predictFullError')}</summary>
                 <pre className="out-text out-err">{crash.error}</pre>
