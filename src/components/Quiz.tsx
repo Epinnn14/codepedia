@@ -4,8 +4,14 @@ import type { QuizQuestion } from '../lib/lesson';
 import { inlineMd } from './Markdown';
 
 /** Multiple choice; every answer shows why it is right or wrong. */
-export default function Quiz({ questions, id }: { questions: QuizQuestion[]; id: string }) {
-  const [picked, setPicked] = useState<(number | null)[]>(() => questions.map(() => null));
+export default function Quiz({ questions, id, initial, onChange }: { questions: QuizQuestion[]; id: string; initial?: (number | null)[]; onChange?: (picked: (number | null)[]) => void }) {
+  const [picked, setPickedState] = useState<(number | null)[]>(() => questions.map((_, i) => initial?.[i] ?? null));
+  // called from click handlers only, so saving the answers never happens during a render
+  const setPicked = (f: (all: (number | null)[]) => (number | null)[]) => {
+    const next = f(picked);
+    setPickedState(next);
+    onChange?.(next);
+  };
   const answered = picked.filter((p) => p !== null).length;
   const right = picked.filter((p, i) => p !== null && questions[i].options[p].correct).length;
   return (
@@ -49,7 +55,7 @@ export default function Quiz({ questions, id }: { questions: QuizQuestion[]; id:
       {answered === questions.length && (
         <p className="quiz-score">
           {t('score', { n: right, total: questions.length })}{' '}
-          <button type="button" className="btn ghost small" onClick={() => setPicked(questions.map(() => null))}>
+          <button type="button" className="btn ghost small" onClick={() => setPicked(() => questions.map(() => null))}>
             {t('tryAgain')}
           </button>
         </p>

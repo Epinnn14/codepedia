@@ -1,7 +1,8 @@
 import { CODING_COUNT, LEVELS, TRACKS, topicsOf, levelKey, levelUnlocked, lessonInfo, miniInfo, miniKey, projectOf, THEORY_COUNT, TOPICS } from '../content';
 import { t, useLocale } from '../i18n';
 import { LANG, type LangId } from '../langs';
-import { usePassed, useRead } from '../store';
+import { doneDate, usePassed, useRead } from '../store';
+import { DoneSeal } from '../components/DoneStamp';
 import MlAtlasCard from '../components/MlAtlasCard';
 
 export default function LangPage({ lang }: { lang: LangId }) {
@@ -83,8 +84,11 @@ export default function LangPage({ lang }: { lang: LangId }) {
                     <li key={x.slug} className={info ? '' : 'is-missing'}>
                       <span className="num">{String(i + 1).padStart(2, '0')}</span>
                       {info && open ? (
-                        <a href={`#/${lang}/${x.slug}`}>
-                          <span className="tl-title">{info.title}</span>
+                        <a href={`#/${lang}/${x.slug}`} className={isRead ? 'is-done' : undefined}>
+                          <span className="tl-title">
+                            {info.title}
+                            {isRead && <DoneSeal day={doneDate(`${lang}/${x.slug}`)} />}
+                          </span>
                           <span className="tl-sum">{info.summary}</span>
                           <span className="tl-meta">
                             {info.minutes} {t('minutes')} · {info.runnable} {t('examples')}
@@ -148,8 +152,11 @@ export default function LangPage({ lang }: { lang: LangId }) {
                 <li key={x.slug}>
                   <span className="num">{String(i + 1).padStart(2, '0')}</span>
                   {dataOpen ? (
-                    <a href={`#/${lang}/${x.slug}`}>
-                      <span className="tl-title">{info.title}</span>
+                    <a href={`#/${lang}/${x.slug}`} className={read.has(`${lang}/${x.slug}`) ? 'is-done' : undefined}>
+                      <span className="tl-title">
+                        {info.title}
+                        {read.has(`${lang}/${x.slug}`) && <DoneSeal day={doneDate(`${lang}/${x.slug}`)} />}
+                      </span>
                       <span className="tl-sum">{info.summary}</span>
                       <span className="tl-meta">
                         {info.minutes} {t('minutes')} · {info.runnable} {t('examples')}

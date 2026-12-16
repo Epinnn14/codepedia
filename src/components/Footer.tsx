@@ -52,7 +52,13 @@ export default function Footer() {
           {note}
         </p>
       )}
-      <p>{t('footer')}</p>
+      <p className="foot-auto">{t('autoSaved')}</p>
+      <p>
+        {t('footer')}{' '}
+        <a href="https://github.com/Epinnn14" target="_blank" rel="noopener">
+          Epinnn14
+        </a>
+      </p>
     </footer>
   );
 }

@@ -14,10 +14,12 @@ interface Props {
   expected?: string;
   title?: string;
   index: number;
+  /** called when the learner runs or steps through the example */
+  onRun?: () => void;
 }
 
 /** A lesson example: edit it, run it, or take it to the IDE. */
-export default function Runnable({ lang, code: source, stdin: stdinOriginal, expected, title, index }: Props) {
+export default function Runnable({ lang, code: source, stdin: stdinOriginal, expected, title, index, onRun }: Props) {
   const original = source.replace(/\n$/, '');
   const [code, setCode] = useState(original);
   const [stdin, setStdin] = useState(stdinOriginal);
@@ -27,11 +29,13 @@ export default function Runnable({ lang, code: source, stdin: stdinOriginal, exp
   const go = () => {
     if (running) return;
     setStepping(false);
+    onRun?.();
     run(code, stdin);
   };
   const step = () => {
     if (running) return;
     setStepping(true);
+    onRun?.();
     run(code, stdin, { trace: true });
   };
   const edit = (c: string) => {

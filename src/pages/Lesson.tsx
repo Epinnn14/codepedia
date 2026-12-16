@@ -9,16 +9,26 @@ import { Locked } from './Exam';
 import { t, useLocale } from '../i18n';
 import { LANG, LANGS, type LangId } from '../langs';
 import type { Lesson as L } from '../lib/lesson';
-import { save, toggleRead, usePassed, useRead } from '../store';
+import { doneDate, save, toggleRead, usePassed, useRead } from '../store';
+import ChapterProgress from '../components/ChapterProgress';
+import { DoneStamp } from '../components/DoneStamp';
+import RelatedReading from '../components/RelatedReading';
 
-export default function Lesson({ lang, slug }: { lang: LangId; slug: string }) {
+/** how many quiz questions a lesson has */
+export const quizSize = (l: L) => l.segments.reduce((n, s) => n + (s.kind === 'quiz' ? s.questions.length : 0), 0);
+
+export default function Lesson({ lang, slug, preview }: { lang: LangId; slug: string; preview?: boolean }) {
   const locale = useLocale();
   const [lesson, setLesson] = useState<L | null | 'loading'>('loading');
   const read = useRead();
   const passedSet = usePassed();
   const level = levelOfTopic(slug);
   const open = levelUnlocked(passedSet, lang, level);
+  // supporting reading: a chapter of a locked level can be read, without opening the level or saving progress
+  const reading = !open && !!preview;
   const id = `${lang}/${slug}`;
+  // finished before this page opened: the stamp is shown still; finished here: it is pressed in
+  const [wasRead] = useState(() => read.has(id));
   const info = lessonInfo(lang, slug, locale);
   useEffect(() => {
     let live = true;
@@ -27,13 +37,13 @@ export default function Lesson({ lang, slug }: { lang: LangId; slug: string }) {
     return () => void (live = false);
   }, [lang, slug, locale]);
   useEffect(() => {
-    if (lesson !== 'loading' && lesson) save('last', { lang, slug });
-  }, [lesson, lang, slug]);
+    if (lesson !== 'loading' && lesson && !reading) save('last', { lang, slug });
+  }, [lesson, lang, slug, reading]);
   useEffect(() => {
     if (lesson !== 'loading' && lesson) document.title = `${lesson.meta.title} · ${LANG[lang].name} · codepedia`;
   }, [lesson, lang]);
 
-  if (!open) return <Locked lang={lang} level={level} />;
+  if (!open && !reading) return <Locked lang={lang} level={level} />;
   if (lesson === 'loading') return <p className="loading">…</p>;
   if (!lesson || !info) {
     return (
@@ -62,18 +72,34 @@ export default function Lesson({ lang, slug }: { lang: LangId; slug: string }) {
             {String(num).padStart(2, '0')} · {t(lesson.meta.level)}
           </span>
         </nav>
-        <h1 id="lesson-title">{lesson.meta.title}</h1>
+        <div className="title-row">
+          <h1 id="lesson-title">{lesson.meta.title}</h1>
+          {isRead && !reading && <DoneStamp day={doneDate(id)} fresh={!wasRead} />}
+        </div>
         <p className="lesson-sum">{lesson.meta.summary}</p>
         <p className="lesson-meta">
           {lesson.meta.minutes} {t('minutes')} · {info.runnable} {t('examples')}
         </p>
-        <Review lang={lang} slug={slug} />
-        <LessonBody segments={lesson.segments} lang={lang} id={id.replace('/', '-')} />
-        <p className="read-row">
-          <button type="button" className={`btn ${isRead ? '' : 'ghost'}`} aria-pressed={isRead} onClick={() => toggleRead(id)}>
-            {isRead ? `✓ ${t('done')}` : t('markDone')}
-          </button>
-        </p>
+        {reading ? (
+          <p className="reading-note" role="note">
+            <strong>{t('readingTitle')}</strong> {t('readingText', { level: t(level) })}{' '}
+            <a href={`#/${lang}`}>{LANG[lang].name}</a>
+          </p>
+        ) : (
+          <ChapterProgress id={id} headings={info.headings.map((h) => h.id)} questions={quizSize(lesson)} examples={info.runnable} />
+        )}
+        {!reading && <Review lang={lang} slug={slug} />}
+        <LessonBody segments={lesson.segments} lang={lang} id={id.replace('/', '-')} track={reading ? undefined : id} />
+        {!reading && (
+          <p className="read-row">
+            <button type="button" className={`btn ${isRead ? '' : 'ghost'}`} aria-pressed={isRead} onClick={() => toggleRead(id)}>
+              {isRead ? `✓ ${t('done')}` : t('markDone')}
+            </button>
+          </p>
+        )}
+        <RelatedReading lang={lang} slug={slug} />
+        {!reading && (
+          <>
         {examInfo(lang, slug, locale) && (
           <section className={`exam-card practice-card ${passedSet.has(practiceKey(lang, slug)) ? 'is-passed' : ''}`} aria-labelledby="practice-card-h">
             <h2 id="practice-card-h">{t('practice')}</h2>
@@ -112,6 +138,8 @@ export default function Lesson({ lang, slug }: { lang: LangId; slug: string }) {
             </a>
           ))}
         </nav>
+          </>
+        )}
       </article>
       <aside className="lesson-side">
         {info.headings.length > 1 && (

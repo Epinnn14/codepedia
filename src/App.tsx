@@ -23,7 +23,7 @@ const Project = lazy(() => import('./pages/Project'));
 const Reference = lazy(() => import('./pages/Reference'));
 
 export default function App() {
-  const { parts } = useRoute();
+  const { parts, query } = useRoute();
   const locale = useLocale();
   const [a, b, c] = parts;
   const path = parts.join('/');
@@ -49,7 +49,7 @@ export default function App() {
   else if (isLang(a) && b === 'level' && LEVELS.includes(c as Level)) page = <Exam key={`${a}/level/${c}`} lang={a} level={c as Level} />;
   // #/<lang>/<topic>/exam is the old address of the chapter exam, which is now the chapter's practice
   else if (isLang(a) && b && (c === 'practice' || c === 'exam')) page = <Practice key={`${a}/${b}/practice`} lang={a} slug={b} />;
-  else if (isLang(a) && b) page = <Lesson key={`${a}/${b}`} lang={a} slug={b} />;
+  else if (isLang(a) && b) page = <Lesson key={`${a}/${b}/${query.get('read') ?? ''}`} lang={a} slug={b} preview={query.get('read') === '1'} />;
   else if (isLang(a)) page = <LangPage lang={a} />;
   else
     page = (

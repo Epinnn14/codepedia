@@ -159,6 +159,37 @@ try {
     ok(page.errors.length === 0, `step through: no console errors ${page.errors.join(' | ')}`);
   }
 
+  // ---------- chapter progress: saved as you go, finished automatically, a stamp; supporting reading
+  {
+    const page = await newPage();
+    await open(page, '#/python/intro');
+    await page.locator('.ch-progress').waitFor();
+    for (let y = 0; y < 40; y++) await page.mouse.wheel(0, 500);
+    await page.waitForTimeout(300);
+    const qs = page.locator('.quiz fieldset');
+    for (let i = 0; i < (await qs.count()); i++) await qs.nth(i).locator('label.option').first().click();
+    await page.waitForTimeout(300);
+    ok((await page.locator('.ch-progress .chp-pct').innerText()) === '100%', 'progress: reading every section and answering the quiz reaches 100%');
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('codepedia:read') ?? '[]'));
+    ok(saved.includes('python/intro') && (await page.locator('.done-stamp').count()) === 1, 'progress: the chapter is finished and saved on its own, with a stamp');
+    await page.reload();
+    await page.locator('.quiz').waitFor();
+    ok((await page.locator('.quiz .explain').count()) === (await page.locator('.quiz fieldset').count()), 'progress: quiz answers are still there after a reload');
+    await open(page, '#/python');
+    ok((await page.locator('.topic-list .done-seal').count()) >= 1, 'progress: the chapter list shows the seal of a finished chapter');
+    await open(page, '#/python/intro');
+    const card = page.locator('.related-card', { hasText: 'Errors and exceptions' });
+    ok((await card.locator('.related-badge').count()) === 1, 'reading: a chapter of a locked level is offered as supporting reading');
+    await card.click();
+    await page.locator('.reading-note').waitFor();
+    ok((await page.locator('.practice-card, .ch-progress, .read-row').count()) === 0 && (await page.locator('figure.example').count()) > 0, 'reading: it can be read, without progress, practice or exam');
+    await open(page, '#/python/errors');
+    ok((await page.locator('.panel.locked').count()) === 1, 'reading: the level itself stays locked');
+    ok((await page.locator('.site-foot').innerText()).includes('Epinnn14') && !(await page.locator('.site-foot').innerText()).includes('MIT'), 'footer: says who made it and that progress saves itself');
+    ok(page.errors.length === 0, `progress: no console errors ${page.errors.join(' | ')}`);
+    await page.context().close();
+  }
+
   // ---------- Git, GitHub and CI/CD: opens after any Intermediate exam, practice terminal, progress saved
   {
     const locked = await newPage();

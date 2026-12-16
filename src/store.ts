@@ -17,16 +17,34 @@ export function save(key: string, value: unknown) {
   }
 }
 
-// lessons marked as read: "python/loops"
+// lessons marked as read: "python/loops", with the day each was finished
 let read = new Set<string>(load<string[]>('read', []));
+let doneAt = load<Record<string, string>>('doneAt', {});
 const listeners = new Set<() => void>();
-export function toggleRead(id: string) {
+const today = () => new Date().toISOString().slice(0, 10);
+function setRead(id: string, on: boolean) {
   read = new Set(read);
-  if (read.has(id)) read.delete(id);
-  else read.add(id);
+  doneAt = { ...doneAt };
+  if (on) {
+    read.add(id);
+    doneAt[id] ??= today();
+  } else {
+    read.delete(id);
+    delete doneAt[id];
+  }
   save('read', [...read]);
+  save('doneAt', doneAt);
   listeners.forEach((f) => f());
 }
+export function toggleRead(id: string) {
+  setRead(id, !read.has(id));
+}
+/** Marks a chapter as finished (once); used when its progress reaches 100%. */
+export function markRead(id: string) {
+  if (!read.has(id)) setRead(id, true);
+}
+/** The day a chapter was finished, as YYYY-MM-DD, if known. */
+export const doneDate = (id: string): string | undefined => doneAt[id];
 export function useRead(): Set<string> {
   return useSyncExternalStore(
     (f) => (listeners.add(f), () => listeners.delete(f)),

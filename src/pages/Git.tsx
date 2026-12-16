@@ -3,7 +3,10 @@ import LessonBody from '../components/LessonBody';
 import { GIT, gitKey, gitUnlocked, loadGitLesson } from '../content';
 import { t, useLocale } from '../i18n';
 import type { Lesson as L } from '../lib/lesson';
-import { toggleRead, usePassed, useRead } from '../store';
+import { doneDate, toggleRead, usePassed, useRead } from '../store';
+import ChapterProgress from '../components/ChapterProgress';
+import { DoneSeal, DoneStamp } from '../components/DoneStamp';
+import { quizSize } from './Lesson';
 
 const ACCENT = '#c2410c';
 
@@ -55,8 +58,11 @@ function Index() {
         {GIT.map((g) => (
           <li key={g.slug}>
             <span className="num">{String(g.n).padStart(2, '0')}</span>
-            <a href={`#/git/${g.slug}`}>
-              <span className="tl-title">{g[locale].title}</span>
+            <a href={`#/git/${g.slug}`} className={read.has(gitKey(g.slug)) ? 'is-done' : undefined}>
+              <span className="tl-title">
+                {g[locale].title}
+                {read.has(gitKey(g.slug)) && <DoneSeal day={doneDate(gitKey(g.slug))} />}
+              </span>
               <span className="tl-sum">{g[locale].summary}</span>
               <span className="tl-meta">
                 {g[locale].minutes} {t('minutes')} · {g.n <= 5 ? 'Git & GitHub' : 'CI/CD'}
@@ -75,6 +81,7 @@ function Chapter({ slug }: { slug: string }) {
   const locale = useLocale();
   const read = useRead();
   const [lesson, setLesson] = useState<L | null | 'loading'>('loading');
+  const [wasRead] = useState(() => read.has(gitKey(slug)));
   const i = GIT.findIndex((g) => g.slug === slug);
   const ch = GIT[i];
   useEffect(() => {
@@ -110,12 +117,16 @@ function Chapter({ slug }: { slug: string }) {
             {String(ch.n).padStart(2, '0')} · {ch.n <= 5 ? 'Git & GitHub' : 'CI/CD'}
           </span>
         </nav>
-        <h1 id="lesson-title">{lesson.meta.title}</h1>
+        <div className="title-row">
+          <h1 id="lesson-title">{lesson.meta.title}</h1>
+          {isRead && <DoneStamp day={doneDate(key)} fresh={!wasRead} />}
+        </div>
         <p className="lesson-sum">{lesson.meta.summary}</p>
         <p className="lesson-meta">
           {lesson.meta.minutes} {t('minutes')}
         </p>
-        <LessonBody segments={lesson.segments} lang="python" id={`git-${slug}`} />
+        <ChapterProgress id={key} headings={info.headings.map((h) => h.id)} questions={quizSize(lesson)} examples={0} />
+        <LessonBody segments={lesson.segments} lang="python" id={`git-${slug}`} track={key} />
         <p className="read-row">
           <button type="button" className={`btn ${isRead ? '' : 'ghost'}`} aria-pressed={isRead} onClick={() => toggleRead(key)}>
             {isRead ? `✓ ${t('done')}` : t('markDone')}
@@ -169,8 +180,8 @@ function Chapter({ slug }: { slug: string }) {
                   <strong aria-current="page">{g[locale].title}</strong>
                 ) : (
                   <a href={`#/git/${g.slug}`}>
-                    {read.has(gitKey(g.slug)) ? '✓ ' : ''}
                     {g[locale].title}
+                    {read.has(gitKey(g.slug)) && <DoneSeal day={doneDate(gitKey(g.slug))} />}
                   </a>
                 )}
               </li>

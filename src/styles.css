@@ -673,3 +673,52 @@ kbd { font: 0.8rem var(--mono); border: 1px solid var(--rule); border-radius: 4p
 .gs-tag { fill: var(--paper-2); stroke: var(--rule); }
 .gs-head { fill: color-mix(in srgb, var(--accent) 18%, var(--paper)); stroke: var(--accent); }
 .gs-tag-text { font-size: 11px; fill: var(--ink); }
+.foot-auto { margin: 10px 0 0; font-size: 0.85rem; }
+
+/* Finished chapters: an ink stamp on the chapter, a seal in the lists */
+.title-row { position: relative; display: flex; align-items: flex-start; gap: 18px; }
+.title-row h1 { flex: 1; min-width: 0; }
+.done-stamp { flex: none; width: 112px; height: 112px; margin-top: 4px; transform: rotate(-12deg); color: var(--ok); opacity: 0.9; }
+.done-stamp svg { width: 100%; height: 100%; overflow: visible; }
+.ds-ring { fill: none; stroke: currentColor; stroke-width: 3; }
+.ds-ring.thin { stroke-width: 1.2; stroke-dasharray: 2 3; }
+.ds-arc { font: 700 10px var(--mono); letter-spacing: 0.12em; fill: currentColor; text-transform: uppercase; }
+.ds-check { fill: none; stroke: currentColor; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.ds-word { font: 800 13px var(--sans); letter-spacing: 0.2em; fill: currentColor; }
+.done-stamp.is-fresh { animation: stamp-in 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+@keyframes stamp-in { from { transform: rotate(-12deg) scale(2.2); opacity: 0; } to { transform: rotate(-12deg) scale(1); opacity: 0.9; } }
+@media (prefers-reduced-motion: reduce) { .done-stamp.is-fresh { animation: none; } }
+@media (max-width: 640px) { .done-stamp { width: 72px; height: 72px; } }
+.done-seal { display: inline-block; width: 1.15em; height: 1.15em; margin-left: 6px; vertical-align: -0.2em; }
+.done-seal svg { width: 100%; height: 100%; display: block; }
+.seal-shape { fill: var(--ok); }
+.seal-check { fill: none; stroke: var(--paper); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Chapter progress, kept at the top while reading */
+.ch-progress { position: sticky; top: var(--head-h, 58px); z-index: 5; margin: 14px 0 22px; padding: 8px 14px; border: 1px solid var(--rule); border-radius: 8px; background: color-mix(in srgb, var(--card) 94%, transparent); backdrop-filter: blur(4px); font-size: 0.85rem; }
+.ch-progress.is-done { border-color: var(--ok); }
+.chp-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.chp-label { font-weight: 600; }
+.chp-bar { flex: 1; min-width: 120px; height: 8px; border-radius: 999px; background: var(--paper-2); overflow: hidden; }
+.chp-bar span { display: block; height: 100%; background: var(--accent); transition: width 0.3s; }
+.ch-progress.is-done .chp-bar span { background: var(--ok); }
+.chp-pct { font-family: var(--mono); min-width: 3.2em; text-align: right; }
+.chp-steps { margin-top: 4px; color: var(--muted); gap: 4px 14px; }
+.chp-steps .is-ok { color: var(--ok); }
+.chp-steps .is-ok::before { content: '✓ '; }
+.chp-done { color: var(--ok); font-weight: 600; }
+.chp-done .done-seal { margin: 0 4px 0 0; }
+.chp-hint { flex-basis: 100%; font-size: 0.8rem; }
+
+/* Supporting reading */
+.related { margin: 34px 0 10px; }
+.related h2 { margin: 0 0 4px; font-size: 1.25rem; }
+.related-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.related-card { display: flex; flex-direction: column; gap: 4px; height: 100%; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 8px; background: var(--card); color: var(--ink); text-decoration: none; }
+.related-card:hover { border-color: var(--accent); }
+.related-meta { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.related-meta .done-seal { margin-left: auto; }
+.related-badge { padding: 0 6px; border: 1px solid var(--rule); border-radius: 999px; text-transform: none; letter-spacing: 0; }
+.related-title { font-weight: 600; }
+.related-sum { font-size: 0.85rem; color: var(--muted); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.reading-note { margin: 12px 0 22px; padding: 10px 14px; border-left: 4px solid var(--accent); background: var(--card); border-radius: 0 8px 8px 0; font-size: 0.92rem; }

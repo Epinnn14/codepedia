@@ -23,6 +23,15 @@ export default function Header() {
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState(false);
   useEffect(() => setMenu(false), [parts.join('/')]);
+  // sticky bars below the header (chapter progress, reference columns) start where the header ends
+  const headRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = headRef.current;
+    if (!el || !('ResizeObserver' in window)) return;
+    const ro = new ResizeObserver(() => document.documentElement.style.setProperty('--head-h', `${el.offsetHeight}px`));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.key === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !(e.target as HTMLElement).closest('input, textarea, .cm-editor'))) {
@@ -39,7 +48,7 @@ export default function Header() {
     setTheme(next);
   };
   return (
-    <header className="site-head">
+    <header className="site-head" ref={headRef}>
       <a className="skip" href="#main" onClick={(e) => (e.preventDefault(), document.getElementById('main')?.focus())}>
         {t('skip')}
       </a>
