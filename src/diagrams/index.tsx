@@ -21,6 +21,7 @@ import { CiPipeline, GitAreas, GitRemote, PullRequest } from './GitFlow';
 import { SqlJoin, SqlShop } from './SqlDiagrams';
 import { ShellSimFiles, ShellSimPipes } from './ShellSim';
 import ShellPipe from './ShellPipe';
+import { HashSalt, SetVenn } from './MathSecurity';
 
 const ALL: Record<string, (p: { l: 'en' | 'id' }) => JSX.Element> = {
   'how-code-runs': HowCodeRuns,
@@ -47,6 +48,8 @@ const ALL: Record<string, (p: { l: 'en' | 'id' }) => JSX.Element> = {
   'shell-sim': ShellSimFiles,
   'shell-sim-pipes': ShellSimPipes,
   'shell-pipe': ShellPipe,
+  'set-venn': SetVenn,
+  'hash-salt': HashSalt,
   'sql-shop': SqlShop,
   'sql-join': SqlJoin,
   'git-sim': GitSimBasic,

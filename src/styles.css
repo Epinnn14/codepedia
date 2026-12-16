@@ -279,6 +279,9 @@ kbd { font: 0.8rem var(--mono); border: 1px solid var(--rule); border-radius: 4p
 .d-mono { font-family: var(--mono); font-size: 13px; fill: var(--ink); }
 .d-arrow line, .d-arrow path { stroke: var(--ink); stroke-width: 1.4; fill: none; }
 .d-head { fill: var(--ink); }
+.d-venn { stroke-width: 1.6; }
+.d-venn-a { fill: color-mix(in srgb, var(--accent) 14%, transparent); stroke: var(--accent); }
+.d-venn-b { fill: color-mix(in srgb, var(--ink) 8%, transparent); stroke: var(--ink); }
 .d-dash line, .d-dash path { stroke-dasharray: 5 4; }
 .d-ghost { opacity: 0.45; }
 .d-ghost rect { stroke-dasharray: 4 3; }

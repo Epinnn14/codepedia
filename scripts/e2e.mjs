@@ -226,7 +226,7 @@ try {
     await open(page, '#/git');
     ok((await page.locator('.progress').innerText()).includes('1 of 7'), 'git: the chapter list shows the progress');
     await open(page, '#/tracks');
-    ok((await page.locator('.track-card').count()) >= 3, 'tracks: the hub lists the CS tracks');
+    ok((await page.locator('.track-card').count()) >= 5, 'tracks: the hub lists the CS tracks');
     await open(page, '#/tools/pipes');
     const sh = page.locator('.shellsim');
     for (const c of ['cd project/data', 'grep -c ERROR server.log', 'cut -d, -f2 sales.csv | sort | uniq -c']) {
@@ -243,6 +243,16 @@ try {
       await waitDone(sqlEx, 60_000);
       const got = await outputOf(page, await sqlEx.elementHandle());
       ok(got.trimEnd() === expected.trimEnd(), `sql/${slug}: the first query prints what the lesson says${got.trimEnd() === expected.trimEnd() ? '' : `\n--- expected\n${expected}\n--- got\n${got}`}`);
+    }
+    for (const [path, diagram] of [['math/sets', 'circle.d-venn'], ['security/injection', null], ['security/passwords', 'svg[aria-label*="salt"]']]) {
+      await open(page, `#/${path}`);
+      if (diagram) ok((await page.locator(`figure.diagram ${diagram}`).count()) >= 1, `${path}: the diagram is drawn`);
+      const pyEx = page.locator('figure.example').first();
+      const expected = await outputOf(page, await pyEx.elementHandle());
+      await pyEx.locator('.btn.run').click();
+      await waitDone(pyEx, 90_000);
+      const got = await outputOf(page, await pyEx.elementHandle());
+      ok(got.trimEnd() === expected.trimEnd(), `${path}: the first example prints what the lesson says${got.trimEnd() === expected.trimEnd() ? '' : `\n--- expected\n${expected}\n--- got\n${got}`}`);
     }
     ok(page.errors.length === 0, `git: no console errors ${page.errors.join(' | ')}`);
     await page.context().close();
