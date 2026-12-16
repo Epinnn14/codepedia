@@ -2,43 +2,24 @@ import { useEffect, useState } from 'react';
 import ChapterProgress from '../components/ChapterProgress';
 import { DoneSeal, DoneStamp } from '../components/DoneStamp';
 import LessonBody from '../components/LessonBody';
-import { groupOf, loadTrackLesson, trackChapters, trackKey, trackMeta, TRACKS_META, tracksUnlocked, type TrackMeta } from '../content';
+import { groupOf, loadTrackLesson, trackChapters, trackKey, trackMeta, TRACKS_META, type TrackMeta } from '../content';
 import { t, useLocale } from '../i18n';
 import type { Lesson as L } from '../lib/lesson';
-import { doneDate, toggleRead, usePassed, useRead } from '../store';
+import { doneDate, toggleRead, useRead } from '../store';
 import { quizSize } from './Lesson';
 
 /**
  * The CS tracks: the list of tracks (#/tracks), one track's chapters (#/sql) or one chapter
- * (#/sql/joins). They open after the Intermediate exam in any language.
+ * (#/sql/joins). They are open to everyone, whatever level they are at.
  */
 export default function Track({ track, slug }: { track?: string; slug?: string }) {
-  const passed = usePassed();
   const meta = track ? trackMeta(track) : undefined;
   const locale = useLocale();
   useEffect(() => {
     document.title = `${meta ? meta.title[locale] : t('tracksTitle')} · codepedia`;
   }, [meta, locale]);
-  if (!tracksUnlocked(passed)) return <Locked title={meta ? meta.title[locale] : t('tracksTitle')} />;
   if (!meta) return <Hub />;
   return slug ? <Chapter key={slug} meta={meta} slug={slug} /> : <Index meta={meta} />;
-}
-
-function Locked({ title }: { title: string }) {
-  return (
-    <div className="panel soon locked">
-      <h1>
-        <span aria-hidden="true">🔒 </span>
-        {title}
-      </h1>
-      <p>{t('gitLockedText')}</p>
-      <p className="exam-card-row">
-        <a className="btn" href="#/">
-          {t('languages')}
-        </a>
-      </p>
-    </div>
-  );
 }
 
 function Hub() {

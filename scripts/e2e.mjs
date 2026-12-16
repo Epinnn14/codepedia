@@ -190,18 +190,20 @@ try {
     await page.context().close();
   }
 
-  // ---------- Git, GitHub and CI/CD: opens after any Intermediate exam, practice terminal, progress saved
+  // ---------- Git, GitHub and CI/CD: open to everyone, practice terminal, progress saved
   {
-    const locked = await newPage();
-    await open(locked, '#/git');
-    ok((await locked.locator('.panel.locked').count()) === 1, 'git: the track is locked before an Intermediate exam is passed');
-    await open(locked, '#/');
-    ok((await locked.locator('.git-card.is-locked').count()) === 1, 'git: the home page shows the track as locked');
-    await locked.context().close();
+    const fresh = await newPage();
+    await open(fresh, '#/git');
+    ok((await fresh.locator('.panel.locked').count()) === 0 && (await fresh.locator('.git-list li').count()) === 7, 'git: the track is open without any exam');
+    await open(fresh, '#/');
+    ok((await fresh.locator('.git-card.is-locked').count()) === 0 && (await fresh.locator('.git-card a[href="#/tracks"]').count()) === 1, 'git: the home page links to the open tracks');
+    await open(fresh, '#/security/injection');
+    ok((await fresh.locator('figure.example').count()) > 0, 'tracks: a chapter opens without any exam');
+    await fresh.context().close();
 
     const page = await newPage({}, 'en', true);
     await open(page, '#/git');
-    ok((await page.locator('.git-list li').count()) === 7, 'git: after the Intermediate exam the seven chapters open');
+    ok((await page.locator('.git-list li').count()) === 7, 'git: the seven chapters are listed');
     for (const slug of ['git-basics', 'git-history', 'branches', 'github', 'collaboration', 'ci', 'cd']) {
       await open(page, `#/git/${slug}`);
       ok((await page.locator('.quiz').count()) === 1 && (await page.locator('figure.diagram, pre.code-static').count()) > 0, `git/${slug}: the chapter shows its text, examples and quiz`);
@@ -258,19 +260,23 @@ try {
     await page.context().close();
   }
 
-  // ---------- Python for data: locked until Intermediate, draws charts, then points to ml-atlas
+  // ---------- Python for data and algorithms: open without exams, draws charts, then points to ml-atlas
   {
     const page = await newPage();
     await open(page, '#/python');
-    ok((await page.locator('section.data-track.is-locked').count()) === 2, 'tracks: data structures and algorithms and Python for data are shown, locked before the Intermediate exam');
+    ok((await page.locator('section.data-track').count()) === 2 && (await page.locator('section.data-track.is-locked').count()) === 0, 'tracks: data structures and algorithms and Python for data are open without any exam');
+    ok((await page.locator('section[aria-labelledby="lv-dsa"] .data-list a').count()) === 7, 'dsa: the seven algorithm chapters open before any exam');
+    await open(page, '#/python/complexity');
+    ok((await page.locator('.panel.locked').count()) === 0, 'dsa: a chapter opens before any exam');
+    await open(page, '#/python');
     ok((await page.locator('.next-site a[href*="ml-atlas"]').count()) === 1, 'data: the language page points to ml-atlas');
     await open(page, '#/javascript');
     ok((await page.locator('section.data-track, .next-site').count()) === 0, 'data: other languages have no data track');
 
     const open2 = await newPage({}, 'en', true);
     await open(open2, '#/python');
-    ok((await open2.locator('section[aria-labelledby="lv-data"]:not(.is-locked) .data-list a').count()) === 6, 'data: after Intermediate the six data chapters open');
-    ok((await open2.locator('section[aria-labelledby="lv-dsa"]:not(.is-locked) .data-list a').count()) === 7, 'dsa: after Intermediate the seven algorithm chapters open');
+    ok((await open2.locator('section[aria-labelledby="lv-data"]:not(.is-locked) .data-list a').count()) === 6, 'data: the six data chapters open');
+    ok((await open2.locator('section[aria-labelledby="lv-dsa"]:not(.is-locked) .data-list a').count()) === 7, 'dsa: the seven algorithm chapters open');
     await open(open2, '#/python/matplotlib');
     const ex = open2.locator('figure.example').first();
     await ex.locator('.btn.run').click();

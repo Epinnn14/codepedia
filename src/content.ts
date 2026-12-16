@@ -33,15 +33,15 @@ export const TOPICS = topics as Topic[];
 export const LEVELS: Level[] = ['beginner', 'intermediate', 'advanced'];
 export const topicsOf = (level: Section) => TOPICS.filter((x) => x.level === level);
 export const levelOfTopic = (slug: string): Section => TOPICS.find((x) => x.slug === slug)?.level ?? 'beginner';
-/** the section a locked section waits for: the level before it, or Intermediate for an extra track */
-export const sectionBefore = (s: Section): Level | undefined => (isTrack(s) ? 'intermediate' : LEVELS[LEVELS.indexOf(s) - 1]);
+/** the level a locked level waits for; the extra tracks are always open */
+export const sectionBefore = (s: Section): Level | undefined => (isTrack(s) ? undefined : LEVELS[LEVELS.indexOf(s) - 1]);
 /** a level exam asks this many theory questions and coding tasks */
 export const THEORY_COUNT = 10;
 export const CODING_COUNT = 3;
 /** progress key for a passed level exam: "python/level/beginner" */
 export const levelKey = (lang: LangId, level: Level) => `${lang}/level/${level}`;
 /** Beginner is always open; every next level opens when the level exam before it is passed with 100%.
- * The Python tracks open with Advanced, after the Intermediate exam. */
+ * The Python tracks (data structures and algorithms, Python for data) are always open. */
 export const levelUnlocked = (passed: Set<string>, lang: LangId, level: Section) => {
   const before = sectionBefore(level);
   return !before || passed.has(levelKey(lang, before));
@@ -148,7 +148,6 @@ export const isTrackId = (id: string | undefined) => !!id && TRACKS_META.some((t
 export const trackChapters = (id: string): GitChapter[] => IDX.tracks?.[id] ?? [];
 export const trackKey = (track: string, slug: string) => `${track}/${slug}`;
 export const groupOf = (meta: TrackMeta, n: number) => [...meta.groups].reverse().find((g) => n >= g.from)?.label ?? '';
-export const tracksUnlocked = (passed: Set<string>) => [...passed].some((k) => /^[a-z]+\/level\/(intermediate|advanced)$/.test(k));
 export async function loadTrackLesson(track: string, slug: string, locale: Locale): Promise<Lesson | null> {
   const ch = trackChapters(track).find((g) => g.slug === slug);
   const f = ch && lessonFiles[`../content/${track}/${String(ch.n).padStart(2, '0')}-${slug}.${locale}.md`];
@@ -157,4 +156,3 @@ export async function loadTrackLesson(track: string, slug: string, locale: Local
 // kept for the Git pages and tests written before the other tracks
 export const GIT = trackChapters('git');
 export const gitKey = (slug: string) => trackKey('git', slug);
-export const gitUnlocked = tracksUnlocked;
