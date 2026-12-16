@@ -35,3 +35,6 @@ export const LANGS: Lang[] = [
 
 export const LANG: Record<LangId, Lang> = Object.fromEntries(LANGS.map((l) => [l.id, l])) as Record<LangId, Lang>;
 export const isLang = (s: string): s is LangId => s in LANG;
+
+/** What a runnable block can run: any language, or SQL in the SQL track. */
+export type RunLang = LangId | 'sql';

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { LangId } from './langs';
+import type { RunLang } from './langs';
 import { runtime, type RunResult } from './runtimes';
 import type { RunOptions } from './runtimes/types';
 
@@ -10,7 +10,7 @@ export interface RunState {
 }
 
 /** Run code with a language's runtime; only one run at a time per hook. */
-export function useRun(lang: LangId) {
+export function useRun(lang: RunLang) {
   const [state, setState] = useState<RunState>({ running: false, status: '', result: null });
   const alive = useRef(true);
   useEffect(() => {

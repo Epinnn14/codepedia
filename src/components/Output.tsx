@@ -1,5 +1,5 @@
 import { duration, t, useLocale } from '../i18n';
-import type { LangId } from '../langs';
+import type { RunLang } from '../langs';
 import { friendlyError } from '../lib/friendly-errors';
 import { inlineMd } from './Markdown';
 import type { RunResult } from '../runtimes';
@@ -12,7 +12,7 @@ interface Props {
   expected?: string;
   className?: string;
   /** to explain common error messages in plain words */
-  lang?: LangId;
+  lang?: RunLang;
 }
 
 /** What a program printed: output, errors, and how the run ended. */
@@ -60,7 +60,7 @@ export default function Output({ running, status, result, expected, className, l
 }
 
 /** "What this usually means": a plain-language note under a common error message. */
-export function ErrorNote({ lang, text, locale }: { lang: LangId; text: string; locale: 'en' | 'id' }) {
+export function ErrorNote({ lang, text, locale }: { lang: RunLang; text: string; locale: 'en' | 'id' }) {
   const note = friendlyError(lang, text, locale);
   if (!note) return null;
   return (

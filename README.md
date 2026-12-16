@@ -80,13 +80,14 @@ It is for anyone who wants to learn on their own schedule: complete beginners wh
 - **3 mini projects and 3 level exams per language**, with coding tasks that are checked for you, and a certificate page to print when you pass all three exams.
 - **Step through Python**: every Python example has a *Step through* button that runs the program one line at a time and shows each variable, each function call and the output so far. Names that point to the same list share a number, so you can see when two names change the same thing.
 - **Data structures and algorithms**: seven extra Python chapters on Big O, searching, sorting, stacks and queues, linked lists and trees, graphs, and dynamic programming, with diagrams and exams of their own. They open after the Intermediate exam.
-- **Git, GitHub and CI/CD**: seven chapters for every language, from your first commit to branches, pull requests, GitHub Actions and deploying automatically, with a practice terminal that simulates Git right on the page. They open after the Intermediate exam in any language.
+- **CS tracks** for every language, following the core of the free [OSSU Computer Science](https://github.com/ossu/computer-science) curriculum, with chapters written for codepedia: **Git, GitHub and CI/CD** (with a practice terminal that simulates Git) and **Databases and SQL** (with SQL that runs in your browser on a sample shop). They open after the Intermediate exam in any language.
 - **Python for data**: six extra Python chapters on NumPy, pandas and charts with matplotlib, with exams of their own. They open after the Intermediate exam and end with a sign pointing to [ml-atlas](https://epinnn14.github.io/ml-atlas/), where machine learning, deep learning and AI are taught.
 - **AI and machine learning**: a page that shows how AI, machine learning and deep learning fit together, lets you watch a model learn, and leads on to the full course, [ml-atlas](https://epinnn14.github.io/ml-atlas/).
 - **Difference**: 34 everyday programming ideas, with what changes between languages and a fun fact for each.
 - **Reference**: a quick cheat sheet of the same 34 ideas, one language at a time or up to three side by side.
 - **Project**: *Task Notes*, a small to-do list app in every language, explained step by step.
 - **Editor**: write and run your own code in any of the twelve languages.
+- **Progress that saves itself**: a bar at the top of every chapter shows what you have read, answered and run; a finished chapter gets a stamp. Related chapters are suggested as supporting reading, and a chapter from a locked level can be read without opening that level.
 - **Search**, progress tracking, light and dark themes, and a layout that works on phones.
 - **Your progress in a file**: save it and load it on another computer or browser. The same file also holds your ml-atlas progress, and either site can load it. The home page shows where you left off.
 - **Install it** on your phone or computer like an app, from the browser menu.

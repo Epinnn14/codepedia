@@ -1,4 +1,4 @@
-import type { LangId } from '../langs';
+import type { RunLang } from '../langs';
 
 /**
  * Plain-language notes for the error messages beginners meet most often. Each rule matches the
@@ -6,7 +6,7 @@ import type { LangId } from '../langs';
  * message usually means and what to try, without hiding the real message.
  */
 interface Rule {
-  langs: LangId[] | 'all';
+  langs: RunLang[] | 'all';
   re: RegExp;
   en: string;
   id: string;
@@ -23,6 +23,14 @@ const RULES: Rule[] = [
   { langs: ['python'], re: /Can't instantiate abstract class/, en: 'This class is missing a method its base class marks as abstract. Write every `@abstractmethod` in the subclass before creating objects from it.', id: 'Class ini belum punya method yang ditandai abstrak oleh class induknya. Tulis setiap `@abstractmethod` di subclass sebelum membuat objek darinya.' },
   { langs: ['python'], re: /SyntaxError/, en: 'Python could not read this line. Look for a missing `:` after `if`, `for`, `while` or `def`, a bracket or quote that is not closed, or `=` where `==` was meant. The mistake is often at the end of the line before.', id: 'Python tidak bisa membaca baris ini. Cari `:` yang kurang setelah `if`, `for`, `while`, atau `def`, kurung atau tanda kutip yang belum ditutup, atau `=` yang seharusnya `==`. Kesalahannya sering ada di akhir baris sebelumnya.' },
   { langs: ['python'], re: /AttributeError: '(\w+)' object has no attribute '(\w+)'/, en: 'A value of type `$1` has no `$2`. Check the spelling, or check that the variable holds the kind of value you think it does.', id: 'Nilai bertipe `$1` tidak punya `$2`. Periksa ejaannya, atau pastikan variabel itu berisi jenis nilai yang kamu kira.' },
+
+  // SQL (SQLite)
+  { langs: ['sql'], re: /no such table: (\w+)/, en: 'There is no table called `$1`. Check the spelling, or create it first. The sample shop has `customers`, `products`, `orders` and `order_items`.', id: 'Tidak ada tabel bernama `$1`. Periksa ejaannya, atau buat dulu tabelnya. Toko contoh punya `customers`, `products`, `orders`, dan `order_items`.' },
+  { langs: ['sql'], re: /no such column: ([\w.]+)/, en: 'There is no column `$1` in the tables of this query. Check the spelling, and with a JOIN write `table.column` for columns that two tables share.', id: 'Tidak ada kolom `$1` di tabel-tabel query ini. Periksa ejaannya, dan dengan JOIN tulis `tabel.kolom` untuk kolom yang dimiliki dua tabel.' },
+  { langs: ['sql'], re: /ambiguous column name: (\w+)/, en: 'Two of the joined tables have a column called `$1`, so SQLite does not know which one you mean. Write it as `table.$1`.', id: 'Dua tabel yang di-JOIN punya kolom bernama `$1`, jadi SQLite tidak tahu mana yang dimaksud. Tulis sebagai `tabel.$1`.' },
+  { langs: ['sql'], re: /(UNIQUE|NOT NULL|FOREIGN KEY|CHECK) constraint failed/, en: 'The row breaks a rule of the table ($1). The change was refused, so the data stays consistent: check the values you insert.', id: 'Baris itu melanggar aturan tabel ($1). Perubahannya ditolak supaya data tetap konsisten: periksa nilai yang kamu masukkan.' },
+  { langs: ['sql'], re: /near "([^"]*)": syntax error|incomplete input/, en: 'SQLite could not read the statement near `$1`. Look for a missing comma between columns, a missing quote around text, or a keyword in the wrong order (SELECT, FROM, WHERE, GROUP BY, ORDER BY).', id: 'SQLite tidak bisa membaca perintah di dekat `$1`. Cari koma yang kurang di antara kolom, tanda kutip yang kurang di sekitar teks, atau kata kunci yang urutannya salah (SELECT, FROM, WHERE, GROUP BY, ORDER BY).' },
+  { langs: ['sql'], re: /misuse of aggregate|aggregate functions are not allowed in the WHERE/, en: 'An aggregate such as `COUNT` or `SUM` cannot go in WHERE, which looks at one row at a time. Put the condition in `HAVING`, after `GROUP BY`.', id: 'Agregat seperti `COUNT` atau `SUM` tidak bisa ditaruh di WHERE, yang melihat satu baris sekaligus. Taruh kondisinya di `HAVING`, setelah `GROUP BY`.' },
 
   // JavaScript and TypeScript
   { langs: ['javascript', 'typescript'], re: /ReferenceError: (\w+) is not defined/, en: '`$1` has not been declared. Check the spelling and capital letters, or declare it first with `let` or `const`.', id: '`$1` belum dideklarasikan. Periksa ejaan dan huruf besarnya, atau deklarasikan dulu dengan `let` atau `const`.' },
@@ -104,7 +112,7 @@ const RULES: Rule[] = [
 ];
 
 /** The plain-language note for an error message, or null when none fits. */
-export function friendlyError(lang: LangId, text: string, locale: 'en' | 'id'): string | null {
+export function friendlyError(lang: RunLang, text: string, locale: 'en' | 'id'): string | null {
   if (!text) return null;
   text = text.replace(/\x1b\[[0-9;]*m/g, ''); // some compilers colour their messages
   for (const r of RULES) {

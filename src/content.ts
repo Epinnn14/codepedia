@@ -1,5 +1,6 @@
 import concepts from '../content/concepts.json';
 import topics from '../content/topics.json';
+import tracksJson from '../content/tracks.json';
 import type { Locale } from './i18n';
 import { LANGS, type LangId } from './langs';
 import { type Exam, type Lesson, parseExam, parseLesson } from './lib/lesson';
@@ -47,7 +48,7 @@ export const levelUnlocked = (passed: Set<string>, lang: LangId, level: Section)
 };
 export const ML_ATLAS = 'https://epinnn14.github.io/ml-atlas/';
 export const CONCEPTS = concepts as { id: string; topic: string; title: { en: string; id: string } }[];
-/** A chapter of the Git, GitHub and CI/CD track, which every language shares. */
+/** A chapter of a CS track (Git, SQL, tools, maths, security), which every language shares. */
 export interface GitChapter {
   slug: string;
   n: number;
@@ -59,13 +60,14 @@ export interface GitInfo {
   summary: string;
   minutes: number;
   headings: { id: string; text: string }[];
+  runnable: number;
 }
 const IDX = index as unknown as {
   lessons: Partial<Record<LangId, Record<string, Record<Locale, LessonInfo>>>>;
   exams: Partial<Record<LangId, Record<string, Record<Locale, { questions: number; tasks: number }>>>>;
   minis: Partial<Record<LangId, Partial<Record<Level, Record<Locale, { title: string }>>>>>;
   projects: Partial<Record<LangId, { file: string; stdin: string }>>;
-  git: GitChapter[];
+  tracks: Record<string, GitChapter[]>;
 };
 
 export const lessonInfo = (lang: LangId, slug: string, locale: Locale): LessonInfo | null => IDX.lessons[lang]?.[slug]?.[locale] ?? null;
@@ -131,12 +133,28 @@ export async function loadProjectCode(lang: LangId): Promise<string | null> {
   return f ? await f() : null;
 }
 
-/** Git, GitHub and CI/CD: one track for every language, open after the Intermediate exam in any language. */
-export const GIT = IDX.git ?? [];
-export const gitKey = (slug: string) => `git/${slug}`;
-export const gitUnlocked = (passed: Set<string>) => [...passed].some((k) => /^[a-z]+\/level\/(intermediate|advanced)$/.test(k));
-export async function loadGitLesson(slug: string, locale: Locale): Promise<Lesson | null> {
-  const ch = GIT.find((g) => g.slug === slug);
-  const f = ch && lessonFiles[`../content/git/${String(ch.n).padStart(2, '0')}-${slug}.${locale}.md`];
+/** The CS tracks (Git, SQL, tools, maths, security): one set for every language, open after the Intermediate exam in any language. */
+export interface TrackMeta {
+  id: string;
+  color: string;
+  title: { en: string; id: string };
+  summary: { en: string; id: string };
+  groups: { from: number; label: string }[];
+  further: { title: string; url: string }[];
+}
+export const TRACKS_META = (tracksJson as TrackMeta[]).filter((tr) => (IDX.tracks?.[tr.id] ?? []).length > 0);
+export const trackMeta = (id: string) => TRACKS_META.find((tr) => tr.id === id);
+export const isTrackId = (id: string | undefined) => !!id && TRACKS_META.some((tr) => tr.id === id);
+export const trackChapters = (id: string): GitChapter[] => IDX.tracks?.[id] ?? [];
+export const trackKey = (track: string, slug: string) => `${track}/${slug}`;
+export const groupOf = (meta: TrackMeta, n: number) => [...meta.groups].reverse().find((g) => n >= g.from)?.label ?? '';
+export const tracksUnlocked = (passed: Set<string>) => [...passed].some((k) => /^[a-z]+\/level\/(intermediate|advanced)$/.test(k));
+export async function loadTrackLesson(track: string, slug: string, locale: Locale): Promise<Lesson | null> {
+  const ch = trackChapters(track).find((g) => g.slug === slug);
+  const f = ch && lessonFiles[`../content/${track}/${String(ch.n).padStart(2, '0')}-${slug}.${locale}.md`];
   return f ? parseLesson(await f()) : null;
 }
+// kept for the Git pages and tests written before the other tracks
+export const GIT = trackChapters('git');
+export const gitKey = (slug: string) => trackKey('git', slug);
+export const gitUnlocked = tracksUnlocked;

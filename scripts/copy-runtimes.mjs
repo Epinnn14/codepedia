@@ -33,6 +33,9 @@ for (const f of ['pyodide.mjs', 'pyodide.asm.mjs', 'pyodide.asm.wasm', 'python_s
 for (const f of wheelList) cpSync(join(wheels, f), join(rt, 'pyodide', f));
 if (!wheelList.length) console.warn('runtimes: no Python data packages; run `npm run python-packages` for the NumPy, pandas and matplotlib chapters');
 
+// SQL: SQLite built to WebAssembly (sql.js), for the SQL track
+copy('sql.js/dist/sql-wasm.wasm', 'sql/sql-wasm.wasm');
+
 // Ruby: ruby.wasm with the standard library
 copy('@ruby/3.4-wasm-wasi/dist/ruby+stdlib.wasm', 'ruby/ruby+stdlib.wasm');
 

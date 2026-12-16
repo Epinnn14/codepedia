@@ -20,6 +20,7 @@ const LOADERS: Record<string, () => Promise<LanguageSupport>> = {
   kotlin: () => Promise.all([import('@codemirror/language'), import('@codemirror/legacy-modes/mode/clike')]).then(([l, m]) => new l.LanguageSupport(l.StreamLanguage.define(m.kotlin))),
   ruby: () => Promise.all([import('@codemirror/language'), import('@codemirror/legacy-modes/mode/ruby')]).then(([l, m]) => new l.LanguageSupport(l.StreamLanguage.define(m.ruby))),
   shell: () => Promise.all([import('@codemirror/language'), import('@codemirror/legacy-modes/mode/shell')]).then(([l, m]) => new l.LanguageSupport(l.StreamLanguage.define(m.shell))),
+  sql: () => Promise.all([import('@codemirror/language'), import('@codemirror/legacy-modes/mode/sql')]).then(([l, m]) => new l.LanguageSupport(l.StreamLanguage.define(m.standardSQL))),
   yaml: () => Promise.all([import('@codemirror/language'), import('@codemirror/legacy-modes/mode/yaml')]).then(([l, m]) => new l.LanguageSupport(l.StreamLanguage.define(m.yaml))),
 };
 /** fence names that share a grammar */

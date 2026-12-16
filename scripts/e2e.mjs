@@ -225,6 +225,17 @@ try {
     ok((await s2.locator('.gs-merge').count()) === 1, 'git: merging two branches draws a merge commit');
     await open(page, '#/git');
     ok((await page.locator('.progress').innerText()).includes('1 of 7'), 'git: the chapter list shows the progress');
+    await open(page, '#/tracks');
+    ok((await page.locator('.track-card').count()) >= 2, 'tracks: the hub lists the CS tracks');
+    for (const slug of ['select', 'grouping', 'joins', 'changing-data', 'design', 'advanced-queries']) {
+      await open(page, `#/sql/${slug}`);
+      const sqlEx = page.locator('figure.example').first();
+      const expected = await outputOf(page, await sqlEx.elementHandle());
+      await sqlEx.locator('.btn.run').click();
+      await waitDone(sqlEx, 60_000);
+      const got = await outputOf(page, await sqlEx.elementHandle());
+      ok(got.trimEnd() === expected.trimEnd(), `sql/${slug}: the first query prints what the lesson says${got.trimEnd() === expected.trimEnd() ? '' : `\n--- expected\n${expected}\n--- got\n${got}`}`);
+    }
     ok(page.errors.length === 0, `git: no console errors ${page.errors.join(' | ')}`);
     await page.context().close();
   }

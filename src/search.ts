@@ -1,4 +1,4 @@
-import { CONCEPTS, GIT, lessonInfo, TOPICS } from './content';
+import { CONCEPTS, lessonInfo, TOPICS, trackChapters, TRACKS_META } from './content';
 import type { Locale } from './i18n';
 import { LANGS, type LangId } from './langs';
 
@@ -49,11 +49,11 @@ export function search(query: string, locale: Locale, texts: SearchText = {}): H
     }
   }
   if (!langWord) {
-    for (const g of GIT) {
+    for (const meta of TRACKS_META) for (const g of trackChapters(meta.id)) {
       const info = g[locale];
       const title = norm(info.title);
       const heads = norm(info.headings.map((h) => h.text).join(' '));
-      const text = norm(texts[`git/${g.slug}/${locale}`] ?? '');
+      const text = norm(texts[`${meta.id}/${g.slug}/${locale}`] ?? '');
       let score = 0;
       for (const w of words) {
         if (title.includes(w)) score += 6;
@@ -64,7 +64,7 @@ export function search(query: string, locale: Locale, texts: SearchText = {}): H
           break;
         }
       }
-      if (score) hits.push({ href: `#/git/${g.slug}`, title: info.title, sub: `Git & CI/CD · ${info.summary}`, score: score + 1 });
+      if (score) hits.push({ href: `#/${meta.id}/${g.slug}`, title: info.title, sub: `${meta.title[locale]} · ${info.summary}`, score: score + 1 });
     }
   }
   for (const c of CONCEPTS) {

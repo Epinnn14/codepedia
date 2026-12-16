@@ -61,12 +61,12 @@ export default function Home() {
       <section className={`ai-card git-card ${gitOpen ? '' : 'is-locked'}`} aria-labelledby="git-card-h">
         <h2 id="git-card-h">
           {!gitOpen && <span aria-hidden="true">🔒 </span>}
-          {t('gitTitle')}
+          {t('tracksTitle')}
         </h2>
-        <p>{t('gitCardText')}</p>
+        <p>{t('tracksCardText')}</p>
         {gitOpen ? (
-          <a className="btn ghost" href="#/git">
-            {t('gitOpenBtn')}
+          <a className="btn ghost" href="#/tracks">
+            {t('tracksOpenBtn')}
           </a>
         ) : (
           <p className="muted small">{t('gitLockedText')}</p>

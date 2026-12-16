@@ -52,7 +52,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lang: [python, javascript, typescript, go, java, rust, c, cpp, csharp, kotlin, php, ruby]
+        # tracks: the SQL and Python examples of the CS tracks (Git, SQL, tools, maths, security)
+        lang: [python, javascript, typescript, go, java, rust, c, cpp, csharp, kotlin, php, ruby, tracks]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -61,22 +62,22 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Keep the Python data packages between runs
-        if: matrix.lang == 'python'
+        if: matrix.lang == 'python' || matrix.lang == 'tracks'
         uses: actions/cache@v5
         with:
           path: .cache/pyodide-packages
           key: pyodide-packages-${{ hashFiles('package-lock.json') }}
       - name: NumPy, pandas and matplotlib for Pyodide
-        if: matrix.lang == 'python'
+        if: matrix.lang == 'python' || matrix.lang == 'tracks'
         run: npm run python-packages
       - name: Keep the downloaded browser between runs
-        if: matrix.lang != 'python'
+        if: matrix.lang != 'python' && matrix.lang != 'tracks'
         uses: actions/cache@v5
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - name: Install the headless browser
-        if: matrix.lang != 'python'
+        if: matrix.lang != 'python' && matrix.lang != 'tracks'
         # Some runner images carry an extra apt repository that sometimes answers 403, which
         # stops apt-get update. Chromium needs only Ubuntu packages, so drop those lists first.
         run: |

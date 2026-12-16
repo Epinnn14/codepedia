@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ML_ATLAS } from '../content';
+import { isTrackId, ML_ATLAS } from '../content';
 import { setLocale, t, useLocale } from '../i18n';
 import { useRoute } from '../router';
 import { type Hit, loadSearchText, search, type SearchText } from '../search';
@@ -7,12 +7,12 @@ import { setTheme, type Theme } from '../store';
 import LangDot from './LangDot';
 
 const NAV = [
-  { href: '#/', key: 'languages', match: (p: string[]) => p.length === 0 || (p.length > 0 && !['difference', 'compare', 'reference', 'project', 'ide', 'ai', 'git'].includes(p[0])) },
+  { href: '#/', key: 'languages', match: (p: string[]) => p.length === 0 || (p.length > 0 && !['difference', 'compare', 'reference', 'project', 'ide', 'ai', 'tracks'].includes(p[0]) && !isTrackId(p[0])) },
   { href: '#/difference', key: 'difference', match: (p: string[]) => p[0] === 'difference' || p[0] === 'compare' },
   { href: '#/reference', key: 'reference', match: (p: string[]) => p[0] === 'reference' },
   { href: '#/project', key: 'project', match: (p: string[]) => p[0] === 'project' },
   { href: '#/ide', key: 'ide', match: (p: string[]) => p[0] === 'ide' },
-  { href: '#/git', key: 'gitNav', match: (p: string[]) => p[0] === 'git' },
+  { href: '#/tracks', key: 'tracksNav', match: (p: string[]) => p[0] === 'tracks' || isTrackId(p[0]) },
   { href: '#/ai', key: 'aiNav', match: (p: string[]) => p[0] === 'ai' },
 ] as const;
 

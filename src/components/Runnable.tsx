@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { t } from '../i18n';
-import type { LangId } from '../langs';
+import type { RunLang } from '../langs';
 import { ideLink } from '../share';
 import { useRun } from '../useRun';
 import Editor from './Editor';
@@ -8,7 +8,7 @@ import Output from './Output';
 import Stepper from './Stepper';
 
 interface Props {
-  lang: LangId;
+  lang: RunLang;
   code: string;
   stdin: string;
   expected?: string;
@@ -68,9 +68,11 @@ export default function Runnable({ lang, code: source, stdin: stdinOriginal, exp
               {t('reset')}
             </button>
           )}
-          <a className="btn ghost small" href={ideLink(lang, code, stdin)}>
-            {t('openInIde')}
-          </a>
+          {lang !== 'sql' && (
+            <a className="btn ghost small" href={ideLink(lang, code, stdin)}>
+              {t('openInIde')}
+            </a>
+          )}
           {running ? (
             <button type="button" className="btn small stop" onClick={stop}>
               {t('stop')}

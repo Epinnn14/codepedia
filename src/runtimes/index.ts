@@ -1,4 +1,4 @@
-import { LANG, type LangId } from '../langs';
+import { LANG, type RunLang } from '../langs';
 import { csharpRuntime } from './csharp';
 import { kotlinRuntime } from './kotlin';
 import type { Runtime } from './types';
@@ -7,7 +7,8 @@ import { workerRuntime } from './worker-runtime';
 
 export type { RunResult, Status } from './types';
 
-const make: Record<LangId, () => Runtime> = {
+const make: Record<RunLang, () => Runtime> = {
+  sql: () => workerRuntime(() => new Worker(new URL('./sql.worker.ts', import.meta.url), { type: 'module' })),
   python: () => workerRuntime(() => new Worker(new URL('./python.worker.ts', import.meta.url), { type: 'module' })),
   javascript: () => workerRuntime(() => new Worker(new URL('./js.worker.ts', import.meta.url), { type: 'module' })),
   typescript: () => workerRuntime(() => new Worker(new URL('./ts.worker.ts', import.meta.url), { type: 'module' })),
@@ -22,8 +23,8 @@ const make: Record<LangId, () => Runtime> = {
   kotlin: kotlinRuntime,
 };
 
-const cache = new Map<LangId, Runtime>();
-export function runtime(lang: LangId): Runtime {
+const cache = new Map<RunLang, Runtime>();
+export function runtime(lang: RunLang): Runtime {
   let r = cache.get(lang);
   if (!r) cache.set(lang, (r = make[lang]()));
   return r;

@@ -137,6 +137,37 @@ try {
       } else fail(`${lang}/project${expected === null ? ' has no output.txt (run with --update)' : ''}`, expected ?? '', got);
     }
   }
+
+  // CS tracks: their runnable examples are SQL (SQLite) or Python
+  const TRACKS = JSON.parse(readFileSync(join(root, 'content', 'tracks.json'), 'utf8')).map((tr) => tr.id);
+  for (const track of TRACKS) {
+    if (onlyLang && onlyLang !== track && onlyLang !== 'tracks') continue;
+    const dir = join(root, 'content', track);
+    if (!existsSync(dir)) continue;
+    for (const f of readdirSync(dir).filter((x) => x.endsWith('.md') && (!onlySlug || x.includes(`-${onlySlug}.`))).sort()) {
+      const lesson = parseLesson(readFileSync(join(dir, f), 'utf8'));
+      let n = 0;
+      for (const s of lesson.segments) {
+        if (s.kind !== 'code' || !s.run) continue;
+        n++;
+        const got = shown(await run(s.lang, s.code, s.stdin));
+        if (got === s.output) {
+          passed++;
+          continue;
+        }
+        fail(`${track}/${f} example ${n} (${s.code.split('\n').find((l) => l.trim()) ?? ''})`, s.output ?? '', got);
+        if (update && s.output !== undefined) {
+          const path = join(dir, f);
+          const src = readFileSync(path, 'utf8');
+          const block = s.code + '```\n```output\n' + s.output + '```';
+          if (src.split(block).length === 2) {
+            writeFileSync(path, src.replace(block, s.code + '```\n```output\n' + got + '```'));
+            console.log('    updated');
+          } else console.log('    could not update (block not unique)');
+        }
+      }
+    }
+  }
 } finally {
   await closeRunners();
 }

@@ -23,7 +23,7 @@ export default function LessonBody({ segments, lang, id, track }: { segments: Se
           return <Quiz key={i} questions={s.questions} id={`${id}-quiz`} initial={track ? saved.quiz : undefined} onChange={track ? (p) => saveQuiz(track, p) : undefined} />;
         if (s.run) {
           n++;
-          return <Runnable key={`${id}-${i}`} lang={lang} code={s.code} stdin={s.stdin} expected={s.output} title={s.title} index={n} onRun={track ? () => markRan(track) : undefined} />;
+          return <Runnable key={`${id}-${i}`} lang={s.lang === 'sql' ? 'sql' : lang} code={s.code} stdin={s.stdin} expected={s.output} title={s.title} index={n} onRun={track ? () => markRan(track) : undefined} />;
         }
         return (
           <pre key={i} className="code-static" data-lang={s.lang}>

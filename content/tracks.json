@@ -1,0 +1,53 @@
+[
+  {
+    "id": "git",
+    "color": "#c2410c",
+    "title": { "en": "Git, GitHub and CI/CD", "id": "Git, GitHub, dan CI/CD" },
+    "summary": { "en": "Git to keep the history of your code, GitHub to share it and work in a team, and CI/CD to test and deploy every change automatically, with a practice terminal.", "id": "Git untuk menyimpan riwayat kodemu, GitHub untuk membagikannya dan bekerja dalam tim, dan CI/CD untuk mengetes dan men-deploy setiap perubahan secara otomatis, dengan terminal latihan." },
+    "groups": [{ "from": 1, "label": "Git & GitHub" }, { "from": 6, "label": "CI/CD" }],
+    "further": [
+      { "title": "Pro Git, the free book", "url": "https://git-scm.com/book" },
+      { "title": "The Missing Semester of Your CS Education (MIT)", "url": "https://missing.csail.mit.edu/" }
+    ]
+  },
+  {
+    "id": "sql",
+    "color": "#0e7490",
+    "title": { "en": "Databases and SQL", "id": "Database dan SQL" },
+    "summary": { "en": "Tables, queries, joins, grouping, changing data safely, designing a schema and indexes, with SQL that runs in your browser on a sample shop.", "id": "Tabel, query, join, pengelompokan, mengubah data dengan aman, merancang skema dan index, dengan SQL yang berjalan di browsermu pada sebuah toko contoh." },
+    "groups": [{ "from": 1, "label": "SQL" }],
+    "further": [
+      { "title": "Databases: Relational Databases and SQL (Stanford, edX)", "url": "https://www.edx.org/learn/relational-databases/stanford-university-databases-relational-databases-and-sql" },
+      { "title": "Databases: Modeling and Theory (Stanford, edX)", "url": "https://www.edx.org/learn/databases/stanford-university-databases-modeling-and-theory" },
+      { "title": "SQL as understood by SQLite", "url": "https://sqlite.org/lang.html" }
+    ]
+  },
+  {
+    "id": "tools",
+    "color": "#4d7c0f",
+    "title": { "en": "The programmer's toolbox", "id": "Alat programmer" },
+    "summary": { "en": "The terminal, files and paths, pipes, shell scripts, finding things, environment variables, debugging and the editor: the skills every course assumes and few teach.", "id": "Terminal, file dan path, pipe, script shell, mencari sesuatu, environment variable, debugging, dan editor: keterampilan yang dianggap sudah dikuasai di setiap kursus tetapi jarang diajarkan." },
+    "groups": [{ "from": 1, "label": "Shell" }],
+    "further": [{ "title": "The Missing Semester of Your CS Education (MIT)", "url": "https://missing.csail.mit.edu/" }]
+  },
+  {
+    "id": "math",
+    "color": "#7c3aed",
+    "title": { "en": "Maths for programmers", "id": "Matematika untuk programmer" },
+    "summary": { "en": "Logic, sets, counting, probability, number systems and modular arithmetic, and proof by induction: the discrete maths behind algorithms, checked with small Python programs.", "id": "Logika, himpunan, menghitung, peluang, sistem bilangan dan aritmetika modular, serta pembuktian dengan induksi: matematika diskrit di balik algoritma, dicek dengan program Python kecil." },
+    "groups": [{ "from": 1, "label": "Discrete maths" }],
+    "further": [{ "title": "Mathematics for Computer Science (MIT 6.042J)", "url": "https://openlearninglibrary.mit.edu/courses/course-v1:OCW+6.042J+2T2019/about" }]
+  },
+  {
+    "id": "security",
+    "color": "#be123c",
+    "title": { "en": "Security basics", "id": "Dasar keamanan" },
+    "summary": { "en": "How attackers think, storing passwords, hashing and encryption, injection and other common web flaws, and writing code that fails safely.", "id": "Cara penyerang berpikir, menyimpan password, hashing dan enkripsi, injection dan celah web umum lainnya, serta menulis kode yang gagal dengan aman." },
+    "groups": [{ "from": 1, "label": "Security" }],
+    "further": [
+      { "title": "Cybersecurity Fundamentals (RIT, edX)", "url": "https://www.edx.org/learn/cybersecurity/rochester-institute-of-technology-cybersecurity-fundamentals" },
+      { "title": "Principles of Secure Coding (UC Davis, Coursera)", "url": "https://www.coursera.org/learn/secure-coding-principles" },
+      { "title": "OWASP Top Ten", "url": "https://owasp.org/www-project-top-ten/" }
+    ]
+  }
+]

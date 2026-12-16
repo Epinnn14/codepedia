@@ -1,7 +1,7 @@
 // The runtimes the checks use: Python in Pyodide under Node, every other language in a headless
 // browser on the dev server through the site's own runtimes (window.__codepediaRun, enabled by ?harness).
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadPyodide } from 'pyodide';
 import { PYTHON_PRELUDE, tidyTraceback } from '../src/runtimes/python-tidy.ts';
@@ -109,7 +109,17 @@ export async function kotlinReachable() {
   }
 }
 
-export const run = (lang, code, stdin, echo) => (lang === 'python' ? runPython(code, stdin, echo) : runInBrowser(lang, code, stdin, echo));
+let sqlJs = null;
+/** SQL runs in SQLite (sql.js) under Node, with the same sample shop and table format as the page. */
+export async function runSqlCode(code) {
+  const { default: initSqlJs } = await import('sql.js');
+  const { runSql } = await import('../src/runtimes/sql-run.ts');
+  sqlJs ??= await initSqlJs();
+  const sample = readFileSync(new URL('../src/runtimes/sql-sample.sql', import.meta.url), 'utf8');
+  return runSql(sqlJs, sample, code);
+}
+
+export const run = (lang, code, stdin, echo) => (lang === 'sql' ? runSqlCode(code) : lang === 'python' ? runPython(code, stdin, echo) : runInBrowser(lang, code, stdin, echo));
 /** what a lesson's ```output block shows: stdout, then stderr or the compile error */
 export const shown = (r) => (r.stdout + (r.compileError ? r.compileError.replace(/\n?$/, '\n') : r.stderr) + (r.stopped ? `[stopped: ${r.stopped}]\n` : '')).replace(/([^\n])$/, '$1\n');
 
