@@ -19,6 +19,8 @@ import Bfs from './Bfs';
 import { GitSimBasic, GitSimBranch } from './GitSim';
 import { CiPipeline, GitAreas, GitRemote, PullRequest } from './GitFlow';
 import { SqlJoin, SqlShop } from './SqlDiagrams';
+import { ShellSimFiles, ShellSimPipes } from './ShellSim';
+import ShellPipe from './ShellPipe';
 
 const ALL: Record<string, (p: { l: 'en' | 'id' }) => JSX.Element> = {
   'how-code-runs': HowCodeRuns,
@@ -42,6 +44,9 @@ const ALL: Record<string, (p: { l: 'en' | 'id' }) => JSX.Element> = {
   'git-remote': GitRemote,
   'pull-request': PullRequest,
   'ci-pipeline': CiPipeline,
+  'shell-sim': ShellSimFiles,
+  'shell-sim-pipes': ShellSimPipes,
+  'shell-pipe': ShellPipe,
   'sql-shop': SqlShop,
   'sql-join': SqlJoin,
   'git-sim': GitSimBasic,

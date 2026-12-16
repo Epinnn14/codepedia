@@ -226,7 +226,15 @@ try {
     await open(page, '#/git');
     ok((await page.locator('.progress').innerText()).includes('1 of 7'), 'git: the chapter list shows the progress');
     await open(page, '#/tracks');
-    ok((await page.locator('.track-card').count()) >= 2, 'tracks: the hub lists the CS tracks');
+    ok((await page.locator('.track-card').count()) >= 3, 'tracks: the hub lists the CS tracks');
+    await open(page, '#/tools/pipes');
+    const sh = page.locator('.shellsim');
+    for (const c of ['cd project/data', 'grep -c ERROR server.log', 'cut -d, -f2 sales.csv | sort | uniq -c']) {
+      await sh.locator('input').fill(c);
+      await sh.locator('input').press('Enter');
+    }
+    const shLog = await sh.locator('.gitsim-log').innerText();
+    ok(shLog.includes('\n2\n') && shLog.includes('4 Jakarta'), 'tools: the practice shell runs pipes on its files');
     for (const slug of ['select', 'grouping', 'joins', 'changing-data', 'design', 'advanced-queries']) {
       await open(page, `#/sql/${slug}`);
       const sqlEx = page.locator('figure.example').first();
