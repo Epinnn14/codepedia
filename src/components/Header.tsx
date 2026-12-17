@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { isTrackId, ML_ATLAS } from '../content';
+import { DATA_ATLAS, isTrackId, ML_ATLAS } from '../content';
 import { setLocale, t, useLocale } from '../i18n';
 import { useRoute } from '../router';
 import { type Hit, loadSearchText, search, type SearchText } from '../search';
@@ -67,6 +67,9 @@ export default function Header() {
         ))}
         <a className="site-jump" href={ML_ATLAS} aria-label={t('otherSite')}>
           ml-atlas
+        </a>
+        <a className="site-jump" href={DATA_ATLAS} aria-label={t('dataSiteNav')}>
+          data-atlas
         </a>
       </nav>
       <div className="head-tools">

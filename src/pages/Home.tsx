@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react';
 import Continue from '../components/Continue';
-import { hasLessons, lessonCount, lessonInfo, TOPICS } from '../content';
+import { DATA_ATLAS, hasLessons, lessonCount, lessonInfo, TOPICS } from '../content';
 import { t, useLocale } from '../i18n';
 import { LANGS } from '../langs';
 
@@ -69,6 +69,14 @@ export default function Home() {
         <p>{t('aiCardText')}</p>
         <a className="btn ghost" href="#/ai">
           {t('aiNav')}
+        </a>
+      </section>
+
+      <section className="ai-card" aria-labelledby="data-card-h">
+        <h2 id="data-card-h">{t('dataCardTitle')}</h2>
+        <p>{t('dataCardText')}</p>
+        <a className="btn ghost" href={DATA_ATLAS}>
+          {t('openDataAtlas')}
         </a>
       </section>
 

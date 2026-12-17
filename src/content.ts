@@ -47,6 +47,7 @@ export const levelUnlocked = (passed: Set<string>, lang: LangId, level: Section)
   return !before || passed.has(levelKey(lang, before));
 };
 export const ML_ATLAS = 'https://epinnn14.github.io/ml-atlas/';
+export const DATA_ATLAS = 'https://epinnn14.github.io/data-atlas/';
 export const CONCEPTS = concepts as { id: string; topic: string; title: { en: string; id: string } }[];
 /** A chapter of a CS track (Git, SQL, tools, maths, security), which every language shares. */
 export interface GitChapter {

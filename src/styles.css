@@ -748,3 +748,5 @@ kbd { font: 0.8rem var(--mono); border: 1px solid var(--rule); border-radius: 4p
 .shellsim-tree .is-dir { font-weight: 600; }
 .shellsim-tree li.is-here > span { color: var(--accent); }
 .here-mark { font-weight: 400; color: var(--muted); }
+.next-sites { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 32px; }
+.next-sites .next-site { margin-top: 0; }
